@@ -5,11 +5,20 @@ import { upgradeTextures } from '../textures2.js';
 import { packTextures, derivedTextures } from '../packtex.js';
 import { soldierTextures } from '../textures3.js';
 import { mat } from './renderer.js';
-import { SOLDIER_TYPES } from '../enemies/uniforms.js';
+import { SOLDIER_TYPES, KIT_TINT } from '../enemies/uniforms.js';
+import k98Png from '../models/k98_tex.png';     // Kar98k albedo x AO, 1024 px (tools/bake_guns.py)
+import mp40Png from '../models/mp40_tex.png';   // MP40 base colour, 1024 px (tools/bake_guns.py)
+import nadePng from '../models/nade_tex.png';   // M24 Stielhandgranate base colour x AO, 1024 px (tools/bake_guns.py)
+import lugerPng from '../models/luger_tex.png'; // Luger P08 base colour, metallic darkened, 1024 px (tools/bake_guns.py)
+import lampPolePng from '../models/lamp_pole_tex.png';   // lamp post: dark iron + lit glass strip (tools/bake_lamps.py)
+import lampWallPng from '../models/lamp_wall_tex.png';   // wall lamp albedo + emission, 1024 px (tools/bake_lamps.py)
 
 export const T = derivedTextures(soldierTextures(packTextures(upgradeTextures(makeTextures()))));
 // the Polish truck's picture is smoothed (linear filter) so its wheels and headlights are not blocky; it is used by that truck only
 T.truckPolish.magFilter = T.truckPolish.minFilter = THREE.LinearFilter;
+// the weapon models' own texture atlases (baked UVs), shared by the player's viewmodels and the enemies' guns
+const loadTex = src => { const t = new THREE.TextureLoader().load(src); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
+T.k98Gun = loadTex(k98Png); T.mp40Gun = loadTex(mp40Png); T.nadeGun = loadTex(nadePng); T.lugerGun = loadTex(lugerPng); T.lampPole = loadTex(lampPolePng); T.lampWall = loadTex(lampWallPng);
 // aspect = the picture's width / height as it is laid on the world; worldUV uses it so the pictures are not stretched
 const withAspect = (m, aspect) => { m.userData.aspect = aspect; return m; };
 export const M = {
@@ -19,6 +28,7 @@ export const M = {
   // lit and unlit windows: the same pane texture, the lit one glows
   winLit: mat(T.windowLit, { emis: 1, tint: [1.0, 0.92, 0.75], decal: true }), winDark: mat(T.windowDark, { decal: true }),
   door: mat(T.doorPanels, { decal: true }), gate: mat(T.gate), gateD: mat(T.gate, { decal: true }),
+  gateWood: withAspect(mat(T.gateWood), 0.5), gateBars: withAspect(mat(T.gateBars), 2),   // the big gates (geo.js addGate)
   barrel: mat(T.barrel), sandbag: mat(T.sandbag), hay: mat(T.hay), bark: mat(T.bark), dirt: mat(T.dirt),
   foliage: mat(T.treeA, { side: THREE.DoubleSide }), poplar: mat(T.treeB, { emis: 1, tint: [0.55, 0.6, 0.65], side: THREE.DoubleSide }),
   target: mat(T.target, { side: THREE.DoubleSide }), iron: mat(T.iron), radio: mat(T.radio),
@@ -37,10 +47,13 @@ export const M = {
   helmet: mat(T.helmet, { affine: 0, emis: 0.16, side: THREE.DoubleSide }), cap: mat(T.cap, { affine: 0, emis: 0.16, side: THREE.DoubleSide }),
   visor: mat(T.boot, { affine: 0, emis: 0.16, side: THREE.DoubleSide }),
   erifle: mat(T.gunwood, { affine: 0, tint: [0.8, 0.75, 0.7] }), emetal: mat(T.gunmetal, { affine: 0 }),
+  ek98: mat(T.k98Gun, { affine: 0, side: THREE.DoubleSide }), emp40: mat(T.mp40Gun, { affine: 0, side: THREE.DoubleSide, tint: [0.6, 0.6, 0.63] }),
+  eluger: mat(T.lugerGun, { affine: 0, side: THREE.DoubleSide }),
   trim: mat(T.plaster, { tint: [0.74, 0.72, 0.7] }), shutter: mat(T.planks, { tint: [0.5, 0.68, 0.56] }),
   eflash: mat(T.flash, { additive: true, emis: 1, snap: false, side: THREE.DoubleSide }),
   puff: mat(T.white, { tint: [0.42, 0.13, 0.1] }),
-  grenadeMetal: mat(T.grenadeMetal, { affine: 0 }), grenadeWood: mat(T.grenadeWood, { affine: 0 }),
+  lampPole: mat(T.lampPole, { affine: 0, emis: 0.45 }), lampWall: mat(T.lampWall, { affine: 0, emis: 0.45, side: THREE.DoubleSide }),   // lit lamps
+  grenade: mat(T.nadeGun, { affine: 0 }),   // the M24 model's own texture: enemy hand grenades and thrown ones
 };
 
 // soldier materials: two uniform colours cut from the same soldier sheet, four faces, shared kit
@@ -61,5 +74,12 @@ export const SM = (() => {
     types: Object.fromEntries(Object.entries(SOLDIER_TYPES).map(([k, t]) => [k, mat(T[t.sheet], { ...o, tint: t.tint })])),
     head: mat(T.soldierSheet, { ...o, tint: SOLDIER_TYPES.infantry.tint }),
     stahl: mat(T.helmetBlack, od), cap: mat(T.sCap, od), band: mat(T.sBand, o), peak: mat(T.sPeak, od),
+    // the rigged soldier (enemies/rig.js, baked by tools/bake_rig.py): faces, belt kit, steel helmet, each officer type's cap
+    faces: Object.keys(T).filter(k => /^soldierFace\d+$/.test(k)).sort().map(k => mat(T[k], o)),
+    kit: mat(T.soldierKit, { ...o, tint: KIT_TINT }),
+    helmet: mat(T.soldierHelmet, { ...od, tint: [0.68, 0.68, 0.68] }),   // darker than the picture
+    // a type with helmetUv paints its helmet from its own uniform sheet (rig.js maps the helmet's UVs onto that patch)
+    helmets: Object.fromEntries(Object.entries(SOLDIER_TYPES).map(([k, t]) => [k, t.helmetUv ? mat(T[t.sheet], { ...od, tint: t.tint }) : t.helmetSteel ? mat(T.helmetBlack, { ...od, tint: t.helmetSteel }) : null])),
+    caps: Object.fromEntries(Object.entries(SOLDIER_TYPES).map(([k, t]) => [k, mat(t.capModel === 'cap2' ? T.soldierCap2 : T.soldierCap, { ...od, tint: t.capTint || [1, 1, 1] })])),
   };
 })();

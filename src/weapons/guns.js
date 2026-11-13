@@ -1,16 +1,21 @@
-// Weapons: the Kar98k and MP40 viewmodels (baked bodies, procedural bolts, hands, magazines and flashes),
+// Weapons: the Kar98k, MP40, Luger and grenade viewmodels (baked models with their own moving bolt, toggle, clip and magazine; hands and flashes),
 // the weapon table, and the gun state the player update drives.
 import * as THREE from 'three';
 import { V3 } from '../core/util.js';
-import { WEAPON_DEFS, FLASH_SIZE, HAND_OFFSETS, GUN_SCALE, K98_CLIP_SEAT_Y } from '../core/config.js';
+import { WEAPON_DEFS, FLASH_SIZE, HAND_OFFSETS, GUN_SCALE, K98_CLIP_SEAT_Y, LUGER_TOGGLE } from '../core/config.js';
 import { gunScene, gunL, mat } from '../render/renderer.js';
 import { T } from '../render/materials.js';
-import { addBaked } from '../render/baked.js';
+import { addBaked, pivotGroup } from '../render/baked.js';
+// the weapon models (tools/bake_guns.py): Kar98k body / bolt / clip, MP40 (stock folded) body / bolt (cocking knob) / mag, M24 Stielhandgranate body.
+// The enemies' guns and the thrown grenade use the same models.
 import K98_MODEL from '../models/k98.json';
 import MP40_MODEL from '../models/mp40.json';
+import NADE_MODEL from '../models/nade.json';
+import LUGER_MODEL from '../models/luger.json';   // Luger P08 body / toggle / mag (luger.zip)
 import K98_HANDS from '../models/k98_hands.json';   // first-person hands from the FPS sniper pack (tools/bake_hands.py), one bake per weapon
 import MP40_HANDS from '../models/mp40_hands.json';
 import NADE_HANDS from '../models/nade_hands.json';
+import LUGER_HANDS from '../models/luger_hands.json';   // the MP40's grip points, right wrist straight in line with the forearm
 import handsColor from '../models/hands_color.png';   // the sniper pack's arm texture (512 px): sleeve, tunic and leather gloves
 import muzzleSheet from '../effects/muzzle_sheet.png';   // 6 muzzle flash frames from MuzzleFlashVFX (flash_front_01..06), 3 across and 2 down; brightness is the alpha
 
@@ -59,34 +64,47 @@ export function randomizeFlash(g) {
   setFlashFrame(f1, frame); setFlashFrame(f2, frame);
 }
 
+// the baked meshes of one key, e.g. partsOf(K98_MODEL, meshes, 'bolt')
+export const partsOf = (model, meshes, key) => meshes.filter((_, i) => model.meshes[i].mat === key);
+export { K98_MODEL, MP40_MODEL, LUGER_MODEL };
+// the Luger toggle linkage under parent (block, front link and rear link groups, with the baked pin centres); drive it with lugerToggle
+export function lugerToggleParts(parent, meshes) {
+  const P = LUGER_MODEL.pivots;
+  const block = new THREE.Group(); parent.add(block); partsOf(LUGER_MODEL, meshes, 'block').forEach(m => block.add(m));
+  return { block, link: pivotGroup(parent, partsOf(LUGER_MODEL, meshes, 'link'), P.pinA), rear: pivotGroup(parent, partsOf(LUGER_MODEL, meshes, 'rear'), P.pinB), A: P.pinA, K: P.pinK, B: P.pinB };
+}
+// Luger toggle, u 0 (shut, the three parts in a line) .. 1 (open): the rear link turns up about the frame pin B so the knee K rises,
+// the front link stays pinned to K and to A, and A (with the breechblock) slides back along the barrel axis. y/z in gun space.
+export function lugerToggle(tg, u) {
+  const { A, K, B } = tg, L1 = Math.hypot(K[1] - A[1], K[2] - A[2]), L2 = Math.hypot(K[1] - B[1], K[2] - B[2]);
+  const a0 = Math.atan2(K[1] - B[1], B[2] - K[2]), a = a0 + u * LUGER_TOGGLE.lift;   // rear link angle above the line, pointing forward from B
+  const ky = B[1] + L2 * Math.sin(a), kz = B[2] - L2 * Math.cos(a);
+  const az = kz - Math.sqrt(Math.max(0, L1 * L1 - (ky - A[1]) ** 2));
+  tg.rear.rotation.x = a - a0;   // +x turns the forward end up
+  tg.block.position.z = az - A[2];
+  tg.link.position.z = az;
+  tg.link.rotation.x = -(Math.atan2(ky - A[1], kz - az) - Math.atan2(K[1] - A[1], K[2] - A[2]));   // the link points back (+z) from A to K
+}
+// the Kar98 bolt (rod, sleeve, handle, cocking piece) in a group that turns about the bolt's axis and slides along it;
+// its rest is position.z = -0.045 (the procedural bolt's rest, which the player and enemy animations still use)
+export const K98_BOLT_Z = -0.045;
+export function k98Bolt(parent, meshes) { return pivotGroup(parent, partsOf(K98_MODEL, meshes, 'bolt'), K98_MODEL.pivots.bolt, K98_BOLT_Z); }
+// a Stielhandgranate standing upright (head up, +y) with the bottom of its handle `bottom` m below the group's origin; m = its material
+export function addNade(parent, m, bottom = 0.06) {
+  const g = new THREE.Group(); g.rotation.x = Math.PI / 2; g.position.y = -bottom - 0.02; parent.add(g);   // the baked handle bottom is at z = -0.02
+  addBaked(NADE_MODEL, g, { body: m });
+  return g;
+}
+
 export const G = {};   // ejected brass: mesh, velocity, remaining life
 export const WEAPONS = WEAPON_DEFS;   // stats live in core/config.js; runtime fields (m, ammo, reserve) are added to these objects
 
-// profile helpers: side outlines are given as [forward, up] in metres and extruded sideways with a small bevel,
-// which gives rounded silhouettes instead of stacked boxes
-function uvScale(g, s) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * s, uv.getY(i) * s); return g; }
-function profGeo(pts, thick, bevel = 0.004, fwd = -1) {
-  const s = new THREE.Shape(); pts.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])));
-  const d = Math.max(0.001, thick - 2 * bevel);
-  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 4 });
-  g.translate(0, 0, -d / 2); g.rotateY(fwd < 0 ? Math.PI / 2 : -Math.PI / 2);
-  return uvScale(g, 7);
-}
-
 function buildGuns() {
   const o = { lights: gunL, fog: false, snap: false, affine: 0 };
-  const od = { ...o, side: THREE.DoubleSide, emis: 0.35 };  // lift the dark steel so shadowed faces never go black; MP40 parts are thin open shells, so draw both faces
-  const wood = mat(T.gunwood, o), metal = mat(T.gunmetal, od), dark = mat(T.gunmetal, { ...od, tint: [0.8, 0.8, 0.85] });
   const muzzleTex = new THREE.TextureLoader().load(muzzleSheet, t => { flashCentres = measureFlashCentres(t.image); });   // sharp pixels, no mipmaps: keeps the PS1 look
   muzzleTex.magFilter = muzzleTex.minFilter = THREE.NearestFilter; muzzleTex.generateMipmaps = false;
   const fm = mat(muzzleTex, { ...o, additive: true, emis: 1 });
   worldFlashMat = mat(muzzleTex, { additive: true, emis: 1, snap: false, side: THREE.DoubleSide });   // the same flash sheet for enemy guns, drawn in the world scene
-  const add = (g, m, parent, x = 0, y = 0, z = 0) => { const b = new THREE.Mesh(g, m); b.position.set(x, y, z); parent.add(b); return b; };
-  const prof = (pts, thick, m, parent, bevel) => add(profGeo(pts, thick, bevel), m, parent);
-  // tube along the barrel axis from forward distance f0 to f1
-  const tube = (r, f0, f1, y, m, parent, sides = 10, r1 = r) => { const g = new THREE.CylinderGeometry(r1, r, Math.abs(f1 - f0), sides); g.rotateX(-Math.PI / 2); uvScale(g, 2); return add(g, m, parent, 0, y, -(f0 + f1) / 2); };
-  const cross = (r, len, x, y, f, m, parent, sides = 8) => { const g = new THREE.CylinderGeometry(r, r, len, sides); g.rotateZ(Math.PI / 2); return add(g, m, parent, x, y, -f); };
-  const ball = (r, x, y, f, m, parent, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 8, 6); g.scale(sx, sy, sz); return add(g, m, parent, x, y, -f); };
   // a hand and forearm from a baked hands model (its 'right' or 'left' part), in a group under root so the game can move it on its own
   // the pack's arm texture (UVs come from the bake); nearest filtering, no mipmaps, keeps the PS1 look
   const handsTex = new THREE.TextureLoader().load(handsColor);
@@ -112,39 +130,54 @@ function buildGuns() {
     return [f1, f2];
   };
 
-  // ---- Karabiner 98k: body is the baked model; bolt, clip, hands and muzzle flash stay procedural so the reload still animates
+  // the weapon models' own textures (one atlas per gun); both faces drawn, the steel lifted a little so shadowed faces never go black
+  const k98M = mat(T.k98Gun, { ...o, side: THREE.DoubleSide, emis: 0.12 });
+  const mp40M = mat(T.mp40Gun, { ...o, side: THREE.DoubleSide, emis: 0.12, tint: [0.6, 0.6, 0.63] });   // the atlas is light grey: darkened to blued steel
+
+  // ---- Karabiner 98k: the baked model with its own bolt (turns and slides) and five-round stripper clip (reload)
   {
     const root = new THREE.Group(); gunScene.add(root); root.scale.setScalar(GUN_SCALE[0]);
-    const brass = mat(T.brass, o);
-    const parts = addBaked(K98_MODEL, root, { wood, metal, clip: metal, clipbrass: brass });
-    const bolt = new THREE.Group(); bolt.position.set(0, 0.008, -0.045); root.add(bolt);   // lowered and moved forward onto the receiver
-    tube(0.0095, -0.05, 0.05, 0, metal, bolt, 8);
-    tube(0.011, -0.075, -0.045, 0, dark, bolt, 8);
-    cross(0.0045, 0.045, 0.028, -0.008, 0, metal, bolt, 6).rotation.z = -0.35;
-    ball(0.011, 0.052, -0.017, 0, metal, bolt);
+    const parts = addBaked(K98_MODEL, root, { body: k98M, bolt: k98M, clip: k98M });
+    const bolt = k98Bolt(root, parts);
     const left = hands(root, K98_HANDS, 'left', 0);
     const right = hands(root, K98_HANDS, 'right', 0);
     const [flash, flash2] = flashes(root, -0.767, 0.004);   // centred on the muzzle tip, measured on the viewmodel; a little lower than before
-    // stripper clip: the model's own five-round clip (baked as 'clip' and 'clipbrass' parts), pressed down into the receiver during reload.
-    // update.js moves `clip` from 0.13 m down to 0.047 m; clipIn lifts the baked clip so that end point lands K98_CLIP_SEAT_Y above its baked place.
+    // stripper clip: the model's own clip (baked as 'clip', above the receiver), pressed down into the receiver during reload.
+    // update.js moves `clip` from 0.13 m down to 0.047 m; clipIn places the baked clip so that end point lands K98_CLIP_SEAT_Y above its baked place.
     const clip = new THREE.Group(); root.add(clip); clip.visible = false;
     const clipIn = new THREE.Group(); clip.add(clipIn); clipIn.position.y = K98_CLIP_SEAT_Y - 0.047;
-    K98_MODEL.meshes.forEach((m, i) => { if (m.mat === 'clip' || m.mat === 'clipbrass') clipIn.add(parts[i]); });
+    partsOf(K98_MODEL, parts, 'clip').forEach(m => clipIn.add(m));
     WEAPONS[0].m = { root, bolt, left, right, flash, flash2, clip };
   }
 
-  // ---- MP40: body is the baked model; the cocking handle on the left of the receiver is its own baked part and slides back on each shot; magazine (reloads), hands and muzzle flash stay procedural
+  // ---- MP40: the baked model; its cocking knob ('bolt') slides back on each shot, its magazine drops out and a fresh one goes in on reload
   {
     const root = new THREE.Group(); gunScene.add(root); root.visible = false; root.scale.setScalar(GUN_SCALE[1]);
-    const parts = addBaked(MP40_MODEL, root, { metal, bolt: metal });
-    const bolt = parts[MP40_MODEL.meshes.findIndex(m => m.mat === 'bolt')];   // the slide (bolt), at its rest position in the model
-    const mag = new THREE.Group(); root.add(mag);
-    prof([[0.141, -0.05], [0.169, -0.05], [0.173, -0.24], [0.146, -0.24]], 0.023, dark, mag, 0.003);
+    const parts = addBaked(MP40_MODEL, root, { body: mp40M, bolt: mp40M, mag: mp40M });
+    const bolt = partsOf(MP40_MODEL, parts, 'bolt')[0];   // at its rest position in the model
+    const mag = partsOf(MP40_MODEL, parts, 'mag')[0];
     const magNew = mag.clone(); root.add(magNew); magNew.visible = false;   // fresh magazine that is inserted during reload
     const left = hands(root, MP40_HANDS, 'left', 1);
     const right = hands(root, MP40_HANDS, 'right', 1);
     const [flash, flash2] = flashes(root, -0.466, 0.0);   // centred on the muzzle tip, measured on the viewmodel; lowered to the barrel's axis
     WEAPONS[1].m = { root, bolt, mag, magNew, left, right, flash, flash2 };
+  }
+
+  // ---- Luger P08: the baked model; its toggle (breechblock, front link, rear link with the knobs) breaks upward at the knee on each shot,
+  // the magazine drops out of the grip and a fresh one, held in the left hand, goes in on reload. Hands: luger_hands.json (straight right wrist).
+  {
+    const root = new THREE.Group(); gunScene.add(root); root.visible = false; root.scale.setScalar(GUN_SCALE[2]);
+    const lugerM = mat(T.lugerGun, { ...o, side: THREE.DoubleSide, emis: 0.12 });
+    const parts = addBaked(LUGER_MODEL, root, { body: lugerM, block: lugerM, link: lugerM, rear: lugerM, mag: lugerM });
+    // the toggle linkage: rear link turns about the frame pin (pinB), front link about the breechblock pin (pinA), which slides with the block
+    const toggle = lugerToggleParts(root, parts);
+    const mag = partsOf(LUGER_MODEL, parts, 'mag')[0];
+    const magNew = new THREE.Group(); root.add(magNew); magNew.visible = false;   // the fresh magazine and the left hand holding it
+    magNew.add(mag.clone());
+    const left = hands(magNew, LUGER_HANDS, 'left', 2);
+    const right = hands(root, LUGER_HANDS, 'right', 2);
+    const [flash, flash2] = flashes(root, -0.13, 0.0);   // at the muzzle tip, on the barrel's axis
+    WEAPONS[2].m = { root, toggle, mag, magNew, left, right, flash, flash2 };
   }
 
   // ---- Stielhandgranate: wooden handle with a metal canister head, held in the right hand. The throw animation is in player/update.js.
@@ -153,16 +186,13 @@ function buildGuns() {
     const root = new THREE.Group(); gunScene.add(root); root.visible = false;
     const nade = new THREE.Group(); root.add(nade);
     nade.rotation.x = Math.PI / 2; nade.position.y = -0.11;   // stands upright: head up, the hand grips the handle at f = 0.1 (raised from -0.17 to sit in the hand)
-    const gWood = mat(T.grenadeWood, o), gMetal = mat(T.grenadeMetal, od);   // model pack textures (wood handle, metal canister)
-    tube(0.016, 0.02, 0.2, 0, gWood, nade, 8);                       // handle; the hand grips it around f = 0.1
-    tube(0.034, 0.2, 0.3, 0, gMetal, nade, 10);                      // canister head, pointing forward
-    tube(0.036, 0.3, 0.31, 0, gMetal, nade, 10);                     // cap
+    addBaked(NADE_MODEL, nade, { body: mat(T.nadeGun, { ...o, emis: 0.1 }) });      // the baked grenade, in the same frame (head along -z, handle bottom at f = 0.02)
     const bolt = new THREE.Group(); root.add(bolt);
     const clip = new THREE.Group(); root.add(clip); clip.visible = false;
-    const right = hands(root, NADE_HANDS, 'right', 2);
+    const right = hands(root, NADE_HANDS, 'right', 3);
     const left = new THREE.Group(); root.add(left);
     const [flash, flash2] = flashes(root, -0.4);
-    WEAPONS[2].m = { root, nade, bolt, left, right, flash, flash2, clip };
+    WEAPONS[3].m = { root, nade, bolt, left, right, flash, flash2, clip };
   }
   G.brass = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.05), mat(T.brass, o)); G.brass.visible = false; gunScene.add(G.brass);
   G.brassV = new V3(); G.brassLife = 0;
@@ -173,6 +203,7 @@ buildGuns();
 export const gun = {
   w: 0, next: 0, swapped: false, state: 'idle', t: 0, cool: 0, heat: 0, boltT: 0, ads: 0, kick: 0, flash: 0, swayX: 0, swayY: 0, camKick: 0,
   thrown: false,   // grenade: true once this throw has left the hand
+  open: false,     // Luger: the reload started on an empty gun (toggle up until it is cocked)
   get ammo() { return WEAPONS[this.w].ammo; }, set ammo(v) { WEAPONS[this.w].ammo = v; },
   get reserve() { return WEAPONS[this.w].reserve; }, set reserve(v) { WEAPONS[this.w].reserve = v; },
 };

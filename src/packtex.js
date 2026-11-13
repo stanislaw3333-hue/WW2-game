@@ -20,8 +20,19 @@ import soldierSheet from './pack/soldier_sheet.png';    // tex1_256x256_ce1e2eb5
 import sheetPanzergrenadier from './pack/soldier_panzergrenadier.png';   // tex1_256x256_fea098d61952c7c2_14
 import sheetSSOfficer from './pack/soldier_ss_officer.png';               // tex1_256x256_fd2d1643cc113d34_14
 import sheetLuftwaffeOfficer from './pack/soldier_luftwaffe_officer.png'; // tex1_256x256_f407b531e1815693_14
-import sheetEngineer from './pack/soldier_engineer.png';                  // tex1_256x256_ffd7118852bcfd57_14
 import sheetColonel from './pack/soldier_colonel.png';                    // tex1_256x256_769db0c61558036f_14
+// baked with the soldier rig by tools/bake_rig.py: faces (top in shadow), belt kit, steel helmet, officer's cap (neutral grey)
+import soldierFace0 from './pack/soldier_face_0.png';
+import soldierFace1 from './pack/soldier_face_1.png';
+import soldierFace2 from './pack/soldier_face_2.png';
+import soldierFace3 from './pack/soldier_face_3.png';
+import soldierFace4 from './pack/soldier_face_4.png';
+import soldierKit from './pack/soldier_kit.png';
+import soldierHelmet from './pack/soldier_helmet.png';
+import soldierCap from './models/soldier_cap_tex.png';   // officer's peaked cap, 1024 px (tools/bake_cap.py)
+import soldierCap2 from './pack/soldier_cap2.png';
+import gateWood from './pack/gate_wood_planks.png';   // tex1_128x64_d46573fcf6999618_f95bb358676c9e51_8, turned upright (planks run vertically): the big gates' wood
+import gateBars from './pack/gate_metal_bars.png';     // tex1_64x32_a3878020d4565ee6_14: the gates' riveted metal straps
 import stone from './pack/stone_wall_tan_blocks.png';
 import stoneDark from './pack/brick_wall_dark.png';
 import plaster from './pack/plaster_wall_grey.png';
@@ -43,8 +54,9 @@ import skyNight from './pack/sky_night_moon.png';      // City Rooftop Night pan
 const FILES = {
   brickRough, facadeBrick, flagstone, ivy,
   windowLit, windowDark, flagBanner, crateWide, crateA, crateB,
-  treeA, treeB, radio, soldierSheet, sheetPanzergrenadier, sheetSSOfficer, sheetLuftwaffeOfficer, sheetEngineer, sheetColonel,
-  stone, stoneDark, plaster, roof, planks, dirt, doorPanels, flag, crateEagle, poster, gunwood, gunmetal,
+  treeA, treeB, radio, soldierSheet, sheetPanzergrenadier, sheetSSOfficer, sheetLuftwaffeOfficer, sheetColonel,
+  soldierFace0, soldierFace1, soldierFace2, soldierFace3, soldierFace4, soldierKit, soldierHelmet, soldierCap, soldierCap2,
+  gateWood, gateBars, stone, stoneDark, plaster, roof, planks, dirt, doorPanels, flag, crateEagle, poster, gunwood, gunmetal,
   grenadeMetal, grenadeWood, skyNight, truckPolish, explosionSheet,
 };
 export function packTextures(T) {

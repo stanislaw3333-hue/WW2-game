@@ -4,9 +4,9 @@ import { S, say, player, keys } from '../core/state.js';
 import { PLAYER, FIRE, RELOAD, GRENADE, K98_CLIP_IN_T } from '../core/config.js';
 import { camera } from '../render/renderer.js';
 import { SFX } from '../audio/audio.js';
-import { G, WEAPONS, gun, curW } from '../weapons/guns.js';
+import { G, WEAPONS, gun, curW, lugerToggle } from '../weapons/guns.js';
 import { resolve } from './collide.js';
-import { fire, tryReload, startThrow } from './shooting.js';
+import { fire, startThrow } from './shooting.js';
 import { launchGrenade } from '../effects/grenade.js';
 
 function boltCycle(u) { // u 0..1 -> [rotation 0..1, pulled back 0..1]
@@ -51,13 +51,12 @@ export function update(dt) {
   gun.ads = lerp(gun.ads, want ? 1 : 0, 1 - Math.exp(-dt * 12));
   if ((S.firePressed || (w.auto && S.fireHeld)) && gun.state === 'idle' && gun.cool <= 0) {
     if (w.ammo > 0) { if (w.kind === 'grenade') startThrow(); else fire(); }
-    else if (w.reserve > 0) tryReload();
-    else if (S.firePressed) { SFX.click(0, 3200); say('OUT OF AMMO', 2.5); }
+    else if (S.firePressed) { SFX.click(0, 3200); say(w.reserve > 0 ? 'PRESS R TO RELOAD' : 'OUT OF AMMO', 2.5); }   // no auto-reload: R does it
   }
   S.firePressed = false;
   // automatic fire sound runs while the trigger is held and the gun can actually fire
   SFX.autoFire(w.auto && S.fireHeld && gun.state === 'idle' && w.ammo > 0);
-  let rot = 0, back = 0, cyc = 0, low = 0, mDrop = 0, mRise = 0, mSwap = false, clipOn = false, clipY = 0, press = 0, thr = 0, whip = 0;
+  let rot = 0, back = 0, cyc = 0, low = 0, mDrop = 0, mRise = 0, mSwap = false, clipOn = false, clipY = 0, press = 0, thr = 0, whip = 0, tog = 0, lAway = 0;
   if (gun.state === 'switch') {
     const t = gun.t;
     low = t < 0.26 ? sstep(0, 0.24, t) : 1 - sstep(0.28, 0.52, t);
@@ -72,13 +71,30 @@ export function update(dt) {
     whip = swing * (1 - sstep(GRENADE.throwT - 0.3, GRENADE.throwT, t));
     if (!gun.thrown && t >= GRENADE.releaseT) { gun.thrown = true; launchGrenade(); SFX.grenadeThrow(); }
     if (t >= GRENADE.throwT) { gun.state = 'idle'; const n = Math.min(w.mag - w.ammo, w.reserve); w.ammo += n; w.reserve -= n; }
+  } else if (w.kind === 'pistol') {
+    // Luger: the toggle snaps up on each shot and stays up on an empty magazine
+    tog = Math.max(w.ammo === 0 ? 1 : 0, gun.boltT / FIRE.pistolToggleT);
+    if (gun.state === 'reload') {
+      const t = gun.t, p = t - dt, R = RELOAD.luger;
+      if (p <= 1e-6) gun.open = w.ammo === 0;   // reloading an empty gun: the toggle stays up until it is cocked
+      if (p < R.magT && t >= R.magT) SFX.pistolMag();
+      // old magazine slides out of the grip, the left hand brings the fresh one up into it, then drops away before the toggle is cocked
+      // timed to the clip: it drops on the out click, seats on the in click (refillT)
+      mDrop = sstep(R.magT + 0.15, R.magT + 0.45, t); mSwap = t >= R.magT + 0.5; mRise = sstep(R.magT + 0.6, R.refillT, t);
+      lAway = sstep(R.refillT + 0.05, R.cockT, t);
+      if (p < R.refillT && t >= R.refillT) { const n = Math.min(w.mag - w.ammo, w.reserve); w.ammo += n; w.reserve -= n; }
+      if (p < R.cockT && t >= R.cockT) SFX.pistolCock();
+      // cocking: the knee is pulled up into the triangle (or is already up), let go, and it snaps back flat, on the clip's two sounds
+      tog = Math.max(t < R.cockT && gun.open ? 1 : 0, sstep(R.cockT, R.cockT + 0.15, t) - sstep(R.cockT + 0.34, R.cockT + 0.42, t));
+      if (t > R.endT) gun.state = 'idle';
+    }
   } else if (!w.auto) {
     if (gun.state === 'fire') {
       const u = clamp((gun.t - 0.3) / 0.85, 0, 1); [rot, back] = boltCycle(u); cyc = Math.sin(u * Math.PI);
       const p = gun.t - dt;
       if (p < 0.32 && gun.t >= 0.32) SFX.bolt();
       if (p < 0.5 && gun.t >= 0.5) { G.brass.visible = true; G.brassLife = 0.5; G.brass.scale.setScalar(1); G.brass.position.copy(w.m.root.position).add(new V3(0.03, 0.06, 0.05)); G.brassV.set(0.9 + Math.random() * 0.4, 1.3, 0.2); }
-      if (gun.t > FIRE.rifleCycleT) { gun.state = 'idle'; if (w.ammo === 0 && w.reserve > 0) tryReload(); }
+      if (gun.t > FIRE.rifleCycleT) gun.state = 'idle';
     } else if (gun.state === 'reload') {
       const t = gun.t, p = t - dt;
       low = sstep(0, 0.35, t) - sstep(2.3, 2.65, t);
@@ -98,11 +114,11 @@ export function update(dt) {
       const t = gun.t, p = t - dt;
       low = sstep(0, 0.3, t) - sstep(1.95, 2.3, t);
       // magazine swap: old magazine drops out, the fresh one rises into the well, then the bolt is charged
-      mDrop = sstep(0.35, 0.8, t); mRise = sstep(0.9, 1.3, t); mSwap = t >= 0.9 && t < 1.35;
+      mDrop = sstep(0.35, 0.8, t); mRise = sstep(0.9, 1.3, t); mSwap = t >= 0.9;   // the fresh magazine stays in until the reload ends (then the rest one is back at its place)
       if (p < RELOAD.mp40.refillT && t >= RELOAD.mp40.refillT) { const n = Math.min(w.mag - w.ammo, w.reserve); w.ammo += n; w.reserve -= n; }
       if (p < RELOAD.mp40.chargeT && t >= RELOAD.mp40.chargeT) gun.boltT = 0.1;
       if (t > RELOAD.mp40.endT) gun.state = 'idle';
-    } else if (gun.state === 'idle' && w.ammo === 0 && w.reserve > 0 && gun.cool <= -0.25) tryReload();
+    }
   }
   const cw = curW(), gm = cw.m;
   gun.kick = Math.max(0, gun.kick - dt * (cw.auto ? 9 : 6.5)); gun.camKick = Math.max(0, gun.camKick - dt * 5); gun.flash -= dt;
@@ -131,6 +147,13 @@ export function update(dt) {
     const pv = new V3(...GRENADE.pivot);
     gm.root.position.add(pv.clone().applyQuaternion(q0)).sub(pv.clone().applyQuaternion(gm.root.quaternion));
     gm.nade.visible = gun.state === 'throw' ? !gun.thrown : w.ammo > 0;   // the grenade in hand; gone once released
+  } else if (cw.kind === 'pistol') {
+    lugerToggle(gm.toggle, tog);
+    // the magazine moves along its own raked axis (down and back, the line of the grip)
+    const MY = -0.82, MZ = 0.58, out = 0.2;
+    gm.mag.position.set(0, mDrop * out * MY, mDrop * out * MZ); gm.mag.visible = !mSwap;
+    gm.magNew.visible = mSwap; gm.magNew.position.set(0, (1 - mRise) * out * MY, (1 - mRise) * out * MZ);
+    gm.left.position.set(-lAway * 0.05, -lAway * 0.25, lAway * 0.05);
   } else if (!cw.auto) {
     gm.bolt.rotation.z = rot * 1.45; gm.bolt.position.z = -0.045 + back * 0.085;
     const hw = gun.state === 'fire' ? sstep(0.18, 0.32, gun.t) - sstep(1.02, 1.18, gun.t) : 0;

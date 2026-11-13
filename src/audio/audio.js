@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { LEVEL } from '../levels/index.js';
-import { RADIO_RANGE, CHATTER_RADIUS, DEATH_GAIN, K98_RELOAD_SPLIT_T, K98_RELOAD_COCK_T, ENEMY_HANDLING_GAIN } from '../core/config.js';
+import { RADIO_RANGE, CHATTER_RADIUS, DEATH_GAIN, K98_RELOAD_SPLIT_T, K98_RELOAD_COCK_T, ENEMY_HANDLING_GAIN, RELOAD } from '../core/config.js';
 import { CLIPS } from './clips.js';
 
 let AC = null, master, echoIn, noiseBuf, radioPanner = null;
@@ -46,6 +46,9 @@ function loadClips() {
   load(CLIPS.kar98Reload).then(b => { BUF.kar98Reload = b; });
   load(CLIPS.mp40Shot).then(b => { BUF.mp40Shot = b; });
   load(CLIPS.mp40Reload).then(b => { BUF.mp40Reload = b; });
+  load(CLIPS.lugerShot).then(b => { BUF.lugerShot = b; });
+  load(CLIPS.pistolReloadMag).then(b => { BUF.pistolReloadMag = b; });
+  load(CLIPS.pistolReloadCock).then(b => { BUF.pistolReloadCock = b; });
   load(CLIPS.siren).then(b => { if (!b) return; BUF.siren = b; startSiren(); });
   load(CLIPS.radio).then(b => { if (!b || !LEVEL.RADIO) return; BUF.radio = b; startRadio(); });
   load(CLIPS.grenade).then(b => { BUF.grenade = b; });
@@ -259,8 +262,17 @@ export const SFX = {
   autoFire: on => setAutoFire(on),
   eburst: dist => enemyBurst(dist),
   autoFireReady: () => autoFireReady(),
-  // reload sample for a weapon id ('k98' or 'mp40'); the animation keeps its own timing for the ammo refill
+  // Luger shot; the Kar98 shot's procedural fallback, lighter, if the clip is not loaded
+  pistol() {
+    if (playBuf(BUF.lugerShot, 0.9, 0.98 + Math.random() * 0.04)) return;
+    sfxNoise({ f0: 4200, f1: 400, dur: 0.3, gain: 0.8, echo: 0.4 }); sfxTone(220, 60, 0.15, 0.6);
+  },
+  // Luger reload, played by the reload animation (player/update.js, RELOAD.luger): the magazine out and in, then the toggle cocked
+  pistolMag() { playBuf(BUF.pistolReloadMag, 0.9); },
+  pistolCock() { playBuf(BUF.pistolReloadCock, 0.9); },
+  // reload sample for a weapon id ('k98' or 'mp40'; the Luger's are timed by its animation); the animation keeps its own timing for the ammo refill
   reload(id) {
+    if (id === 'luger') return;
     if (id === 'k98' && BUF.kar98Reload) {
       // first section as the bolt is pulled back; second section when it cocks back. The split is the quiet gap in the clip (K98_RELOAD_SPLIT_T).
       const b = BUF.kar98Reload, split = Math.min(K98_RELOAD_SPLIT_T, b.duration);
@@ -316,6 +328,10 @@ export const SFX = {
   eclipIn(dist) { if (BUF.kar98Reload) playSlice(BUF.kar98Reload, distGain(dist) * ENEMY_HANDLING_GAIN, 0, Math.min(K98_RELOAD_SPLIT_T, BUF.kar98Reload.duration)); },
   ereload(id, dist) {
     const g = distGain(dist) * ENEMY_HANDLING_GAIN;
+    if (id === 'luger') {   // the magazine clip, started RELOAD.luger.magT in as the player's is; the cocking clip comes from epistolCock
+      const b = BUF.pistolReloadMag; if (b) playSlice(b, g, 0, b.duration, RELOAD.luger.magT);
+      return;
+    }
     if (id === 'k98' && BUF.kar98Reload) {
       const b = BUF.kar98Reload, split = Math.min(K98_RELOAD_SPLIT_T, b.duration);
       playSlice(b, g, 0, split); playSlice(b, g, split, b.duration - split, K98_RELOAD_COCK_T);
@@ -323,9 +339,10 @@ export const SFX = {
     }
     playBuf(id === 'k98' ? BUF.kar98Reload : BUF.mp40Reload, g);
   },
+  epistolCock(dist) { playBuf(BUF.pistolReloadCock, distGain(dist) * ENEMY_HANDLING_GAIN); },
   eshot(dist, weapon = 'k98') {
     const g = distGain(dist);
-    if (playBuf(weapon === 'mp40' ? BUF.mp40Shot : BUF.kar98Shot, g, 0.98 + Math.random() * 0.04)) return;
+    if (playBuf(weapon === 'mp40' ? BUF.mp40Shot : weapon === 'luger' ? BUF.lugerShot : BUF.kar98Shot, g, 0.98 + Math.random() * 0.04)) return;
     sfxNoise({ f0: 3600, f1: 260, dur: 0.4, gain: g, echo: 0.5 }); sfxTone(150, 40, 0.2, g * 0.7);
   },
   hit() { sfxNoise({ type: 'bandpass', f0: 700, q: 1.5, dur: 0.09, gain: 0.5 }); },

@@ -22,10 +22,15 @@ export function fire() {
     player.pitch = Math.min(1.35, player.pitch + FIRE.autoClimb * (1 + gun.heat)); player.yaw += (Math.random() - 0.5) * 0.007;
     G.brass.visible = true; G.brassLife = 0.4; G.brass.scale.setScalar(0.4); G.brass.position.copy(m.root.position).add(tmpP.set(0.03, 0.04, -0.1)); G.brassV.set(0.9 + Math.random() * 0.5, 1.1, 0.1);
     if (!SFX.autoFireReady()) SFX.smg();   // fallback only: the held-trigger loop plays the MP40 sound otherwise
+  } else if (w.kind === 'pistol') {
+    // semi-automatic: no fire state, the next click fires once the cooldown has run; the toggle snaps up and the case flies out of the top
+    gun.cool = FIRE.pistolCooldown; gun.kick = 1; gun.camKick = 0.6; gun.boltT = FIRE.pistolToggleT; SFX.pistol();
+    G.brass.visible = true; G.brassLife = 0.45; G.brass.scale.setScalar(0.4); G.brass.position.copy(m.root.position).add(tmpP.set(0.01, 0.04, 0.0)); G.brassV.set(0.7 + Math.random() * 0.4, 1.5, 0.2);
   } else { gun.state = 'fire'; gun.t = 0; gun.kick = 1; gun.camKick = 1; SFX.shot(); }
   m.flash.rotation.z = Math.random() * 6.28; m.flash.scale.setScalar(0.8 + Math.random() * 0.5);
   const frame = (Math.random() * FLASH_FRAMES) | 0; setFlashFrame(m.flash, frame); setFlashFrame(m.flash2, frame);
-  const spread = w.auto ? lerp(FIRE.autoSpreadHip, FIRE.autoSpreadAds, gun.ads) * (1 + gun.heat * FIRE.heatSpread) : FIRE.rifleSpreadHip * (1 - gun.ads);
+  const spread = w.auto ? lerp(FIRE.autoSpreadHip, FIRE.autoSpreadAds, gun.ads) * (1 + gun.heat * FIRE.heatSpread)
+    : w.kind === 'pistol' ? lerp(FIRE.pistolSpreadHip, FIRE.pistolSpreadAds, gun.ads) : FIRE.rifleSpreadHip * (1 - gun.ads);
   if (w.auto) gun.heat = Math.min(1, gun.heat + FIRE.heatPerShot);
   gunNoise(w.auto);   // soldiers within earshot (HEARING) become aware
   scene.updateMatrixWorld();

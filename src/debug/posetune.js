@@ -14,11 +14,12 @@
 //   X            work light on / off (bright flat light so the pose is easy to see; on by default)
 // From the browser JS tool: __g.pose(i, set, name) shows soldier i frozen in a stance, __g.pose(i) releases him.
 import { S, enemies, player } from '../core/state.js';
-import { STANCES, ANIMS } from '../enemies/poses.js';
-import { resolveStance, sampleAnim, setUniform } from '../enemies/rig.js';
-import { SOLDIER_TYPES } from '../enemies/uniforms.js';
+import * as THREE from 'three';
+import { STANCES, ANIMS, DEATH } from '../enemies/poses.js';
+import { randomizeFlash } from '../weapons/guns.js';
+import { resolveStance, sampleAnim, setLook } from '../enemies/rig.js';
+import { typeLook } from '../enemies/soldiers.js';
 import { worldL } from '../render/renderer.js';
-import { SM } from '../render/materials.js';
 
 // [name, angle round him from his front, camera height, distance, look-at height]
 const VIEWS = [['front', 0, 1.3, 2.4, 1.0], ['right side', -Math.PI / 2, 1.3, 2.2, 1.0], ['left side', Math.PI / 2, 1.3, 2.2, 1.0], ['back', Math.PI, 1.4, 2.4, 1.0],
@@ -169,7 +170,8 @@ export function poseApi(i, set, name, v = 0) {
 // ---------------------------------------------------------------- line-up: soldiers side by side for reference pictures
 // __g.lineup([{ i, label, type }], set, name) stands the listed soldiers in a row in the open middle of the enemy yard, facing
 // the camera, frozen in STANCES[set][name] (each in his own gun's set when set is 'gun'), with a label over each head.
-// type (optional, a SOLDIER_TYPES key) shows that soldier in another uniform for the picture. __g.lineup() ends it.
+// type (optional, a SOLDIER_TYPES key) shows that soldier as another type (uniform, kit, headgear) for the picture; face
+// (optional) picks his face (index of SM.faces). __g.lineup() ends it.
 const ROW = { x: -37.2, z0: 0.5, step: -2.0, camDist: 1.35, perSoldier: 1.0, camY: 1.0, lookY: 0.92 };   // one soldier: 2.35 m away (fills a square view)   // step < 0: first soldier on the left
 let lineup = null;
 const labels = [];
@@ -195,7 +197,7 @@ const lineCam = cam => {
 };
 export function lineupApi(list, set = 'ref', name = 'tpose') {
   if (lineup) {   // put the previous line-up back
-    for (const s of lineup.saved) { const e = enemies[s.i]; Object.assign(e, s.pos); if (s.uniform) setUniform(e.rig, s.uniform.layout, s.uniform.material); }
+    for (const s of lineup.saved) { const e = enemies[s.i]; Object.assign(e, s.pos); if (s.look) setLook(e.rig, s.look); }
     lineup = null; for (const d of labels) d.style.display = 'none';
     release(); on = false; S.debugCam = null; S.hideGunT = false; refresh();
   }
@@ -207,7 +209,7 @@ export function lineupApi(list, set = 'ref', name = 'tpose') {
   list.forEach((it, k) => {
     const e = enemies[it.i];
     const saved = { i: it.i, pos: { x: e.x, z: e.z, yaw: e.yaw } };
-    if (it.type) { saved.uniform = { layout: e.rig.layout, material: e.rig.body.material }; setUniform(e.rig, SOLDIER_TYPES[it.type].layout, SM.types[it.type]); }
+    if (it.type || it.face != null) saved.look = setLook(e.rig, typeLook(it.type || e.type, it.face != null ? it.face : e.face));
     lineup.saved.push(saved);
     Object.assign(e, { x: ROW.x, z: ROW.z0 + k * ROW.step, yaw: Math.PI / 2, alive: true, fall: 0, mv: 0, flinch: 0 });
     e.body.rotation.x = 0; e.body.position.y = 0;
@@ -217,4 +219,37 @@ export function lineupApi(list, set = 'ref', name = 'tpose') {
   S.debugCam = lineCam; S.hideGunT = true;
   panel.style.display = 'none';
   return list.map(it => it.label).join(' | ');
+}
+
+// ---------------------------------------------------------------- actions in the line-up (game poses, not stances)
+// __g.act(k, action, { yaw, t }) puts the k-th soldier of the current line-up into a game state, posed by the real
+// poseEnemy path (stance blend, kneel, lean, walk cycle, reload / throw animations, deaths):
+//   'stand' | 'aim' | 'fire' (aim + muzzle flash) | 'walk' | 'run' | 'kneel' | 'kneelAim' | 'lean' | 'reload' | 'throw' |
+//   'dead' (opts.kind: 'back' | 'front' | 'side' | 'knees'). yaw: turn him (radians, + to his left) from facing the camera;
+//   t: time into the reload / throw animation (s) or walk phase. Frozen: one frame of the action, for pictures.
+export function actApi(k, action = 'stand', o = {}) {
+  if (!lineup || !lineup.list[k]) return 'start a line-up first: __g.lineup([...])';
+  const e = enemies[lineup.list[k].i];
+  Object.assign(e, { posed: null, aim: 0, kneelV: 0, leanV: 0, mv: 0, walk: 0, reloading: false, rel: 0, throwPose: null, gT: -1,
+    nadeReleased: false, death: null, fall: 0, kneelD: 0, flinch: 0, boltBack: 0, magY: 0, yaw: Math.PI / 2 + (o.yaw || 0) });
+  e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); e.flashM.visible = false;
+  const t = o.t;
+  if (action === 'aim' || action === 'fire' || action === 'lean' || action === 'kneelAim') e.aim = 1;
+  if (action === 'fire') { e.flashM.visible = true; randomizeFlash(e.flashM); }
+  if (action === 'walk') { e.mv = 0.45; e.walk = t ?? 1.3; }
+  if (action === 'run') { e.mv = 1; e.walk = t ?? 1.3; }
+  if (action === 'kneel' || action === 'kneelAim') e.kneelV = 1;
+  if (action === 'lean') e.leanV = 1;
+  if (action === 'reload') { e.reloading = true; e.rel = t ?? 0.5; }
+  if (action === 'throw') { e.throwPose = 'wind'; e.gT = t ?? 0.85; }
+  if (action === 'dead') {
+    const D = DEATH[e.death = o.kind || 'back'];
+    e.deathSide = o.side || 1; e.fall = Math.PI / 2; e.kneelD = 1; e.mv = e.death === 'knees' ? 0 : 0.3;
+    // tip the body group over about the fall's pivot, as enemies/death.js does when he lands
+    e.body.rotation.set(D.axis[0] * e.fall, 0, D.axis[1] * e.deathSide * e.fall);
+    const P = new THREE.Vector3(...D.pivot), Q = P.clone().applyEuler(e.body.rotation);
+    const lift = Array.isArray(D.lift) ? D.lift[e.deathSide > 0 ? 1 : 0] : D.lift;
+    e.body.position.set(P.x - Q.x, P.y - Q.y + lift, P.z - Q.z);
+  }
+  return lineup.list[k].label + ': ' + action;
 }

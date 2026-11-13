@@ -6,6 +6,7 @@ import { camera } from '../render/renderer.js';
 import { worldL, gunL } from '../render/renderer.js';
 import { M } from '../render/materials.js';
 import { glows } from './geo.js';
+const _gd = new V3();
 import { sky } from './level.js';
 import { updateSearchlights } from '../effects/searchlight.js';
 import { updateEnemies } from '../enemies/ai.js';
@@ -25,7 +26,10 @@ export function updateWorld(dt) {
   updateParticles(dt, camera);
   updateGrenades(dt);
   updateFlyover(dt);
-  for (const g of glows) g.quaternion.copy(camera.quaternion);
+  for (const g of glows) {
+    g.quaternion.copy(camera.quaternion);
+    if (g.userData.back) g.position.copy(g.userData.base).addScaledVector(_gd.subVectors(g.userData.base, camera.position).normalize(), g.userData.back);
+  }
   // lights: flicker + muzzle flash
   lightDefs.forEach((l, i) => { l.f = 1 + Math.sin(S.time * 11 + i * 7) * 0.05 + Math.sin(S.time * 23.7 + i * 3) * 0.04; l.d = l.pos.distanceTo(camera.position); });
   const near = lightDefs.slice().sort((p, q) => p.d - q.d), d5 = near[4] ? near[4].d : 1e9;

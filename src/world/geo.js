@@ -4,6 +4,10 @@ import { V3 } from '../core/util.js';
 import { boxes, circles, shootables } from '../core/state.js';
 import { scene } from '../render/renderer.js';
 import { M } from '../render/materials.js';
+import { addBaked } from '../render/baked.js';
+import LAMP_POLE from '../models/lamp_pole.json';   // street lamp post (light-pole.zip, tools/bake_lamps.py), 4 m tall, foot at y = 0
+import LAMP_HEAD from '../models/lamp_head.json';   // the wall lamp's lantern without its bracket and plate, bottom knob at y = 0: sits on top of the stand
+import LAMP_WALL from '../models/lamp_wall.json';   // wall lamp (street-wall-lamp.zip), plate at z = 0 reaching out along +Z
 
 export const glows = [];
 
@@ -86,6 +90,17 @@ export function wallQuad(face, x, z, w, y0, y1, material, o = {}) {
   const P = { S: [[x - h, z], [x + h, z]], N: [[x + h, z], [x - h, z]], E: [[x, z + h], [x, z - h]], W: [[x, z - h], [x, z + h]] }[face];
   return quad([P[0][0], y0, P[0][1]], [P[1][0], y0, P[1][1]], [P[1][0], y1, P[1][1]], [P[0][0], y1, P[0][1]], material, { fit: true, ...o });
 }
+// big gate: a plank slab (planks run up and down) with riveted metal straps across it and a dark seam down the middle (the wall around
+// it already has the frame). (cx, cz) = centre of the gate in the wall's thickness; alongX: the gate spans X (a wall running
+// east-west), otherwise Z; w = opening width, h = height; t = slab thickness.
+export function addGate(cx, cz, alongX, w, h, t = 0.3) {
+  const sx = (a, b) => (alongX ? [a, b] : [b, a]);   // (along, across) -> (x size, z size)
+  const box = (along, y0, hh, across, mat, o) => { const [dx, dz] = sx(along, across); return addBox(cx, y0, cz, dx, hh, dz, mat, o); };
+  box(w, 0, h, t, M.gateWood, { tile: 1.6, wood: true });
+  const bars = h > 3.5 ? [0.45, 1.95, 3.45] : [0.4, 2.5];
+  for (const y of bars) box(w, y, 0.3, t + 0.1, M.gateBars, { solid: false, shoot: false, tile: 0.9, seg: 0.9 });
+  box(0.06, 0, h, t + 0.12, M.iron, { solid: false, shoot: false });   // the seam where the two leaves meet
+}
 export const DECO = { solid: false, shoot: false };
 // window = lit/dark pane plus real sill, lintel, side frames and (for wide ones) shutters
 export function win(face, x, z, w, y0, y1, material) {
@@ -122,12 +137,24 @@ export function pier(x, z, nx, nz) {
   addBox(x + nx * 0.15, 4.75, z + nz * 0.15, w + 0.14, 0.16, d + 0.14, M.stoneDark, DECO);
   addBox(x + nx * 0.2, 0, z + nz * 0.2, w + 0.12, 0.5, d + 0.12, M.stoneDark, DECO);
 }
-export function addGlow(x, y, z, size = 1.8) {
+// back: metres the halo is pushed away from the camera each frame (world/update.js), so it sits behind a lamp body instead of cutting through it
+export function addGlow(x, y, z, size = 1.8, back = 0) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), M.glow);
-  m.position.set(x, y, z); scene.add(m); glows.push(m);
+  m.position.set(x, y, z); m.userData.base = m.position.clone(); m.userData.back = back; scene.add(m); glows.push(m);
 }
-export function addLantern(x, y, z) {
-  addBox(x, y, z, 0.3, 0.42, 0.3, M.lantern, { solid: false, fit: true, shoot: false });
-  addBox(x, y + 0.42, z, 0.36, 0.08, 0.36, M.iron, { solid: false, shoot: false });
-  addGlow(x, y + 0.2, z);
+// wall lamp: (x, y, z) is the middle of its back plate on the wall face; turn points it out of the wall (0 = toward +Z, -PI/2 = toward -X, PI = toward -Z)
+export function addWallLamp(x, y, z, turn = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = turn; scene.add(g);
+  addBaked(LAMP_WALL, g, { lamp: M.lampWall });
+  addGlow(x + Math.sin(turn) * 0.2, y, z + Math.cos(turn) * 0.2);
+}
+// street lamp post standing on the ground at (x, z): the light-pole stand with the wall lamp's lantern on top; the lantern glass is at y ~ 3.45
+const LAMP_STAND_TOP = 3.12;   // top of the baked stand (tools/bake_lamps.py pole)
+export function addLampPost(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  addBaked(LAMP_POLE, g, { lamp: M.lampPole });
+  const head = new THREE.Group(); head.position.y = LAMP_STAND_TOP; g.add(head);
+  addBaked(LAMP_HEAD, head, { lamp: M.lampWall });
+  circles.push({ cx: x, cz: z, r: 0.16 });
+  addGlow(x, LAMP_STAND_TOP + 0.32, z, 1.8, 0.3);   // at the middle of the lantern glass, pushed back behind it
 }

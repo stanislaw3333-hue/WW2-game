@@ -89,10 +89,12 @@ export function enemyShoot(e, dist, moving) {
     e.shootT = e.burstLeft * BURST_GAP + rnd(F.burstPause);
     return;
   }
-  e.shootT = rnd(F.rifleGap); roundFired(e);
+  // aimed single shot: the Kar98 (bolt cycle between shots) or the Luger (quicker, a little less accurate, lighter hits)
+  const pistol = e.weapon === 'luger';
+  e.shootT = rnd(pistol ? F.pistolGap : F.rifleGap); roundFired(e);
   e.flash = 0.075; randomizeFlash(e.flashM);
   SFX.eshot(dist, e.weapon);
-  if (Math.random() < hitChance(e, dist, moving)) hurtPlayer(rnd(F.rifleDmg), e.x, e.z);
+  if (Math.random() < hitChance(e, dist, moving) * (pistol ? F.pistolHitMult : 1)) hurtPlayer(rnd(pistol ? F.pistolDmg : F.rifleDmg), e.x, e.z);
   else if (Math.random() < 0.6) SFX.whiz();
 }
 // advances an MP40 burst: one round (muzzle flash and a small chance to hit) every BURST_GAP seconds

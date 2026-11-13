@@ -20,6 +20,7 @@ addEventListener('keydown', e => {
   else if (S.state === 'play' && e.code === 'Digit1') S.wantW = 0;
   else if (S.state === 'play' && e.code === 'Digit2') S.wantW = 1;
   else if (S.state === 'play' && e.code === 'Digit3') S.wantW = 2;
+  else if (S.state === 'play' && e.code === 'Digit4') S.wantW = 3;
   else if (S.state === 'play' && e.code === 'KeyQ') S.wantW = (gun.w + 1) % WEAPONS.length;
   else if (S.state === 'play' && (e.code === 'KeyP' || e.code === 'Escape')) { S.state = 'pause'; document.exitPointerLock && document.exitPointerLock(); }
 });

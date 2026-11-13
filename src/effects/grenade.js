@@ -8,7 +8,7 @@ import { GRENADE, HEARING } from '../core/config.js';
 import { scene, camera } from '../render/renderer.js';
 import { M, T } from '../render/materials.js';
 import { SFX } from '../audio/audio.js';
-import { gun } from '../weapons/guns.js';
+import { gun, addNade } from '../weapons/guns.js';
 import { hitEnemy, hurtPlayer, alertEnemy } from '../enemies/combat.js';
 import { noise } from '../enemies/hearing.js';
 import { spawnParts } from './fx.js';
@@ -21,10 +21,8 @@ export const liveGrenades = live; // read by the soldiers, who run from them (en
 // a stick grenade: metal canister on top of a wooden handle, tumbling as it flies
 function makeNade() {
   const g = new THREE.Group();
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.09, 8), M.grenadeMetal);
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 6), M.grenadeWood);
-  head.position.y = 0.05; handle.position.y = -0.04;
-  g.add(head, handle); scene.add(g);
+  addNade(g, M.grenade, 0.18);   // the baked grenade (0.37 m), centred on the group so it tumbles about its middle
+  scene.add(g);
   return { mesh: g, p: new V3(), v: new V3(), fuse: 0 };
 }
 

@@ -13,6 +13,14 @@ export function bakedGeo(m) {
   m.geo = g;
   return g;
 }
+// a moving part that turns about its own axis: the outer group sits at the pivot (x, y) and at z0 along the gun, the inner one
+// puts the baked meshes back at their place, so outer.position.z = z0 is the part at rest and outer.rotation.z turns it about the pivot
+export function pivotGroup(parent, meshes, pivot, z0 = pivot[2]) {
+  const outer = new THREE.Group(), inner = new THREE.Group();
+  outer.position.set(pivot[0], pivot[1], z0); inner.position.set(-pivot[0], -pivot[1], -z0);
+  parent.add(outer); outer.add(inner); meshes.forEach(m => inner.add(m));
+  return outer;
+}
 // adds each baked mesh under parent, with the material that matches its key; returns the meshes
 export function addBaked(data, parent, mats) {
   return data.meshes.map(m => { const mesh = new THREE.Mesh(bakedGeo(m), mats[m.mat]); parent.add(mesh); return mesh; });

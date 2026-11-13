@@ -34,6 +34,10 @@ CFG = {
     "nade": dict(R=(0.02, -0.07, -0.1),    L=None, poleR=(0.16, -0.22, 0.86), poleL=None, shiftR=(0.04, 0.05, 0),
                  # the pack's right hand has its index finger out on the trigger; curl it into a fist like the other fingers so the hand grips the grenade
                  poseR=dict(bend=0, wrist='straight', curl_like=(4, 8), curl=1.3, thumb=1.3)),
+    # luger: the MP40's grip points and poles (so HAND_OFFSETS p stays the MP40's), but the right wrist straight in line with the forearm
+    # (the arm is held out at the pistol); the left hand holds the fresh magazine during reload
+    "luger": dict(R=(0.004, -0.074, 0.066), L=(-0.002, -0.128, -0.156), poleR=(0.15, -0.28, 0.45), poleL=(-0.25, -0.35, 0.12),
+                  poseR=dict(wrist='straight')),
 }[cfg_name]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

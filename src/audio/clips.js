@@ -5,6 +5,9 @@ import footstep from './clips/footstep_concrete.mp3';
 import kar98Rechamber from './clips/kar98_rechamber.mp3';
 import mp40Shot from './clips/mp40_shot_near.mp3';
 import mp40Reload from './clips/mp40_reload.mp3';
+import lugerShot from './clips/luger_shot.mp3';                  // audio/Weapons/luger shot.mp3
+import pistolReloadMag from './clips/pistol_reload_mag.mp3';     // audio/Weapons/pistol reload 1.mp3: magazine out and in
+import pistolReloadCock from './clips/pistol_reload_cock.mp3';   // audio/Weapons/pistol reload 2.mp3: toggle pulled up and let go
 import siren from './clips/siren.mp3';
 import radio from './clips/radio.mp3';
 import grenade from './clips/grenade_explosion.mp3';
@@ -73,7 +76,7 @@ import planeFlyby from './clips/plane_flyby.mp3';   // small propeller plane fly
 import bomberFlyby from './clips/bomber_flyby.mp3'; // bomber flyby (courtyard-assets audio/Vehicles, kalsstockmedia-small-propeller-plane-flyby-3-341992)
 
 export const CLIPS = {
-  kar98Shot, kar98Reload, kar98Rechamber, mp40Shot, mp40Reload, siren, radio, grenade, footstep, planeFlyby, bomberFlyby,
+  kar98Shot, kar98Reload, kar98Rechamber, mp40Shot, mp40Reload, lugerShot, pistolReloadMag, pistolReloadCock, siren, radio, grenade, footstep, planeFlyby, bomberFlyby,
   shouts: [
     shout_01,
     shout_02,

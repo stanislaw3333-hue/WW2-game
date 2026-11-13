@@ -6,7 +6,7 @@ import PZ1_MODEL from '../../models/pz1.json';
 import { scene, mat } from '../../render/renderer.js';
 import { M, T } from '../../render/materials.js';
 import { addBaked } from '../../render/baked.js';
-import { worldUV, addBox, addCyl, quad, wallQuad, win, addArch, addLantern } from '../../world/geo.js';
+import { worldUV, addBox, quad, wallQuad, win, addArch, addWallLamp, addLampPost, addGate } from '../../world/geo.js';
 import { R, crate } from '../../world/props.js';
 import { RADIO } from './data.js';
 import { placeTruck } from '../../world/vehicles.js';
@@ -22,8 +22,7 @@ export function buildYard2() {
   // passage walls (x -32..-21, opening z 9..12)
   addBox(-26.5, 0, 8.5, 11, 4.5, 1, M.brick, { tile: 3 }); cap(-26.5, 8.5, 11, 1.3);
   addBox(-26.5, 0, 12.5, 11, 4.5, 1, M.brick, { tile: 3 }); cap(-26.5, 12.5, 11, 1.3);
-  addLantern(-26.5, 2.9, 9.25);
-  addBox(-26.5, 3.3, 9.1, 0.06, 0.06, 0.3, M.iron, { solid: false, shoot: false });
+  addWallLamp(-26.5, 3.15, 9.0);
   lightDefs.push({ pos: new V3(-26.5, 3.0, 10.4), col: [1.35, 0.85, 0.38] });
   // courtyard 2 walls: x -62..-32, z -10..20
   addBox(-31.5, 0, -1, 1, 4.5, 18, M.brick, { tile: 3 }); cap(-31.5, -1, 1.3, 18);
@@ -33,10 +32,9 @@ export function buildYard2() {
   addBox(-62.5, 0, -4, 1, 4.5, 12, M.brick, { tile: 3 });
   addBox(-62.5, 0, 14, 1, 4.5, 12, M.brick, { tile: 3 });
   addBox(-62.5, 4.3, 5, 1, 0.9, 6, M.brick, { solid: false, tile: 3 });
-  addBox(-62.5, 0, 5, 0.3, 4.3, 6, M.gate, { fit: true, wood: true });
+  addGate(-62.5, 5, false, 6, 4.3);
   cap(-62.5, 5, 1.3, 30);
   addBox(-47, 0, 20.5, 32, 4.5, 1, M.brick, { tile: 3 }); cap(-47, 20.5, 32, 1.3);
-  wallQuad('E', -61.97, 6, 1.2, 1.4, 2.7, M.poster);
   // barracks on the north side
   addBox(-47, 0, -13, 32, 7, 6, M.facade, { tile: 2.8 });
   // low plinth along the barracks front, broken either side of the door
@@ -55,13 +53,11 @@ export function buildYard2() {
   // one flag above the barracks door (the door would hide flags either side), the same banner as the manor's
   wallQuad('S', -47, -9.93, 0.9, 4.7, 6.1, M.flagBanner, { rot: true });
   addBox(-47, 0, -9.3, 3.2, 0.25, 1.2, M.stone, { solid: false });
-  addLantern(-45.1, 2.5, -9.7); addLantern(-48.9, 2.5, -9.7);
+  addWallLamp(-45.1, 2.75, -9.93); addWallLamp(-48.9, 2.75, -9.93);
   lightDefs.push({ pos: new V3(-47, 3.0, -8.2), col: [1.5, 0.95, 0.42] });
   for (const [x, z] of [[-39.5, 3], [-55, 12]]) {
-    addCyl(x, 0, z, 0.09, 3.3, M.iron, { sides: 5, cr: 0.16 });
-    addCyl(x, 0, z, 0.2, 0.5, M.iron, { sides: 5, solid: false });
-    addLantern(x, 3.3, z);
-    lightDefs.push({ pos: new V3(x, 3.4, z), col: [1.45, 0.92, 0.4] });
+    addLampPost(x, z);
+    lightDefs.push({ pos: new V3(x, 3.45, z), col: [1.45, 0.92, 0.4] });
   }
   // cover: crates and barrels
   crateB(-36.4, 0, 14.6, 1.4, 0.1); crateB(-36.5, 1.4, 14.5, 0.9, 0.5); crateB(-36.2, 0, 16.2, 1.1, -0.2);

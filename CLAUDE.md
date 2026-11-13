@@ -6,7 +6,7 @@ Three.js WW2 shooter (PS1-style look), bundled with esbuild, packaged as a Windo
 - `npm test` — bundle check + ESLint (`no-undef`, unused vars). Expect 0 errors, 0 warnings. Run after every edit.
 - `npm run build` — bundle to `app/game.js` (what Electron and the browser load). `npm run serve` — http://localhost:8080 for `app/` (`file://` can't run the game). `npm run watch` — rebuild on save.
 - `npm run exe` — exe → `outputs/Courtyard1944.exe` (Git Bash; ~2 min).
-- URL flags: `?test` exposes `window.__g` (start, fire, hold, setAds, weapon, reload, hurt, state, kills, player, gun, WEAPONS, enemies, level, loadLevel, smoke, pose, lineup, rig, ai, col (collision + `S`), death (+ `poses`), nade). `?level=<id>` picks the level.
+- URL flags: `?test` exposes `window.__g` (start, fire, hold, setAds, weapon, reload, hurt, state, kills, player, gun, WEAPONS, enemies, level, loadLevel, smoke, pose, lineup, act, rig, ai, col (collision + `S`), death (+ `poses`), nade). `?level=<id>` picks the level.
 - Tracker summary for `/changes`: `node tools/tracker.mjs <out_dir>`.
 
 ## Browser smoke test (gameplay or visual changes only)

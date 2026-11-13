@@ -22,7 +22,7 @@ export const ENEMY = {
   maxHp: 100,
   headMult: 3,             // damage multiplier by hit part
   bodyMult: 1,
-  limbMult: 0.5,            // with ENEMY.maxHp 100 and the Kar98's 55: head 1 hit, torso 2, arms and legs 4 (MP40, 34: 1, 3, 6)
+  limbMult: 0.5,            // with ENEMY.maxHp 100 and the Kar98's 55: head 1 hit, torso 2, arms and legs 4 (MP40 and Luger, both 9 mm, 34: 1, 3, 6)
   patrolSpeed: 0.7,        // m/s on a patrol route (a relaxed walk)
   chaseSpeed: 3.0,         // m/s moving to a flank point
   strafeSpeed: 1.5,        // m/s sideways while shooting
@@ -32,6 +32,7 @@ export const ENEMY = {
   awareRadius: 30,         // m: ...and makes the ones this close aware (they turn and look toward the player, but hold their ground)
   rangeK98: [10, 17],      // m: distance to the player a rifleman tries to fight from: random in [min, max]
   rangeMP40: [6, 11],      // m: the same for a soldier with an MP40
+  rangeLuger: [5, 10],     // m: ...and with a Luger (a pistol: he closes in)
 };
 
 // what soldiers hear (enemies/hearing.js). A noise is heard within its radius in metres, or within radius * wallMult when
@@ -109,6 +110,9 @@ export const ENEMY_FIRE = {
   burstPause: [1, 2],      // s pause after an MP40 burst: random in [min, max]
   burstHitMult: 0.4,       // per-round hit chance of an MP40 round relative to an aimed rifle shot
   burstDmg: [3, 6.5],      // hp per MP40 hit
+  pistolGap: [0.8, 1.5],   // s between Luger shots: random in [min, max] (aimed single shots, quicker than the bolt-action Kar98)
+  pistolDmg: [5, 9],       // hp per Luger hit (the MP40's 9 mm round, aimed: a little more than a burst round, less than a rifle hit)
+  pistolHitMult: 0.85,     // hit chance of a Luger shot relative to an aimed rifle shot (shorter sight radius)
   // chance that one aimed shot hits: base - dist * falloff, clamped to [min, max], then multiplied by the modifiers that apply
   hitBase: 0.6, hitFalloff: 0.015, hitMin: 0.12, hitMax: 0.5,
   hitPlayerRunning: 0.7, hitPlayerCrouched: 0.75, hitWhileMoving: 0.6,
@@ -123,6 +127,9 @@ export const FIRE = {
   autoClimb: 0.0035,       // rad of muzzle climb per MP40 round (times 1 + heat)
   rifleSpreadHip: 0.004,   // Kar98 spread from the hip; 0 when aimed
   rifleCycleT: 1.2,        // s from a Kar98 shot until it can fire again (bolt cycle)
+  pistolCooldown: 0.2,     // s between Luger shots (semi-automatic: one shot per click)
+  pistolSpreadHip: 0.012, pistolSpreadAds: 0.003,
+  pistolToggleT: 0.1,      // s the Luger toggle is up after a shot (it snaps up and back down)
 };
 
 // reload timing in seconds from the start of the reload. The viewmodel animation keys in player/update.js are
@@ -130,6 +137,9 @@ export const FIRE = {
 export const RELOAD = {
   k98: { refillT: 1.35, endT: 2.65 },
   mp40: { refillT: 1.28, chargeT: 1.7, endT: 2.3 },
+  // Luger: magT = the magazine sound starts (pistol reload 1: out click 0.28 s in, in click 1.05 s in); refillT = the fresh magazine
+  // seats (on the in click); cockT = the cocking sound starts (pistol reload 2: toggle pulled up 0.15 s in, snaps shut 0.4 s in)
+  luger: { magT: 0.25, refillT: 1.3, cockT: 1.55, endT: 2.3 },
 };
 
 // the radio fades linearly to silence at this distance in metres (spawn is about 66 m away, so it is silent there)
@@ -158,15 +168,17 @@ export const FLYOVER = {
 export const BOMBER = { ...FLYOVER, firstPass: 20, minWait: 120, maxWait: 180, soundGain: 0.9 };   // louder than the plane's 0.3
 export const CHATTER_RADIUS = 40;   // German conversations (chatter.js) are heard within this distance of the speaker, in metres
 
-// weapon table: index 0 = Kar98k, 1 = MP40, 2 = stielhandgranate. dmg per bullet; fov is the zoomed field of view; auto = fires while held.
+// weapon table: index 0 = Kar98k, 1 = MP40, 2 = Luger P08, 3 = stielhandgranate. dmg per bullet; fov is the zoomed field of view; auto = fires while held.
 // hip/adsY/adsZ are the viewmodel offsets; kz/kr are recoil kick (position/rotation). adsAim: radians the whole gun is turned
 // up about the eye at full aim, so the tip of the front sight sits on the screen centre, where the shot goes (the sight
 // picture itself is unchanged).
 export const WEAPON_DEFS = [
-  { id: 'k98', name: 'KAR 98K', mag: 5, ammo: 5, reserve: 45, max: 45, dmg: 55, auto: false, fov: 36, hip: [0.15, -0.165, -0.40], hipYaw: 0.075, adsY: -0.0765, adsZ: -0.36, adsTilt: 0.02, adsAim: 0.038, kz: 0.07, kr: 0.1 },
-  { id: 'mp40', name: 'MP 40', mag: 32, ammo: 32, reserve: 128, max: 128, dmg: 34, auto: true, fov: 47, hip: [0.17, -0.14, -0.41], hipYaw: 0.075, adsY: -0.0702, adsZ: -0.36, adsTilt: 0.038, adsAim: 0.025, kz: 0.03, kr: 0.03 },
-  // index 2 = Stielhandgranate. Each throw uses the grenade in hand (mag 1); the next one is readied from reserve. No sights, no direct damage.
-  { id: 'gren', kind: 'grenade', name: 'GRENADE', mag: 1, ammo: 1, reserve: 2, max: 2, dmg: 0, auto: false, fov: 62, hip: [0.15, -0.17, -0.52], hipYaw: 0.1, adsY: -0.17, adsZ: -0.38, kz: 0, kr: 0 },
+  { id: 'k98', name: 'KAR 98K', mag: 5, ammo: 5, reserve: 45, max: 45, dmg: 55, auto: false, fov: 36, hip: [0.15, -0.165, -0.40], hipYaw: 0.075, adsY: -0.0305, adsZ: -0.36, adsTilt: 0.008, adsAim: 0, kz: 0.07, kr: 0.1 },
+  { id: 'mp40', name: 'MP 40', mag: 32, ammo: 32, reserve: 128, max: 128, dmg: 34, auto: true, fov: 47, hip: [0.17, -0.14, -0.41], hipYaw: 0.075, adsY: -0.0295, adsZ: -0.26, adsTilt: 0.024, adsAim: 0, kz: 0.03, kr: 0.03 },
+  // index 2 = Luger P08: semi-automatic, the toggle on top snaps up on each shot and stays up on an empty magazine
+  { id: 'luger', kind: 'pistol', name: 'LUGER P08', mag: 8, ammo: 8, reserve: 32, max: 32, dmg: 34, auto: false, fov: 50, hip: [0.1, -0.135, -0.5], hipYaw: 0.075, adsY: -0.0175, adsZ: -0.5, adsTilt: 0, adsAim: 0, kz: 0.05, kr: 0.16 },   // held out at arm's length (hip/adsZ -0.5); it stays in place while reloading
+  // index 3 = Stielhandgranate. Each throw uses the grenade in hand (mag 1); the next one is readied from reserve. No sights, no direct damage.
+  { id: 'gren', kind: 'grenade', name: 'GRENADE', mag: 1, ammo: 1, reserve: 2, max: 2, dmg: 0, auto: false, fov: 62, hip: [0.15, -0.23, -0.52], hipYaw: 0.1, adsY: -0.17, adsZ: -0.38, kz: 0, kr: 0 },
 ];
 
 // Kar98 reload sound: the clip has two sections with a quiet gap between them. The first section (0 to K98_RELOAD_SPLIT_T s of the clip) plays as the bolt is pulled back; the second (from K98_RELOAD_SPLIT_T) plays when the bolt cocks back, K98_RELOAD_COCK_T s into the reload.
@@ -177,7 +189,7 @@ export const FLASH_SIZE = 1.5;
 // level of the German death clips (audio.js SFX.death); half the earlier 0.4
 export const DEATH_GAIN = 0.2;
 // enemy weapon handling, mirroring the player's: magazine size and reload length (s) per weapon. The Kar98 also cycles its bolt after every shot.
-export const ENEMY_WEAPON = { k98: { mag: 5, reloadT: 2.65 }, mp40: { mag: 32, reloadT: 2.3 } };
+export const ENEMY_WEAPON = { k98: { mag: 5, reloadT: 2.65 }, mp40: { mag: 32, reloadT: 2.3 }, luger: { mag: 8, reloadT: 2.3 } };
 export const ENEMY_HANDLING_GAIN = 0.5 / 3;   // level of enemy bolt (cocking), reload and clip sounds relative to the distance-scaled level; was 0.5, now a third of that
 export const K98_CLIP_IN_T = 0.75;   // s into the Kar98 reload when the stripper clip goes down into the receiver: the first section plays again here
 
@@ -205,7 +217,9 @@ export const GRENADE = {
 // The rigged enemies (enemies/rig.js) put their hands on these points with IK every frame: change them freely, no re-bake.
 export const ENEMY_GRIPS = {
   k98: { R: [0.086, -0.053, 0.185], L: [-0.034, -0.057, -0.22] },
-  mp40: { R: [0.099, -0.089, 0.271], L: [-0.052, -0.133, -0.071] },
+  mp40: { R: [0.099, -0.1, 0.1], L: [-0.052, -0.133, -0.125] },
+  // Luger: held in the right hand only (L is the left hand's point on the magazine bottom during reload)
+  luger: { R: [0.06, -0.075, 0.07], L: [-0.03, -0.14, 0.08] },
 };
 // enemy grenadiers (spawns with `grenades: n`, enemies/grenadier.js). They throw the same Stielhandgranate as the player (GRENADE above) at a player who is in sight
 // and between minRange and maxRange (the blast radius is GRENADE.radius, so keep minRange above it). Set `grenades` to 0 on every spawn to turn this off.
@@ -233,14 +247,22 @@ export const HAND_OFFSETS = [
   // Kar98k: the left arm pose (palm up, elbow bent the other way, fingers slightly curled and together) is baked in k98_hands.json (tools/bake_hands.py CFG poseL)
   { L: { p: [-0.004, -0.052, -0.29], d: [-0.03, -0.005, 0.07], r: [0.2671, 0.0444, -0.9627, 0.8099] }, R: { p: [0.006, -0.058, 0.15], d: [0.08, 0.005, 0.035], r: [-0.853, -0.1351, -0.5042, 0.6088] } },
   // MP40: left hand on the magazine housing; right hand on the grip and trigger
-  { L: { p: [-0.002, -0.128, -0.156], d: [-0.05, -0.005, 0.085], r: [0, 1, 0, 0] }, R: { p: [0.004, -0.074, 0.066], d: [0.095, -0.015, 0.205], r: [0, 1, 0, 0] } },
+  { L: { p: [-0.002, -0.128, -0.156], d: [-0.05, -0.005, 0.031], r: [0, 1, 0, 0] }, R: { p: [0.004, -0.074, 0.066], d: [0.095, -0.026, 0.034], r: [0, 1, 0, 0] } },
+  // Luger: luger_hands.json (baked on the MP40's grip points, so p is the MP40's; right wrist straight in line with the forearm).
+  // Right hand on the grip and trigger; left hand only shows during reload, holding the fresh magazine at its bottom (it rides with the magazine)
+  { L: { p: [-0.002, -0.128, -0.156], d: [-0.048, 0.013, 0.226], r: [0, 1, 0, 0] }, R: { p: [0.004, -0.074, 0.066], d: [0.051, -0.051, 0.037], r: [0, 1, 0, 0] } },
   // grenade: hand pointing down along the handle, gripping its bottom
   { R: { p: [0.06, -0.02, -0.1], d: [-0.04, -0.025, 0.215], r: [0, 0, -1, 2.7227] } },
 ];
 
 // viewmodel size per weapon (index as WEAPON_DEFS): the gun and everything attached to it are scaled, the hands keep their size so the gun reads bigger in them.
-// When a gun is scaled, scale its adsY by the same factor (the sights sit that much higher above the barrel axis): Kar98k 1.265 -> adsY -0.0605 * 1.265, MP40 -0.0555 * 1.265.
-export const GUN_SCALE = [1.265, 1.265, 1];
+// ADS lines the sights up on the screen centre: adsY = -(front sight height above the barrel axis) * GUN_SCALE (Kar98k 0.025 * 1.265, MP40 0.021 * 1.265),
+// adsTilt = the slope from rear to front sight (the MP40's rear sight is 9 mm lower than its front one), adsAim 0. When a gun is scaled, scale adsY with it.
+// Luger 1.3: front sight 0.012 above the barrel axis -> adsY -0.0156; its rear sight (on the toggle) is level with it -> adsTilt 0.
+export const GUN_SCALE = [1.265, 1.265, 1.3, 1];
+// Luger viewmodel toggle (player/update.js lugerToggle): fully open, the rear link is turned `lift` rad up about the frame pin, so the knee
+// rises and the rear link, front link and the barrel axis form a triangle; the breechblock slides back as the knee comes up
+export const LUGER_TOGGLE = { lift: 1.1 };
 
 // HUD text: one serif face for every on-screen word (first installed family wins).
 export const HUD_FONT = 'Garamond, "EB Garamond", "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif';
@@ -249,5 +271,5 @@ export const HUD_COL = { title: '#d8c42c', text: '#f2eee0', dim: '#c8c0a0', warn
 export const HUD_RETICLE_ALPHA = 0.4;   // crosshair opacity (1 = solid)
 
 // Kar98 stripper clip (the model's own): how far above its baked position (rounds down in the magazine) it ends when pressed in during reload, in metres
-export const K98_CLIP_SEAT_Y = 0.09;
+export const K98_CLIP_SEAT_Y = -0.045;   // the baked clip sits above the receiver: pressed in, its lowest round reaches the magazine
 export const HUD_TEXT_SHARP = 1.5;      // HUD text edge contrast: 1 = plain antialiasing (softest), higher = crisper edges

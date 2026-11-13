@@ -52,7 +52,7 @@ export const nav = {
 };
 
 // enemy placement. yaw is radians (PI/2 = facing east); patrol = list of [x, z] points or null; type = SOLDIER_TYPES key (enemies/uniforms.js)
-// weapon: 'mp40' for a submachine gun; omitted = Kar98k. grenades: n Stielhandgranaten he throws (ENEMY_GRENADE in core/config.js); omitted = none.
+// weapon: 'mp40' for a submachine gun, 'luger' for the pistol; omitted = the type's first weapon (SOLDIER_TYPES), else the Kar98k. grenades: n Stielhandgranaten he throws (ENEMY_GRENADE in core/config.js); omitted = none.
 export const enemies = [
   // three stand around the radio (RADIO), facing the passage (+x); three patrol across the middle of the yard
   { x: -50.2, z: 0.6,  yaw: E, patrol: null, officer: false, type: 'infantry', grenades: 1 },
@@ -60,6 +60,6 @@ export const enemies = [
   { x: -50.0, z: 4.2,  yaw: E, patrol: null, officer: false, type: 'infantry', grenades: 1 },
   // the three walkers take different, crossing routes so they never walk in step or in parallel
   { x: -45.2, z: 0.9,  yaw: E, patrol: [[-45.2, 0.9], [-37, -5.5], [-41, 6.5]], officer: false, type: 'infantry', grenades: 1 },
-  { x: -46.4, z: -2.4, yaw: E, patrol: [[-46.4, -2.4], [-35.5, 2.5]], officer: true, weapon: 'mp40', type: 'infantry' },
+  { x: -46.4, z: -2.4, yaw: E, patrol: [[-46.4, -2.4], [-35.5, 2.5]], officer: true, weapon: 'mp40', type: 'infantryOfficer' },
   { x: -46.2, z: 4.6,  yaw: E, patrol: [[-46.2, 4.6], [-40, -7], [-34, 1]], officer: false, type: 'infantry', grenades: 1 },
 ];

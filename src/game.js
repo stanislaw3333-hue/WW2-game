@@ -56,6 +56,6 @@ if (TEST) window.__g = {
 if (TEST) import('./debug/smoke.js').then(m => { window.__g.smoke = () => m.smoke(window.__g); });
 if (TEST) import('./debug/handtune.js');   // hand tuning mode: press H in the game (see the file header)
 if (TEST) import('./enemies/rig.js').then(m => { window.__g.rig = m; });   // rig functions for debugging poses
-if (TEST) import('./debug/posetune.js').then(m => { window.__g.pose = m.poseApi; window.__g.lineup = m.lineupApi; });   // enemy pose editor: press N (see the file header)
+if (TEST) import('./debug/posetune.js').then(m => { window.__g.pose = m.poseApi; window.__g.lineup = m.lineupApi; window.__g.act = m.actApi; });   // enemy pose editor: press N (see the file header)
 if (TEST) Promise.all([import('./enemies/cover.js'), import('./enemies/sight.js'), import('./enemies/combat.js'), import('./effects/grenade.js')]).then(([c, s, k, n]) => { window.__g.ai = { ...c, ...s, hitEnemy: k.hitEnemy, launchGrenadeAt: n.launchGrenadeAt, liveGrenades: n.liveGrenades }; });   // cover search, sight, hits and grenades for debugging tactics
 if (TEST) Promise.all([import('./player/collide.js'), import('./core/state.js'), import('./enemies/death.js'), import('./enemies/poses.js'), import('./enemies/grenadier.js')]).then(([c, s, d, p, n]) => { window.__g.col = { resolve: c.resolve, boxes: s.boxes, circles: s.circles, S: s.S }; window.__g.death = { ...d, poses: p }; window.__g.nade = n; });   // collision push-outs, and deaths

@@ -7,7 +7,8 @@
 //          The enemy gun points +z. null = no gun in the hands (hidden), e.g. the grenade throw.
 //   hands  { R, L }: where each hand goes. 'grip' = the player's grip point on this gun (ENEMY_GRIPS in core/config.js);
 //          { gun: [x, y, z] } a point in gun space; { bolt: [...] } / { mag: [...] } a point that moves with that part;
-//          { body: [x, y, z] } a fixed point in body space. Omitted = 'grip'.
+//          { body: [x, y, z] } a fixed point in body space; { rest: true } where the hand is in the rest pose (T-pose).
+//          Omitted = 'grip'.
 //   poles  { R, L }: body-space points the elbows point towards (default R [-0.55, 1.2, 0], L [0.55, 1.2, 0]).
 //   bones  { BoneName: [x, y, z] } extra turns in radians (Euler YXZ, body axes): Spine, Spine1, Spine2, Neck, Head,
 //          Hips, LeftShoulder, RightShoulder, LeftUpLeg, LeftLeg, LeftFoot, ... (all names: BONE_NAMES in enemies/rig.js).
@@ -32,17 +33,32 @@ const NADE_GUN = {
 export const STANCES = {
   k98: {
     carry: k98Carry,
-    aim: k98Aim,
+    // the support hand holds the forend 9 cm behind the player's grip point (the soldier's arms are shorter), palm rolled under it
+    aim: { ...k98Aim, hands: { L: { gun: [0.034, -0.057, 0.21] } }, twist: { L: 0.8 } },
     // reload: rifle tipped up across the chest, right hand on the bolt knob (follows the bolt back and forward)
     reload: { gun: { pos: [0.02, 1.12, 0.3], rot: [0.15, 0.45, -0.35] }, hands: { R: { bolt: [-0.052, -0.009, 0.125] } }, bones: { Head: [0.35, 0.1, 0] } },
     // stripper clip: right hand pushes down on the top of the open receiver
     reloadClip: { gun: { pos: [0.02, 1.12, 0.3], rot: [0.15, 0.45, -0.35] }, hands: { R: { gun: [0, 0.07, 0.1] } }, curl: { R: 0.4 }, bones: { Head: [0.35, 0.1, 0] } },
   },
   mp40: {
-    carry: { gun: { pos: [0, 1.07, 0.2], rot: [0.45, 0.65, 0] }, bones: { Head: [0.02, 0, 0] } },
-    aim: { ...k98Aim, gun: { pos: [-0.085, 1.5, 0.25], rot: [0, 0.05, 0] } },
+    // the MP40 has no stock in the shoulder: held out in front of the chest (carry and aim), not against it
+    carry: { gun: { pos: [0, 1.05, 0.3], rot: [0.45, 0.65, 0] }, bones: { Head: [0.02, 0, 0] } },
+    aim: { ...k98Aim, gun: { pos: [-0.085, 1.43, 0.31], rot: [0, 0.05, 0] } },
     // reload: gun held up and turned so he can see the magazine well; left hand on the magazine (drops and rises with it)
     reload: { gun: { pos: [0.02, 1.15, 0.3], rot: [0.1, 0.4, -0.3] }, hands: { L: { mag: [0, -0.24, 0.237] } }, bones: { Head: [0.35, 0.1, 0] } },
+  },
+  luger: {
+    // an officer's pistol, right hand only: carried low by the right thigh, muzzle down; the left hand hangs at his side
+    // (wrist R [0, 0, -1.4] keeps the pistol hand straight in line with the forearm; curl R 1 closes it round the grip)
+    carry: { gun: { pos: [-0.24, 0.86, 0.14], rot: [1.15, 0, 0] }, hands: { L: { body: [0.26, 0.86, 0.02] } }, wrist: { R: [0, 0, -1.4] }, curl: { R: 1 }, bones: { Head: [0.02, 0, 0] } },
+    // aim: right arm out straight at shoulder height, shoulders turned a little into the shot, left hand on his hip
+    aim: {
+      gun: { pos: [-0.12, 1.42, 0.56], rot: [0, 0.08, 0] },
+      hands: { L: { body: [0.24, 0.98, 0.06] } }, poles: { R: [-0.6, 1.3, 0.1], L: [0.6, 1.1, -0.2] }, wrist: { R: [0, 0, -1.4] }, curl: { R: 1 },
+      bones: { Spine1: [0, 0.12, 0], Head: [0.06, -0.06, 0] },
+    },
+    // reload: pistol up in front of the chest, grip turned toward him; the left hand holds the magazine bottom (drops and rises with it)
+    reload: { gun: { pos: [-0.04, 1.16, 0.3], rot: [0.15, 0.45, 0] }, hands: { L: { mag: [0.03, -0.15, 0.0] } }, wrist: { R: [0, 0, -1.4] }, curl: { R: 1 }, bones: { Head: [0.35, 0.1, 0] } },
   },
   nade: {
     // Stielhandgranate throw: R = the throwing hand (holds the grenade); L keeps hold of his gun by its fore grip, low at his
@@ -56,7 +72,9 @@ export const STANCES = {
 // reference poses for screenshots and model checks (the pose editor and __g.lineup); not used in play
 STANCES.ref = {
   // T-pose: the rest pose, arms straight out sideways, no gun
-  tpose: { gun: null, hands: { R: { body: [-0.74, 1.449, -0.006] }, L: { body: [0.74, 1.449, -0.005] } }, curl: { R: 0.1, L: 0.1 }, thumb: { R: 0.1, L: 0.1 } },
+  tpose: { gun: null, hands: { R: { rest: true }, L: { rest: true } }, curl: { R: 0, L: 0 }, thumb: { R: 0, L: 0 } },
+  // A-pose: arms straight, about 45 degrees down from the shoulders (for reference pictures of the uniforms)
+  apose: { gun: null, hands: { R: { body: [-0.574, 1.026, 0] }, L: { body: [0.574, 1.026, 0] } }, curl: { R: 0.2, L: 0.2 }, thumb: { R: 0.2, L: 0.2 } },
 };
 
 // grenade-in-hand turn about x for each throw stance (negative = head back), and where the grenade sits relative to the fist
@@ -72,6 +90,10 @@ export const ANIMS = {
   mp40: {
     reload: { keys: [[0, 'carry'], [0.3, 'reload'], [1.4, 'reload'], [1.8, 'carry'], [2.3, 'carry']] },
   },
+  // the player's Luger timing (RELOAD.luger): magazine swapped by 1.3 s, toggle cocked at 1.55 s
+  luger: {
+    reload: { keys: [[0, 'carry'], [0.25, 'reload'], [1.95, 'reload'], [2.3, 'carry']] },
+  },
   nade: {
     throw: { keys: [[0, 'hold'], [0.45, 'hold'], [0.8, 'wind'], [0.9, 'wind'], [1.0, 'throw'], [1.25, 'throw']] },
   },
@@ -85,7 +107,7 @@ export const ANIMS = {
 // run: from e.mv `from` to `to` the walk blends into a run, which is the walk sped up: the thigh swing stays at `hip` radians
 // (not scaled by speed) and the steps come faster (rate times `stride`), with a slight forward lean
 export const WALK = {
-  hip: 0.6, knee: 0.95, kneeBase: 0.08, rate: 2.6, leg: 0.89, bounce: 0.015, twist: 0.1, sway: 0.05,
+  hip: 0.6, knee: 0.95, kneeBase: 0.08, rate: 2.6, leg: 0.85, bounce: 0.015, twist: 0.1, sway: 0.05,
   run: { from: 0.55, to: 0.95, hip: 0.38, knee: 0.95, stride: 1.35, bounce: 0.02, lean: { Spine: [0.1, 0, 0], Spine1: [0.04, 0, 0], Head: [-0.1, 0, 0] } },
 };
 // turning on the spot: the feet step in turn, stepRate steps a second while he turns. The shuffle starts at minRate rad/s

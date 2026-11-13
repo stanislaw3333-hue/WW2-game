@@ -24,7 +24,7 @@ export function buildDetail() {
   // buttress piers along the courtyard walls
   for (const z of [-17, -11, -5, 1, 6.5]) pier(-20, z, 1, 0);
   for (const x of [-14, -8, 8, 14]) pier(x, 20, 0, -1);
-  for (const z of [-6, 0, 6, 12, 18]) pier(-62, z, 1, 0);
+  for (const z of [-6, 0, 12, 18]) pier(-62, z, 1, 0);   // none at z 6: that is the gate (z 2..8)
   for (const x of [-58, -52, -46, -40, -34]) pier(x, 20, 0, -1);
   for (const z of [-7, -1, 5, 16.5]) pier(-32, z, -1, 0);
 }

@@ -6,12 +6,10 @@ import { enemies, enemyParts } from '../core/state.js';
 import { scene } from '../render/renderer.js';
 import { SM, M } from '../render/materials.js';
 import { addBaked } from '../render/baked.js';
-import K98_MODEL from '../models/k98.json';
-import MP40_MODEL from '../models/mp40.json';
 import { ENEMY, ENEMY_GRENADE, ENEMY_GRIPS } from '../core/config.js';
 import { LEVEL } from '../levels/index.js';
-import { resetWeapon } from './weaponAnim.js';
-import { makeWorldFlash } from '../weapons/guns.js';
+import { resetWeapon, MAG_RAKE } from './weaponAnim.js';
+import { makeWorldFlash, K98_MODEL, MP40_MODEL, LUGER_MODEL, partsOf, k98Bolt, addNade, lugerToggleParts } from '../weapons/guns.js';
 import { makeRig, applyStance, resolveStance, blendStances, sampleAnim, handPoint, shiftStance } from './rig.js';
 import { SOLDIER_TYPES } from './uniforms.js';
 import { STANCES, ANIMS, NADE_TILT, WALK, TURN, KNEEL, HUNCH, LEAN, FLINCH, DEATH } from './poses.js';
@@ -53,7 +51,7 @@ export function resetEnemy(e) {
     x: e.home.x, z: e.home.z, yaw: e.home.yaw, hp: ENEMY.maxHp, alive: true, alert: false, los: false, losT: Math.random() * 0.3,
     shootT: 1, walk: 0, mv: 0, aim: 0, fall: 0, fallV: 0, thud: false, flash: 0, grenades: e.home.grenades, gT: -1, nadeCd: ENEMY_GRENADE.firstDelay, throwPose: null, nadeReleased: false, burstLeft: 0, burstT: 0, burstMoving: false, stuckT: 0, sideT: 0, sideDir: 1, flinch: 0,
     pi: 0, waitT: Math.random() * 2, strafeT: 1 + Math.random() * 2, strafeDir: 0, posed: null,
-    range: rnd(e.weapon === 'mp40' ? ENEMY.rangeMP40 : ENEMY.rangeK98),
+    range: rnd(e.weapon === 'mp40' ? ENEMY.rangeMP40 : e.weapon === 'luger' ? ENEMY.rangeLuger : ENEMY.rangeK98),
     // hearing (enemies/hearing.js): seconds left on watch, and where the noise came from
     awareT: 0, heardX: 0, heardZ: 0,
     // tactics (enemies/tactics.js): tac = 'none' | 'move' | 'cover' | 'open' | 'chase' | 'evade'; cover = the chosen cover point
@@ -67,42 +65,49 @@ export function resetEnemy(e) {
   resetWeapon(e);
 }
 
+// the rig look of a soldier type (enemies/uniforms.js): uniform sheet and layout, belt kit, helmet or cap; face = index of SM.faces
+export function typeLook(type, face) {
+  const t = SOLDIER_TYPES[type] || SOLDIER_TYPES.infantry;
+  return { layout: t.layout, body: SM.types[type], face: SM.faces[face % SM.faces.length], kit: SM.kit, helmet: SM.helmets[type] || SM.helmet, helmetUv: t.helmetUv || null, cap: SM.caps[type], capModel: t.capModel || 'cap', showKit: !!t.kit, hat: t.hat || 'helmet' };
+}
 // type = a key of SOLDIER_TYPES (enemies/uniforms.js): uniform sheet and layout; officer = the level's officer flag (no look of its own)
-function addEnemy(x, z, yaw, patrol, officer, type = 'infantry', weapon = 'k98', grenades = 0) {
+function addEnemy(x, z, yaw, patrol, officer, type = 'infantry', weapon, grenades = 0) {
   const g = new THREE.Group(); scene.add(g);
   const body = new THREE.Group(); g.add(body);
   if (!SOLDIER_TYPES[type]) type = 'infantry';
+  weapon ||= SOLDIER_TYPES[type].weapons[0] || 'k98';   // the level's weapon, else the type's first, else the Kar98
   const e = { g, body, home: { x, z, yaw, grenades }, patrol: patrol || null, parts: [], officer, type };
-  e.rig = makeRig(body, { body: SM.types[type], head: SM.head, helmet: SM.stahl }, SOLDIER_TYPES[type].layout);
+  e.face = Math.floor(Math.random() * SM.faces.length);
+  e.rig = makeRig(body, typeLook(type, e.face));
   for (const h of HITBOXES) { const m = hitBox(e.rig, h); if (m) { m.userData = { enemy: e, part: h.part, side: h.bone.startsWith('Left') ? 1 : h.bone.startsWith('Right') ? -1 : 0 }; e.parts.push(m); } }
   // the gun: the same baked model as the player's, turned to point +z, with the grip at the gun group's origin
   e.rifle = new THREE.Group(); e.rifle.rotation.order = 'YXZ'; body.add(e.rifle);
   const rifleM = new THREE.Group(); rifleM.rotation.y = Math.PI; rifleM.position.z = 0.08; e.rifle.add(rifleM);
-  const mp40 = weapon === 'mp40'; e.weapon = mp40 ? 'mp40' : 'k98';
+  e.weapon = weapon === 'mp40' || weapon === 'luger' ? weapon : 'k98';
+  const mp40 = e.weapon === 'mp40', luger = e.weapon === 'luger';
   // hand points on this gun in gun-group space: the player's grip points, turned with rifleM (ENEMY_GRIPS in core/config.js)
   const G = ENEMY_GRIPS[e.weapon];
   e.grips = { R: [-G.R[0], G.R[1], -G.R[2] + 0.08], L: [-G.L[0], G.L[1], -G.L[2] + 0.08] };
   // the Kar98 model also carries the stripper clip (player reload only): the enemy rifle leaves it out
-  const gunModel = mp40 ? MP40_MODEL : { meshes: K98_MODEL.meshes.filter(m => m.mat !== 'clip' && m.mat !== 'clipbrass') };
-  const gunParts = addBaked(gunModel, rifleM, mp40 ? { metal: M.emetal, bolt: M.emetal } : { wood: M.erifle, metal: M.emetal });
-  const rod = (r, z0, z1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, 8), M.emetal); m.rotation.x = Math.PI / 2; m.position.z = (z0 + z1) / 2; return m; };
-  if (mp40) {
-    // the baked slide moves back on each round; the magazine (not in the baked model) drops out and is replaced on reload
-    e.bolt = gunParts[MP40_MODEL.meshes.findIndex(m => m.mat === 'bolt')];
-    e.mag = new THREE.Mesh(new THREE.BoxGeometry(0.023, 0.19, 0.032), M.emetal); e.mag.position.set(0, -0.145, -0.157); rifleM.add(e.mag);
+  const gunModel = mp40 ? MP40_MODEL : luger ? LUGER_MODEL : { meshes: K98_MODEL.meshes.filter(m => m.mat !== 'clip') };
+  const gunParts = addBaked(gunModel, rifleM, mp40 ? { body: M.emp40, bolt: M.emp40, mag: M.emp40 }
+    : luger ? { body: M.eluger, block: M.eluger, link: M.eluger, rear: M.eluger, mag: M.eluger } : { body: M.ek98, bolt: M.ek98 });
+  if (luger) {
+    // the toggle breaks up on each shot and cocks on reload; the magazine drops out of the grip and is replaced (weaponAnim.js)
+    e.toggle = lugerToggleParts(rifleM, gunParts);
+    e.mag = partsOf(gunModel, gunParts, 'mag')[0];
+  } else if (mp40) {
+    // the baked cocking knob moves back on each round; the baked magazine drops out and is replaced on reload (weaponAnim.js)
+    e.bolt = partsOf(gunModel, gunParts, 'bolt')[0];
+    e.mag = partsOf(gunModel, gunParts, 'mag')[0];
   } else {
-    // the Kar98 bolt is not in the baked model: the same rod, sleeve and knob as the player's, turned and slid by weaponAnim.js
-    e.bolt = new THREE.Group(); e.bolt.position.set(0, 0.008, -0.045); rifleM.add(e.bolt);
-    e.bolt.add(rod(0.0095, -0.05, 0.05), rod(0.011, -0.075, -0.045));
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.045, 6), M.emetal); handle.rotation.z = Math.PI / 2 - 0.35; handle.position.set(0.028, -0.008, 0); e.bolt.add(handle);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), M.emetal); knob.position.set(0.052, -0.017, 0); e.bolt.add(knob);
+    // the baked bolt turns and slides about its own axis (weaponAnim.js), as the player's does
+    e.bolt = k98Bolt(rifleM, partsOf(gunModel, gunParts, 'bolt'));
   }
-  e.flashM = makeWorldFlash(e.rifle, mp40 ? 0.03 : 0.058, mp40 ? 0.55 : 0.86, 1);
-  // the grenade in his throwing hand: canister on a wooden handle, placed at the fist by poseEnemy
+  e.flashM = makeWorldFlash(e.rifle, mp40 ? 0.03 : luger ? 0 : 0.058, mp40 ? 0.55 : luger ? 0.21 : 0.86, luger ? 0.6 : 1);   // Luger: muzzle 0.13 m ahead of the model origin
+  // the grenade in his throwing hand (the baked Stielhandgranate), placed at the fist by poseEnemy; he grips the bottom of the handle
   e.nade = new THREE.Group(); e.nade.visible = false; body.add(e.nade);
-  const nHead = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.09, 8), M.grenadeMetal); nHead.position.y = 0.1;
-  const nHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 6), M.grenadeWood); nHandle.position.y = 0.01;
-  e.nade.add(nHead, nHandle);
+  addNade(e.nade, M.grenade, 0.06);
   enemies.push(e); resetEnemy(e);
 }
 for (const d of LEVEL.enemies) addEnemy(d.x, d.z, d.yaw, d.patrol, d.officer, d.type, d.weapon, d.grenades);
@@ -112,7 +117,8 @@ refreshEnemyParts();
 export function currentStance(e) {
   if (e.posed) return e.posed(e);   // debug/posetune.js override
   const set = e.throwPose ? 'nade' : e.weapon;
-  const parts = { bolt: [0, 0, -(e.boltBack || 0) * 0.085], mag: [0, e.magY || 0, 0] };
+  // the Luger's magazine slides along its raked grip (back as it goes down: -z in gun-group space, the model is turned round)
+  const parts = { bolt: [0, 0, -(e.boltBack || 0) * 0.085], mag: [0, e.magY || 0, e.weapon === 'luger' ? (e.magY || 0) * MAG_RAKE : 0] };
   const get = name => resolveStance(STANCES[set][name], e.grips, parts);
   let st = e.throwPose ? sampleAnim(ANIMS.nade.throw, e.gT, get)
     : e.reloading ? sampleAnim(ANIMS[e.weapon].reload, e.rel, get)

@@ -10,6 +10,8 @@ import * as THREE from 'three';
 import { V3, lerp } from '../core/util.js';
 import { bakedGeo } from '../render/baked.js';
 import RIG from '../models/soldier_rig.json';
+import CAP from '../models/soldier_cap.json';
+import CAP2 from '../models/soldier_cap2.json';
 import { LAYOUTS } from './uniforms.js';
 
 export const BONE_NAMES = RIG.bones.map(b => b.name);
@@ -20,14 +22,15 @@ const childOf = i => RIG.bones.findIndex(b => b.parent === i);
 
 // ---------------------------------------------------------------- geometry (decoded once, shared by every soldier)
 const clampTo = (a, lo, hi) => Math.min(hi, Math.max(lo, a));
-// The body is textured from a uniform sheet by position; the FBX's own UVs are not used. Each vertex is sorted by the bone
-// that moves it most, then mapped by where it sits in the rest pose (T-pose, facing +z) onto the sheet region drawn for that
-// part. The regions of each sheet are LAYOUTS in enemies/uniforms.js (sheet pixels); BODY below is this model's measurements.
-// The head and neck are a separate mesh that always keeps the Infantry sheet's shadowy mapping (no features).
-//   torso: 0.36 m wide, 0.26 m deep, hem y 0.95, waist / belt y 1.13 (narrowest, buckle bump), collar y 1.60. Angle round the
-//   torso: 0 = front, 90 = his left side, 180 = his back (ellipse halfW x halfD, so 45 is the front corner). The front block
-//   covers up to sideDeg each way (its face up to faceDeg), the back block the rest. Legs: hip y 0.95, knee y 0.48, sole y 0.
-const BODY = { halfW: 0.18, halfD: 0.13, cz: -0.008, hem: 0.95, belt: 1.13, collar: 1.6, faceDeg: 45, sideDeg: 100, hip: 0.95, knee: 0.48, handLen: 0.17 };
+// The baked model (tools/bake_rig.py) has five meshes: 'uniform' (body, hands, collar), 'face' (head skin, its own UVs on a
+// face picture with the top in shadow), 'kit' (belt pouches, shovel, bayonet: shown per soldier type), 'helmet' and 'cap'.
+// The uniform is textured from a uniform sheet by position; the source's own UVs are not used. Each vertex is sorted by the
+// bone that moves it most, then mapped by where it sits in the rest pose (T-pose, facing +z) onto the sheet region drawn for
+// that part. The regions of each sheet are LAYOUTS in enemies/uniforms.js (sheet pixels); BODY is this model's measurements
+// (written by the bake): torso half width / depth and centre z, hem, belt and collar heights. Angle round the torso: 0 = front,
+// 90 = his left side, 180 = his back (ellipse halfW x halfD, so 45 is the front corner). The front block covers up to sideDeg
+// each way (its face up to faceDeg), the back block the rest. Legs: hip and knee heights, sole y 0.
+const BODY = RIG.body;
 const SIDE = s => (s.startsWith('Left') ? 'Left' : s.startsWith('Right') ? 'Right' : '');
 const part = n => /Head|Neck/.test(n) ? 'head' : /Hand/.test(n) ? 'hand' : /(Fore)?Arm$/.test(n) ? 'arm'
   : /UpLeg/.test(n) ? 'thigh' : /Leg$/.test(n) ? 'shin' : /Foot|Toe/.test(n) ? 'foot' : 'torso';   // shoulders go with the torso
@@ -46,10 +49,14 @@ const onStrip = (S, t, u) => {
 };
 function uniformUV(geo, L) {
   const p = geo.attributes.position, uv = geo.attributes.uv, j = geo.attributes.skinIndex, w = geo.attributes.skinWeight, B = BODY;
+  const piece = UNIFORM_PIECE;   // per vertex: source body piece (0 = torso, arms, head; 1 = legs; 2 = hands), or null
   const set = (i, [px, py]) => uv.setXY(i, px / 1024, 1 - py / 1024);
-  const F = L.front, K = L.back, fc = (F.faceRight + F.faceLeft) / 2, kc = (K.left + K.right) / 2;
+  const F = L.front, K = L.back, fc = F.centre ?? (F.faceRight + F.faceLeft) / 2, kc = (K.left + K.right) / 2;
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), [k, s] = domPart(j, w, i), sd = s === 'Left' ? 'L' : 'R';
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), sd0 = domPart(j, w, i);
+    // the tunic skirt is part of the torso piece but rides the thigh bones: map it as the tunic, not as the trouser legs
+    const [k, s] = piece && piece[i] === 0 && (sd0[0] === 'thigh' || sd0[0] === 'shin' || sd0[0] === 'foot') ? ['torso', ''] : sd0;
+    const sd = s === 'Left' ? 'L' : 'R';
     if (k === 'arm' || k === 'hand') {
       // arms are straight out sideways in the rest pose: along = distance from the shoulder joint, round = angle about the arm
       const sh = REST[IDX[s + 'Arm']], wr = REST[IDX[s + 'Hand']], d = Math.abs(x - sh.x), dw = Math.abs(wr.x - sh.x), u = round(y - sh.y, z - sh.z);
@@ -60,57 +67,72 @@ function uniformUV(geo, L) {
       const t = thigh ? clampTo((B.hip - y) / (B.hip - B.knee), 0, 1) : clampTo((B.knee - y) / B.knee, 0, 1);
       set(i, onStrip(L[thigh ? 'thigh' : 'shin'][sd], t, u));
     } else {
-      // torso; sheet row for this height: hem -> belt -> collar, each stretch on its own
-      const rowAt = R => y < B.belt ? lerpTo(R.hem, R.belt, clampTo((y - B.hem) / (B.belt - B.hem), 0, 1))
-        : lerpTo(R.belt, R.top, clampTo((y - B.belt) / (B.collar - B.belt), 0, 1));
+      // torso; sheet row for this height: hem -> belt -> top, each stretch on its own. The top row (shoulder straps) follows the
+      // top of the body: the collar at the neck, sloping down to the shoulder tops (BODY neckX / shoulderX / shoulderY)
+      const top = B.shoulderY == null ? B.collar
+        : lerpTo(B.collar, B.shoulderY, clampTo((Math.abs(x) - B.neckX) / (B.shoulderX - B.neckX), 0, 1));
+      // near the top only (topWidenFrom -> top) the front picture is spread topWiden times wider and wraps topSide degrees
+      // further round towards the back, and its rows keep climbing as the surface runs back over the flat shoulder tops
+      // (topBack metres of row height per metre back): its upper corners (collar patches) lie on top of the shoulders while
+      // the chest below keeps its shape
+      const tw0 = B.topWidenFrom == null ? 0 : clampTo((y - B.topWidenFrom) / (top - B.topWidenFrom), 0, 1), tw = tw0 * tw0 * (3 - 2 * tw0);
+      const ys = y + (B.topBack || 0) * tw * (B.cz - z);
+      const rowAt = R => ys < B.belt ? lerpTo(R.hem, R.belt, clampTo((ys - B.hem) / (B.belt - B.hem), 0, 1))
+        : lerpTo(R.belt, R.top, clampTo((ys - B.belt) / (top - B.belt), 0, 1));
       const phi = Math.atan2(x / B.halfW, (z - B.cz) / B.halfD) / DEG, a = Math.abs(phi), left = phi > 0;
-      if (a <= B.sideDeg) {
+      const side = B.sideDeg + (B.topSide || 0) * tw;
+      if (a <= side) {
         const face = left ? F.faceLeft : F.faceRight, edge = left ? F.left : F.right;
-        const px = a <= B.faceDeg ? lerpTo(fc, face, a / B.faceDeg) : lerpTo(face, edge, (a - B.faceDeg) / (B.sideDeg - B.faceDeg));
+        const af = a / (1 + (B.topWiden || 0) * tw);
+        let px = af <= B.faceDeg ? lerpTo(fc, face, af / B.faceDeg) : lerpTo(face, edge, clampTo((af - B.faceDeg) / (side - B.faceDeg), 0, 1));
+        // the flat shoulder tops: seen from above, the angle round the body runs front to back there, so the columns come
+        // from how far out he is instead (topPx sheet pixels per metre from the centre line), blended in towards the top
+        if (B.topPx) {
+          const dir = Math.sign(face - fc), lo = Math.min(fc, edge), hi = Math.max(fc, edge);
+          px = lerpTo(px, clampTo(fc + dir * Math.abs(x) * B.topPx, lo, hi), tw);
+        }
         set(i, [px, rowAt(F)]);
-      } else set(i, [lerpTo(left ? K.left : K.right, kc, (a - B.sideDeg) / (180 - B.sideDeg)), rowAt(K)]);
+      } else set(i, [lerpTo(left ? K.left : K.right, kc, (a - side) / (180 - side)), rowAt(K)]);
     }
   }
   uv.needsUpdate = true;
 }
-// head and neck (always the Infantry sheet): the limb panel wrapped round the body's centre line, as on the first rig
-function headUV(geo) {
-  const p = geo.attributes.position, uv = geo.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, 0.58 + 0.41 * (Math.atan2(p.getX(i), p.getZ(i)) + Math.PI) / (2 * Math.PI), 0.26 + 0.31 * clampTo(p.getY(i) / 1.76, 0, 1));
-  uv.needsUpdate = true;
-}
-// skinned geometry of a baked mesh, optionally only the triangles whose three vertex parts keep() accepts
-function skinnedGeo(m, keep) {
-  const src = bakedGeo(m), J = f32(m.skin), Wt = f32(m.wt), n = src.attributes.position.count;
-  const ja = new THREE.Uint16BufferAttribute(Uint16Array.from(J), 4), wa = new THREE.Float32BufferAttribute(Wt, 4);
-  if (!keep) { const g = src.clone(); g.setAttribute('skinIndex', ja); g.setAttribute('skinWeight', wa); return g; }
-  const tris = [];
-  for (let t = 0; t < n; t += 3) if (keep([0, 1, 2].map(o => domPart(ja, wa, t + o)[0]))) tris.push(t);
-  const pick = (arr, size) => { const out = new Float32Array(tris.length * 3 * size); tris.forEach((t, k) => out.set(arr.subarray(t * size, (t + 3) * size), k * 3 * size)); return out; };
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pick(src.attributes.position.array, 3), 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(pick(src.attributes.normal.array, 3), 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(pick(src.attributes.uv.array, 2), 2));
-  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(pick(J, 4)), 4));
-  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(pick(Wt, 4), 4));
+// skinned geometry of a baked mesh (its own UVs kept)
+function skinnedGeo(m) {
+  const g = bakedGeo(m).clone();
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(f32(m.skin)), 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(f32(m.wt), 4));
   return g;
 }
-const CLOTH = RIG.meshes.find(m => m.mat === 'uniform'), HELMET = RIG.meshes.find(m => m.mat === 'helmet');
-const isHead = parts => parts.filter(q => q === 'head').length >= 2;
-const HEAD_GEO = skinnedGeo(CLOTH, isHead); headUV(HEAD_GEO);
-const HELMET_GEO = skinnedGeo(HELMET);
-const BODY_GEOS = {};
-// the body (everything but head and neck) mapped with one sheet layout; built once per layout and shared
+const MESH = Object.fromEntries(RIG.meshes.map(m => [m.mat, m]));
+// the officer's peaked cap comes from its own bake (tools/bake_cap.py: fresh UVs, 1024 px picture), not the rig's 'cap' mesh
+const GEO = { face: skinnedGeo(MESH.face), kit: skinnedGeo(MESH.kit), helmet: skinnedGeo(MESH.helmet), cap: skinnedGeo(CAP) };
+// steel helmet painted from a patch of the uniform sheet (a look's helmetUv = [x0, x1, y0, y1] in sheet pixels, y from the top); one geometry per patch
+const HELMET_GEOS = {};
+const helmetGeo = uv => {
+  const key = uv.join();
+  if (!HELMET_GEOS[key]) {
+    const g = GEO.helmet.clone(), a = g.attributes.uv, [x0, x1, y0, y1] = uv;
+    for (let i = 0; i < a.count; i++) a.setXY(i, (x0 + a.getX(i) * (x1 - x0)) / 1024, 1 - (y1 - a.getY(i) * (y1 - y0)) / 1024);
+    HELMET_GEOS[key] = g;
+  }
+  return HELMET_GEOS[key];
+};
+GEO.cap2 = skinnedGeo(CAP2);   // old-style officer cap (tools/bake_cap2.py), swapped in by a look's capModel
+const BODY_GEOS = {}, RIGS = [];
+// the uniform mesh mapped with one sheet layout; built once per layout and shared
+const UNIFORM_PIECE = MESH.uniform.part ? f32(MESH.uniform.part) : null;
 export function bodyGeo(layoutName) {
-  if (!BODY_GEOS[layoutName]) { const g = skinnedGeo(CLOTH, q => !isHead(q)); uniformUV(g, LAYOUTS[layoutName]); BODY_GEOS[layoutName] = g; }
+  if (!BODY_GEOS[layoutName]) { const g = skinnedGeo(MESH.uniform); uniformUV(g, LAYOUTS[layoutName]); BODY_GEOS[layoutName] = g; }
   return BODY_GEOS[layoutName];
 }
 const BONE_INV = REST.map(p => new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
 
 // ---------------------------------------------------------------- one soldier's rig
-// parent: the soldier's body group (body space). mats: { body, head, helmet }; layout: key of LAYOUTS (enemies/uniforms.js).
-// Returns the rig object used by applyStance. setUniform(rig, layout, material) changes the uniform afterwards.
-export function makeRig(parent, mats, layout) {
+// parent: the soldier's body group (body space). look: { layout (key of LAYOUTS), body, face, kit, helmet, cap (materials),
+// showKit (belt kit on / off), helmetUv (patch of the uniform sheet the helmet is painted from, or null), hat ('helmet' | 'cap' | null) }. Returns the rig object used by applyStance.
+// setLook(rig, look) changes any of it afterwards (uniform, kit, headgear, face).
+export function makeRig(parent, look) {
   const bones = RIG.bones.map((b, i) => {
     const bone = new THREE.Bone(); bone.name = b.name; bone.rotation.order = 'YXZ';
     const pp = b.parent >= 0 ? REST[b.parent] : new V3();
@@ -120,8 +142,9 @@ export function makeRig(parent, mats, layout) {
   RIG.bones.forEach((b, i) => (b.parent >= 0 ? bones[b.parent] : parent).add(bones[i]));
   const skeleton = new THREE.Skeleton(bones, BONE_INV.map(m => m.clone()));
   const skin = (geo, material) => { const sm = new THREE.SkinnedMesh(geo, material); sm.frustumCulled = false; parent.add(sm); sm.bind(skeleton, new THREE.Matrix4()); return sm; };
-  const body = skin(bodyGeo(layout), mats.body), head = skin(HEAD_GEO, mats.head), helmet = skin(HELMET_GEO, mats.helmet);
-  const meshes = [body, head, helmet];
+  const body = skin(bodyGeo(look.layout), look.body), face = skin(GEO.face, look.face), kit = skin(GEO.kit, look.kit);
+  const helmet = skin(GEO.helmet, look.helmet), cap = skin(GEO.cap, look.cap);
+  const meshes = [body, face, kit, helmet, cap];
   const by = Object.fromEntries(bones.map(b => [b.name, b]));
   const arm = s => {
     const P = s === 'R' ? 'Right' : 'Left';
@@ -135,11 +158,39 @@ export function makeRig(parent, mats, layout) {
       sign: s === 'R' ? 1 : -1,
     };
   };
-  return { root: bones[0], bones: by, skeleton, meshes, body, layout, arms: { R: arm('R'), L: arm('L') } };
+  const rig = { root: bones[0], bones: by, skeleton, meshes, body, face, kit, helmet, cap, look: {}, arms: { R: arm('R'), L: arm('L') } };
+  setLook(rig, look); RIGS.push(rig);
+  return rig;
 }
-// gives a rig another uniform: the body geometry of that sheet layout and its material
-export function setUniform(rig, layout, material) {
-  rig.body.geometry = bodyGeo(layout); rig.body.material = material; rig.layout = layout;
+// tuning (?test): __g.rig.tuneBody({ collar, shoulderY, faceDeg, ... }) changes the uniform mapping's BODY measurements and
+// re-maps every soldier at once; returns BODY. Copy the values into BODY in tools/bake_rig.py to keep them.
+// tuning (?test): __g.rig.tuneLayout('panzergrenadier', { front: { faceRight: 580 } }) changes one sheet layout (LAYOUTS in
+// enemies/uniforms.js, merged one level deep) and re-maps the soldiers; returns the layout. Copy the values into uniforms.js.
+export function tuneLayout(name, o = {}) {
+  const L = LAYOUTS[name];
+  for (const k in o) L[k] = typeof o[k] === 'object' && !Array.isArray(o[k]) && L[k] ? { ...L[k], ...o[k] } : o[k];
+  delete BODY_GEOS[name];
+  for (const r of RIGS) if (r.look.layout === name) r.body.geometry = bodyGeo(name);
+  return JSON.parse(JSON.stringify(L));
+}
+export function tuneBody(o = {}) {
+  Object.assign(BODY, o);
+  for (const k in BODY_GEOS) delete BODY_GEOS[k];
+  for (const r of RIGS) r.body.geometry = bodyGeo(r.look.layout);
+  return { ...BODY };
+}
+// changes a rig's look: any of { layout, body, face, kit, helmet, cap, showKit, hat } (see makeRig); returns the previous look
+export function setLook(rig, look) {
+  const prev = { ...rig.look };
+  Object.assign(rig.look, look);
+  const L = rig.look;
+  if (look.layout) rig.body.geometry = bodyGeo(L.layout);
+  for (const k of ['body', 'face', 'kit', 'helmet', 'cap']) if (look[k]) rig[k].material = look[k];
+  if (look.capModel) rig.cap.geometry = GEO[look.capModel];
+  if (look.helmetUv !== undefined) rig.helmet.geometry = look.helmetUv ? helmetGeo(look.helmetUv) : GEO.helmet;
+  rig.kit.visible = !!L.showKit;
+  rig.helmet.visible = L.hat === 'helmet'; rig.cap.visible = L.hat === 'cap';
+  return prev;
 }
 
 // ---------------------------------------------------------------- two-bone arm IK (world space)
@@ -198,6 +249,11 @@ export function gunToBody(gun, p, out = new V3()) {
   tmpM.compose(tmpV.set(...gun.pos), tmpQ, new V3(1, 1, 1));
   return out.set(p[0], p[1], p[2]).applyMatrix4(tmpM);
 }
+// the grip point of hand s ('R' | 'L') in the rest pose (T-pose), body space: a stance hand { rest: true } goes here
+export function restGrip(s) {
+  const P = s === 'R' ? 'Right' : 'Left', h = REST[IDX[P + 'Hand']], m = REST[childOf(IDX[P + 'HandMiddle1'])];
+  return new V3().subVectors(m, h).multiplyScalar(0.6).add(h);
+}
 // turns a stance from enemies/poses.js into a resolved one for this soldier. grips: {R, L} hand points in enemy gun space.
 // parts: optional {bolt, mag} offsets in gun space (moving parts the hands can follow during reloads).
 export function resolveStance(st, grips, parts = {}) {
@@ -208,6 +264,7 @@ export function resolveStance(st, grips, parts = {}) {
     const h = st.hands ? st.hands[s] : 'grip';
     let p;
     if (h === 'grip' || h == null) p = gunToBody(out.gun, grips[s]);
+    else if (h.rest) p = restGrip(s);
     else if (h.body) p = new V3(...h.body);
     else {   // { gun: [x, y, z] } or { bolt | mag: [x, y, z] }: a point in gun space, moved with that part
       const off = h.bolt ? parts.bolt : h.mag ? parts.mag : null, q = h.gun || h.bolt || h.mag;
