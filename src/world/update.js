@@ -13,7 +13,9 @@ import { updateEnemies } from '../enemies/ai.js';
 import { updateParticles } from '../effects/fx.js';
 import { updateGrenades } from '../effects/grenade.js';
 import { updateFlyover } from '../effects/flyover.js';
-import { SFX, setSirenOutdoors } from '../audio/audio.js';
+import { SFX, setSirenOutdoors, playDistantExplosion } from '../audio/audio.js';
+import { SKY_FLASH } from '../core/config.js';
+import { updateFlak } from '../effects/flak.js';
 import { gun } from '../weapons/guns.js';
 
 let skyFlash = 0, nextRumble = 6;
@@ -52,10 +54,11 @@ export function updateWorld(dt) {
   // water + sky
   M.water.uniforms.uUvOff.value.set(S.time * 0.03, Math.sin(S.time * 0.5) * 0.05);
   nextRumble -= dt;
-  if (nextRumble <= 0) { nextRumble = 9 + Math.random() * 14; skyFlash = 1; if (S.state === 'play') SFX.rumble(); }
+  if (nextRumble <= 0) { nextRumble = SKY_FLASH.minWait + Math.random() * (SKY_FLASH.maxWait - SKY_FLASH.minWait); skyFlash = 1; if (S.state === 'play' && !playDistantExplosion(SKY_FLASH.explosionGain)) SFX.rumble(); }
   skyFlash = Math.max(0, skyFlash - dt * 2.2);
   const sf = 1 + skyFlash * skyFlash * (0.5 + 0.5 * Math.sin(S.time * 40)) * 0.9;
   M.sky.uniforms.uTint.value.set(sf, sf * 0.94, sf * 0.85);
   sky.position.copy(camera.position);
   updateSearchlights(S.time);
+  updateFlak(dt);
 }

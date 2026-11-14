@@ -3,7 +3,7 @@
 One folder per level. The systems (AI, audio, player, world update) never name a place: they read the current level's data through `LEVEL` from `levels/index.js`.
 
 ## Add a level
-1. Copy `courtyard/data.js` to `<id>/data.js`. Change `id`, `name`, and every field (keep all keys; use `null` for `RADIO` / `searchlights` to turn them off, `[]` for `indoors`).
+1. Copy `courtyard/data.js` to `<id>/data.js`. Change `id`, `name`, and every field (keep all keys; use `null` for `RADIO` / `searchlights` / `flak` to turn them off, `[]` for `indoors`).
 2. Write `<id>/build.js` exporting `build()`. Split big maps into area files (like `courtyard/yard1.js`) and call them from `build()`. Use the helpers in `world/geo.js` (`addBox`, `addCyl`, `wallQuad`, `win`, `addArch`, `addWallLamp`, `addLampPost`, …), `world/props.js` (`crate`), `world/vehicles.js` (`placeTruck`). Anything solid must push to `boxes` / `circles`, anything bullets hit to `shootables`, point lights to `lightDefs` (the helpers do this for you).
 3. Register it in `levels/index.js` `LEVELS` (two lines: import data and build, add the entry).
 4. Open `http://localhost:8080/index.html?test&level=<id>` and run `await __g.smoke()`.
@@ -15,6 +15,7 @@ One folder per level. The systems (AI, audio, player, world update) never name a
 | `titleCam` | `game.js` title screen orbit |
 | `light` | `world/level.js` fixed lighting |
 | `searchlights` / `RADIO` | `effects/searchlight.js` / `audio/audio.js` and the level's own build |
+| `flak {sites}` / `flyCenter` | `effects/flak.js` (distant flak guns; `null` = none) / `effects/flyover.js` (aircraft lanes are measured from this point) |
 | `indoors` | `world/update.js` (siren fades indoors) |
 | `nav {zones, links}` | `enemies/ai.js` (route between zones; one zone = soldiers go straight for the player). Soldiers only take cover inside their own zone. |
 | `enemies` | `enemies/soldiers.js` spawns (`type`: a SOLDIER_TYPES key in enemies/uniforms.js) |

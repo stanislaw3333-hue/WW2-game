@@ -21,6 +21,10 @@ import sheetPanzergrenadier from './pack/soldier_panzergrenadier.png';   // tex1
 import sheetSSOfficer from './pack/soldier_ss_officer.png';               // tex1_256x256_fd2d1643cc113d34_14
 import sheetLuftwaffeOfficer from './pack/soldier_luftwaffe_officer.png'; // tex1_256x256_f407b531e1815693_14
 import sheetColonel from './pack/soldier_colonel.png';                    // tex1_256x256_769db0c61558036f_14
+import sheetCamo from './pack/soldier_camo_boots.png';                         // tex1_256x256_eb25c6d998e7af66_14: camouflage smock infantry (+ the infantry's jackboots, tools/bake_pack.ps1)
+import sheetCamo2 from './pack/soldier_camo2_boots.png';                       // tex1_256x256_cb658c17cd174493_14: camouflage smock infantry, second colouring (+ jackboots)
+import sheetKnightsCross from './pack/soldier_knights_cross.png';         // tex1_256x256_a25e236294f65032_14: black-uniformed Knight's Cross holder
+import sheetPilot from './pack/soldier_pilot.png';                        // tex1_256x256_975ce82d7a6cefbb_14: Luftwaffe pilot
 // baked with the soldier rig by tools/bake_rig.py: faces (top in shadow), belt kit, steel helmet, officer's cap (neutral grey)
 import soldierFace0 from './pack/soldier_face_0.png';
 import soldierFace1 from './pack/soldier_face_1.png';
@@ -43,6 +47,12 @@ import doorPanels from './pack/door_wood_panels.png';   // tex1_128x64_43f57a464
 import flag from './pack/flag_nazi_banner.png';
 import crateEagle from './pack/crate_wood_eagle_stencil.png';
 import poster from './pack/poster_wartime_propaganda.png';
+import aerialBurst from './pack/aerial_burst_sheet.png';   // Aerial Fire Burst.mov (courtyard-assets/models/Effects): 63 frames, 8 across, 48 px each, with alpha (cropped to the middle 1000 px, ffmpeg tile)
+import crateAmmo from './pack/crate_ammo_atlas.png';     // tex1_128x128_eb7c269c72aac145_820c07de7d039ac7_8: long ammo crate, all sides on one sheet (world/props.js crateAmmo maps it)
+import crateX from './pack/crate_x_grey.png';           // tex1_128x128_c9572d53bb36a5d6_14: grey crate with a cross brace, same picture on every side
+import posterSieg from './pack/poster_sieg.png';        // tex1_128x128_a4daddf0be7b6cef_14: 'Sieg um jeden Preis' poster
+import signHalt from './pack/sign_halt_upright.png';    // tex1_128x64_2b13f5907d1952d5_14 turned 90 degrees anticlockwise (ffmpeg transpose=2): 'Halt! Sicherheitskontrolle' sign, upright
+import flagDisc from './pack/flag_disc.png';            // tex1_64x32_abde30047b943271_14: red flag with the white disc
 import gunwood from './pack/rifle_stock_wood.png';
 import gunmetal from './pack/gun_metal_dark.png';
 import grenadeMetal from './pack/grenade_metal.png';   // Metal15_col from the grenade model pack: canister head
@@ -55,8 +65,9 @@ const FILES = {
   brickRough, facadeBrick, flagstone, ivy,
   windowLit, windowDark, flagBanner, crateWide, crateA, crateB,
   treeA, treeB, radio, soldierSheet, sheetPanzergrenadier, sheetSSOfficer, sheetLuftwaffeOfficer, sheetColonel,
+  sheetCamo, sheetCamo2, sheetKnightsCross, sheetPilot,
   soldierFace0, soldierFace1, soldierFace2, soldierFace3, soldierFace4, soldierKit, soldierHelmet, soldierCap, soldierCap2,
-  gateWood, gateBars, stone, stoneDark, plaster, roof, planks, dirt, doorPanels, flag, crateEagle, poster, gunwood, gunmetal,
+  gateWood, gateBars, stone, stoneDark, plaster, roof, planks, dirt, doorPanels, flag, crateEagle, poster, crateAmmo, aerialBurst, crateX, posterSieg, signHalt, flagDisc, gunwood, gunmetal,
   grenadeMetal, grenadeWood, skyNight, truckPolish, explosionSheet,
 };
 export function packTextures(T) {

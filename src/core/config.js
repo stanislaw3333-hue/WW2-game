@@ -157,7 +157,7 @@ export const FLYOVER = {
   speed: 45,           // m/s along the pass
   halfLength: 220,     // m either side of the point overhead: the pass starts and ends this far away
   scale: 0.5,          // model scale: twice the old 0.25, so the planes read as lower and closer (the bomber inherits it)
-  soundGain: 0.3,      // propeller clip level: kept quiet
+  soundGain: 0.6,      // propeller clip level (doubled from 0.3)
   refDist: 10,         // propeller sound: linear falloff from refDist to maxDist, so it is loudest when overhead
   maxDist: 400,
 };
@@ -165,7 +165,7 @@ export const FLYOVER = {
 // (effects/flyover.js). Everything else, including the colour and the random gap between later passes, is shared with FLYOVER.
 // Bomber: the Junkers Ju52 (models/ju52.json, baked from junkers-ju-52.zip at its real 18.9 m length) flies the pass with
 // its own clip; first pass fixed at 20 s into play, then every 2–3 min. Everything else is shared with FLYOVER.
-export const BOMBER = { ...FLYOVER, firstPass: 20, minWait: 120, maxWait: 180, soundGain: 0.9 };   // louder than the plane's 0.3
+export const BOMBER = { ...FLYOVER, firstPass: 20, minWait: 120, maxWait: 180, soundGain: 1.8 };   // louder than the plane's 0.6 (doubled from 0.9)
 export const CHATTER_RADIUS = 40;   // German conversations (chatter.js) are heard within this distance of the speaker, in metres
 
 // weapon table: index 0 = Kar98k, 1 = MP40, 2 = Luger P08, 3 = stielhandgranate. dmg per bullet; fov is the zoomed field of view; auto = fires while held.
@@ -227,17 +227,17 @@ export const ENEMY_GRIPS = {
 // for quietT s, the nearest soldier with a grenade in range throws one at him. One throw at a time for the whole squad,
 // then squadCooldown s before anyone throws again.
 export const ENEMY_GRENADE = {
-  hiddenT: 7,                   // s the player must be out of every alerted soldier's sight
-  quietT: 6,                    // s since the player last fired or threw
-  squadCooldown: 10,            // s after a throw before any soldier may throw again
-  minRange: 6, maxRange: 24,    // m from the player
-  firstDelay: 4,                // s after he is alerted before his first throw is allowed
+  hiddenT: 2.5,                 // s the player must be out of every alerted soldier's sight
+  quietT: 1.5,                  // s since the player last fired or threw
+  squadCooldown: 7,            // s after a throw before any soldier may throw again
+  minRange: 6, maxRange: 32,    // m from the player
+  firstDelay: 2,                // s after he is alerted before his first throw is allowed
   holdT: 0.45, windT: 0.45,     // s with the grenade at the chest, then the arm cocked back
   throwT: 0.35,                 // s in the follow-through after release
   flightSpeed: 12,              // m/s the grenade covers over the ground (sets the flight time to the target)
   flightMin: 0.6, flightMax: 1.6,   // s clamp on the flight time
   scatter: 3,                   // m the landing point is off the player, at random (a landing 2 m away costs about 60 hp, 3 m about 50)
-  allySafe: 5.5,                // m: he will not throw if another soldier is this close to the player (friendly fire)
+  allySafe: 4.5,                // m: he will not throw if another soldier is this close to the player (friendly fire)
   // the throw's body poses (hand positions, timing keys) are STANCES.nade and ANIMS.nade in enemies/poses.js
 };
 
@@ -273,3 +273,43 @@ export const HUD_RETICLE_ALPHA = 0.4;   // crosshair opacity (1 = solid)
 // Kar98 stripper clip (the model's own): how far above its baked position (rounds down in the magazine) it ends when pressed in during reload, in metres
 export const K98_CLIP_SEAT_Y = -0.045;   // the baked clip sits above the receiver: pressed in, its lowest round reaches the magazine
 export const HUD_TEXT_SHARP = 1.5;      // HUD text edge contrast: 1 = plain antialiasing (softest), higher = crisper edges
+
+// The overhead FLYOVER / BOMBER passes above are unchanged (effects/flyover.js). These are the extra aircraft far off round the map (effects/formation.js):
+// silent, slow, and they share the overhead aircraft's models.
+export const DISTANT = { altitude: 120, speed: 30, scale: 0.45 };   // altitude m, speed m/s, model scale
+// Lanes are straight lines a -> b in metres from the level's flyCenter (levels/<id>/data.js), on four sides of the map. Segments stay short of each
+// other's corners, so no two lanes cross and nothing flies over the player. kind: 'group' = a bomber with a Stuka either side (FLY_GROUP),
+// 'stuka' / 'bomber' = a single aircraft. The group always flies one of GROUP_LANES (the next after each pass, round the map), so one is always in the sky;
+// the singles repeat every minWait..maxWait s, in a random direction along their lane.
+export const GROUP_LANES = [
+  { a: [-330, 400], b: [330, 400] },     // south
+  { a: [400, 330], b: [400, -330] },     // east
+  { a: [330, -400], b: [-330, -400] },   // north
+  { a: [-400, -330], b: [-400, 330] },   // west
+];
+export const FLY_LANES = [
+  { kind: 'stuka',  a: [-300, -540], b: [300, -540], firstPass: 8,  minWait: 25, maxWait: 50 },   // outer north
+  { kind: 'bomber', a: [-540, 300],  b: [-540, -300], firstPass: 16, minWait: 40, maxWait: 70 },  // outer west
+  { kind: 'stuka',  a: [540, -300],  b: [540, 300],  firstPass: 24, minWait: 30, maxWait: 55 },   // outer east
+];
+export const FLY_GROUP = { sideOff: 16, back: 12 };   // m: the two Stukas fly this far to either side of the bomber and this far behind it
+export const FLY_SPOT = { radius: 150, wait: 5 };     // m / s: no aircraft starts within `radius` of where one left the sky less than `wait` s ago
+
+// the flash in the sky (world/update.js): a lightning-like flash with a distant explosion sound each time
+export const SKY_FLASH = { minWait: 4, maxWait: 10, explosionGain: 0.7 };
+
+// distant flak (effects/flak.js, sites in levels/<id>/data.js flak): the guns near the searchlights fire shells that burst below the beams.
+// Sound: flak clip every aEvery s, a second variant (the same clip, lower and slower) every bEvery s, heard from a gun site, far away and muffled.
+export const FLAK = {
+  aEvery: 10, bEvery: 20, soundGain: 0.4, bPlayRate: 0.82, muffleHz: 1400,
+  visualMin: 3, visualMax: 7,    // s between one site's bursts of explosions (each site fires on its own)
+  groupMin: 3, groupMax: 6,      // small explosions per burst
+  gap: 0.16,                     // s between one explosion of a burst and the next
+  spread: 5,                     // m: how far the explosions of one burst are scattered round its centre
+  burstMinY: 12, burstMaxY: 19,  // m: height of a burst's centre, below the searchlight beam tips (about 20 m up)
+  size: 1.75,                    // m: width of an explosion's picture (the fire fills about 40% of it); the sheet is 48 px per frame, chunky on purpose
+  smallChance: 0.4, smallScale: 0.5,   // this share of bursts are even smaller, at this fraction of the size (and of the scatter)
+  flashT: 1.0,                   // s an explosion plays (the 63-frame Aerial Fire Burst sheet is spread over this)
+};
+// constant looping battle ambience under everything (audio/audio.js), quiet
+export const AMBIENT_DDAY_GAIN = 0.2;

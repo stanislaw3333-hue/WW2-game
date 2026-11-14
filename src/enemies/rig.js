@@ -92,7 +92,12 @@ function uniformUV(geo, L) {
           px = lerpTo(px, clampTo(fc + dir * Math.abs(x) * B.topPx, lo, hi), tw);
         }
         set(i, [px, rowAt(F)]);
-      } else set(i, [lerpTo(left ? K.left : K.right, kc, (a - side) / (180 - side)), rowAt(K)]);
+      } else {
+        // back.topWiden (optional, per layout): the back picture is spread that much wider at the top, blended in from the belt
+        // up (it takes fewer sheet columns there, so a sheet whose back narrows towards the collar still covers his shoulders)
+        const kw = K.topWiden ? 1 + K.topWiden * clampTo((ys - B.belt) / (top - B.belt), 0, 1) : 1;
+        set(i, [kc + (lerpTo(left ? K.left : K.right, kc, (a - side) / (180 - side)) - kc) / kw, rowAt(K)]);
+      }
     }
   }
   uv.needsUpdate = true;

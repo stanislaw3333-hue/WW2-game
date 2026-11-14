@@ -22,6 +22,12 @@ export const light = {
 // searchlights (effects/searchlight.js): the beams sweep around `aim`; null = none on this level
 export const searchlights = { aim: [-30, 45, 0] };
 
+// distant flak guns (effects/flak.js): ground sites [x, z] beyond the walls, on the searchlight side; null = none
+export const flak = { sites: [[-62, 46], [-30, 54], [4, 48], [-90, 28]] };
+
+// aircraft lanes are measured from this point [x, z] (FLY_LANES in core/config.js), so the flyovers stay in the distance
+export const flyCenter = [-20, 0];
+
 // building footprints in metres (x0..x1, z0..z1): the distant air siren fades out while the player is inside one
 export const indoors = [
   { x0: -20, x1: 20, z0: -26, z1: -20 },   // manor
@@ -54,12 +60,12 @@ export const nav = {
 // enemy placement. yaw is radians (PI/2 = facing east); patrol = list of [x, z] points or null; type = SOLDIER_TYPES key (enemies/uniforms.js)
 // weapon: 'mp40' for a submachine gun, 'luger' for the pistol; omitted = the type's first weapon (SOLDIER_TYPES), else the Kar98k. grenades: n Stielhandgranaten he throws (ENEMY_GRENADE in core/config.js); omitted = none.
 export const enemies = [
-  // three stand around the radio (RADIO), facing the passage (+x); three patrol across the middle of the yard
-  { x: -50.2, z: 0.6,  yaw: E, patrol: null, officer: false, type: 'infantry', grenades: 1 },
-  { x: -48.9, z: -1.7, yaw: E, patrol: null, officer: false, type: 'infantry' },
-  { x: -50.0, z: 4.2,  yaw: E, patrol: null, officer: false, type: 'infantry', grenades: 1 },
-  // the three walkers take different, crossing routes so they never walk in step or in parallel
-  { x: -45.2, z: 0.9,  yaw: E, patrol: [[-45.2, 0.9], [-37, -5.5], [-41, 6.5]], officer: false, type: 'infantry', grenades: 1 },
+  // two stand east of the radio (RADIO), facing it with their backs to the passage; two stand facing each other in conversation near the south wall; two patrol
+  { x: -45.4, z: 1.0,  yaw: -E, patrol: null, officer: false, type: 'infantry', grenades: 1 },
+  { x: -45.4, z: 3.2,  yaw: -E, patrol: null, officer: false, type: 'infantry' },
+  { x: -52.0, z: 13.5, yaw: 0,  patrol: null, officer: false, type: 'infantry', grenades: 1 },   // the pair: one faces +z, the other -z
+  { x: -52.0, z: 15.5, yaw: Math.PI, patrol: null, officer: false, type: 'infantry', grenades: 1 },
+  // the two walkers take different, crossing routes so they never walk in step or in parallel
+  { x: -42.5, z: -0.5, yaw: E, patrol: [[-42.5, -0.5], [-37, -5.5], [-41, 6.5]], officer: false, type: 'infantry', grenades: 1 },
   { x: -46.4, z: -2.4, yaw: E, patrol: [[-46.4, -2.4], [-35.5, 2.5]], officer: true, weapon: 'mp40', type: 'infantryOfficer' },
-  { x: -46.2, z: 4.6,  yaw: E, patrol: [[-46.2, 4.6], [-40, -7], [-34, 1]], officer: false, type: 'infantry', grenades: 1 },
 ];

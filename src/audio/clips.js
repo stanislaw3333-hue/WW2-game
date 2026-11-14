@@ -74,9 +74,12 @@ import death_09 from './clips/german_death_09.wav';
 import death_10 from './clips/german_death_10.wav';
 import planeFlyby from './clips/plane_flyby.mp3';   // small propeller plane flyby (courtyard-assets audio/Vehicles)
 import bomberFlyby from './clips/bomber_flyby.mp3'; // bomber flyby (courtyard-assets audio/Vehicles, kalsstockmedia-small-propeller-plane-flyby-3-341992)
+import flakGun from './clips/flak_gun.mp3';                 // audio/Weapons/flak gun.mp3 (mono 64k)
+import distantExplosion from './clips/distant_explosion.mp3'; // audio/background/distant explosion.mp3
+import ambientDday from './clips/ambient_dday.mp3';         // audio/background/WWII 2 Flak & MG Sound Ambient Theme D Day.mp3 (mono 48k, 3 min loop)
 
 export const CLIPS = {
-  kar98Shot, kar98Reload, kar98Rechamber, mp40Shot, mp40Reload, lugerShot, pistolReloadMag, pistolReloadCock, siren, radio, grenade, footstep, planeFlyby, bomberFlyby,
+  kar98Shot, kar98Reload, kar98Rechamber, mp40Shot, mp40Reload, lugerShot, pistolReloadMag, pistolReloadCock, siren, radio, grenade, footstep, planeFlyby, bomberFlyby, flakGun, distantExplosion, ambientDday,
   shouts: [
     shout_01,
     shout_02,

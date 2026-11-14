@@ -3,12 +3,12 @@
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { LEVEL } from '../levels/index.js';
-import { RADIO_RANGE, CHATTER_RADIUS, DEATH_GAIN, K98_RELOAD_SPLIT_T, K98_RELOAD_COCK_T, ENEMY_HANDLING_GAIN, RELOAD } from '../core/config.js';
+import { AMBIENT_DDAY_GAIN, FLAK, RADIO_RANGE, CHATTER_RADIUS, DEATH_GAIN, K98_RELOAD_SPLIT_T, K98_RELOAD_COCK_T, ENEMY_HANDLING_GAIN, RELOAD } from '../core/config.js';
 import { CLIPS } from './clips.js';
 
 let AC = null, master, echoIn, noiseBuf, radioPanner = null;
 // decoded sample buffers; null until loaded (every sound falls back to its procedural version)
-const BUF = { kar98Shot: null, kar98Reload: null, kar98Rechamber: null, mp40Shot: null, mp40Reload: null, siren: null, radio: null, grenade: null, footstep: null, planeFlyby: null, bomberFlyby: null, shouts: [], convos: [], deaths: [] };
+const BUF = { kar98Shot: null, kar98Reload: null, kar98Rechamber: null, mp40Shot: null, mp40Reload: null, siren: null, radio: null, grenade: null, footstep: null, planeFlyby: null, bomberFlyby: null, flakGun: null, distantExplosion: null, ambientDday: null, shouts: [], convos: [], deaths: [] };
 const SIREN_GAIN = 0.3;   // background air siren level under the drone
 const RADIO_GAIN = 1.1;   // German radio set level at its reference distance
 
@@ -56,6 +56,9 @@ function loadClips() {
   load(CLIPS.kar98Rechamber).then(b => { BUF.kar98Rechamber = b; });
   load(CLIPS.planeFlyby).then(b => { BUF.planeFlyby = b; });
   load(CLIPS.bomberFlyby).then(b => { BUF.bomberFlyby = b; });
+  load(CLIPS.flakGun).then(b => { BUF.flakGun = b; });
+  load(CLIPS.distantExplosion).then(b => { BUF.distantExplosion = b; });
+  load(CLIPS.ambientDday).then(b => { if (!b) return; BUF.ambientDday = b; startAmbientDday(); });
   CLIPS.shouts.forEach(u => load(u).then(b => { if (b) BUF.shouts.push(b); }));
   CLIPS.convos.forEach(u => load(u).then(b => { if (b) BUF.convos.push(b); }));
   CLIPS.deaths.forEach(u => load(u).then(b => { if (b) BUF.deaths.push(b); }));
@@ -72,6 +75,30 @@ export function setSirenOutdoors(outdoors) {
   if (outdoors === sirenOutdoors) return;
   sirenOutdoors = outdoors;
   if (sirenGain && AC) sirenGain.gain.setTargetAtTime(outdoors ? SIREN_GAIN : 0, AC.currentTime, 0.3);
+}
+// the D-Day flak and machine-gun ambience loops for the whole game, quietly (AMBIENT_DDAY_GAIN)
+function startAmbientDday() {
+  const s = AC.createBufferSource(); s.buffer = BUF.ambientDday; s.loop = true;
+  const g = AC.createGain(); g.gain.value = AMBIENT_DDAY_GAIN;
+  s.connect(g); g.connect(master); s.start();
+}
+// a flak gun firing far away at (x, y, z): the clip through a low-pass filter, from a point (linear falloff 60..400 m), rate < 1 for the heavier variant
+export function playFlakSound(rate, x, y, z) {
+  if (!AC || !BUF.flakGun) return;
+  const s = AC.createBufferSource(); s.buffer = BUF.flakGun; s.playbackRate.value = rate;
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = FLAK.muffleHz;
+  const p = AC.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'linear'; p.refDistance = 60; p.maxDistance = 400; p.rolloffFactor = 0.8;
+  p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z;
+  const g = AC.createGain(); g.gain.value = FLAK.soundGain;
+  s.connect(f); f.connect(p); p.connect(g); g.connect(master); s.start();
+}
+// the distant explosion that goes with each sky flash
+export function playDistantExplosion(gain) {
+  if (!AC || !BUF.distantExplosion) return false;
+  const s = AC.createBufferSource(), g = AC.createGain();
+  s.buffer = BUF.distantExplosion; g.gain.value = gain;
+  s.connect(g); g.connect(master); s.start();
+  return true;
 }
 // the German radio set loops at its position in the enemy yard; it is heard from wherever the listener stands
 function startRadio() {

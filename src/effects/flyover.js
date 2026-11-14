@@ -9,6 +9,7 @@ import { scene, mat } from '../render/renderer.js';
 import { T } from '../render/materials.js';
 import { addBaked } from '../render/baked.js';
 import { playFlyby } from '../audio/audio.js';
+import { updateFormations } from './formation.js';
 import JU87_MODEL from '../models/ju87.json';
 import JU52_MODEL from '../models/ju52.json';
 
@@ -79,4 +80,8 @@ export function updateFlyover(dt) {
   for (const f of FLYOVERS) if (!f.group) build(f);
   if (S.state !== 'play') return;
   for (const f of FLYOVERS) updateOne(f, dt);
+  updateFormations(dt);
 }
+
+// ?test only (window.__g.over): the overhead aircraft now (timer, next wait, whether a pass is running, where the plane is)
+export const overState = () => FLYOVERS.map(f => ({ clip: f.clip, timer: +f.timer.toFixed(1), wait: +f.wait.toFixed(1), flying: !!f.flight, vis: f.group ? f.group.visible : null, pos: f.group ? f.group.position.toArray().map(v => Math.round(v)) : null, scale: f.group ? f.group.scale.x : null }));

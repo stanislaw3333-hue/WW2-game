@@ -6,7 +6,7 @@ import { placeTruck } from '../../world/vehicles.js';
 import { scene, mat } from '../../render/renderer.js';
 import { M, T } from '../../render/materials.js';
 import { worldUV, addBox, addCyl, quad, tri, wallQuad, win, addArch, addWallLamp, addLampPost, addGate } from '../../world/geo.js';
-import { R, crate } from '../../world/props.js';
+import { R, crate, crateLong } from '../../world/props.js';
 
 export function buildYard1() {
   // ground
@@ -101,10 +101,12 @@ export function buildYard1() {
 
   // --- crates
   crate(-17.8, 0, 6, 1.4); crate(-17.9, 1.4, 6.1, 1.0, 0.3); crate(-18, 0, 7.7, 1.2, 0.15); crate(-16.3, 0, 6.6, 1.0, -0.2);
-  crate(-14.5, 0, 12.8, 1.3, 0.1, M.crateE); crate(-14.4, 1.3, 12.7, 0.9, 0.5); crate(-12.9, 0, 12.9, 1.0);
-  crate(4.6, 0, -17.6, 1.2, 0, M.crateE); crate(6.1, 0, -18, 1.3, 0.2, M.crateB); crate(5.2, 1.2, -17.8, 1.0, 0.4, M.crateB);
+  crateLong(-14.6, 0, 12.8, 0.05); crate(-14.9, 0.9, 12.8, 0.9, 0.5); crate(-12.9, 0, 12.9, 1.0);   // the eagle crates are the long kind, like the wide one by the tower
+  crateLong(4.3, 0, -17.6); crate(6.1, 0, -18, 1.3, 0.2, M.crateB); crate(4.4, 0.9, -17.6, 1.0, 0.4, M.crateB);
   crate(-5.5, 0, 17.8, 1.1, 0.25);
   addBox(-8, 0, 15.5, 2.0, 0.9, 1.0, M.crateWide, { fit: true, wood: true });   // long wide crate
+  // --- 'Halt! Sicherheitskontrolle' sign on the wall just south of the archway into the second courtyard (the picture is turned upright in the file)
+  wallQuad('E', -19.98, 7.8, 0.5, 1.1, 2.1, M.signHalt);
   // --- Polish truck, parked against the stable's west wall (long axis along Z)
   placeTruck('polish', 17.3, -8, Math.PI / 2);
 }

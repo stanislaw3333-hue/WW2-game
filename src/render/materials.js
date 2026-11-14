@@ -40,6 +40,7 @@ export const M = {
   hole: mat(T.hole, { decal: true }),
   flag: mat(T.flag, { decal: true, side: THREE.DoubleSide }), flagBanner: mat(T.flagBanner, { decal: true, side: THREE.DoubleSide }),
   poster: mat(T.poster, { decal: true }), crateE: mat(T.crateEagle),
+  crateAmmo: mat(T.crateAmmo), crateX: mat(T.crateX), posterSieg: mat(T.posterSieg, { decal: true }), signHalt: mat(T.signHalt, { decal: true }), flagDisc: mat(T.flagDisc, { decal: true, side: THREE.DoubleSide }),
   dust: mat(T.white, { tint: [0.6, 0.58, 0.52] }), chip: mat(T.white, { tint: [0.62, 0.42, 0.22] }),
   sky: mat(T.skyNight, { emis: 1, fog: false, affine: 0, snap: false, side: THREE.BackSide, depthWrite: false }),
   skin: mat(T.skin, { affine: 0, emis: 0.16 }), boot: mat(T.boot, { affine: 0, emis: 0.16 }), cloth: mat(T.cloth, { affine: 0, emis: 0.16 }), trouser: mat(T.trouser, { affine: 0, emis: 0.16 }),

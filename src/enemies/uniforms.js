@@ -3,13 +3,14 @@
 //
 // SOLDIER_TYPES: name -> { sheet (T key, from packtex.js), tint ([r, g, b] multiplier), layout (key of LAYOUTS),
 //   weapons (guns this type may carry: 'k98', 'mp40', 'luger'; [] = none assigned yet; a spawn without its own weapon gets the first), kit (belt pouches, shovel and bayonet shown),
-//   hat ('helmet' = steel helmet, 'cap' = officer's peaked cap), capModel ('cap' = the peaked cap, 'cap2' = the old-style cap, tools/bake_cap2.py; default 'cap'),
+//   hat ('helmet' = steel helmet, 'cap' = officer's peaked cap, 'none' = bare head), capModel ('cap' = the peaked cap, 'cap2' = the old-style cap, tools/bake_cap2.py; default 'cap'),
 //   capTint (optional cap colour multiplier; default none),
 //   helmetSteel (optional [r, g, b] tint: the helmet is the gunmetal-black steel picture times this, instead of the grey helmet picture),
 //   helmetUv (optional [x0, x1, y0, y1] in sheet pixels: the steel helmet is painted from that patch of the type's own sheet instead of the grey helmet picture) }.
 //   Every soldier gets one of the baked faces at random (top in shadow). KIT_TINT colours the belt kit (leather).
 export const KIT_TINT = [0.62, 0.56, 0.5];
 const PANZER_SMOCK = [600, 860, 560, 800];   // a plain stretch of camouflage on the Panzergrenadier sheet's tunic front
+const CAMO_COVER = [660, 1000, 20, 140];     // a plain stretch of camouflage on the camo sheets (the smock skirt, back)
 export const SOLDIER_TYPES = {
   infantry:             { name: 'Infantry',                   sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['k98', 'mp40'], kit: true,  hat: 'helmet' },
   infantryNoKit:        { name: 'Infantry (no kit)',          sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['k98', 'mp40'], kit: false, hat: 'helmet' },
@@ -24,13 +25,24 @@ export const SOLDIER_TYPES = {
   ssHelmet:             { name: 'SS (helmet)',                sheet: 'sheetSSOfficer',        tint: [0.9, 0.9, 0.9],  layout: 'officer',   weapons: [], kit: false, hat: 'helmet', helmetSteel: [0.92, 0.92, 0.92] },
   luftwaffeOfficer:     { name: 'Luftwaffe Officer',          sheet: 'sheetLuftwaffeOfficer', tint: [0.9, 0.9, 0.9],  layout: 'luftwaffe', weapons: ['luger'], kit: false, hat: 'cap' },
   colonel:              { name: 'Colonel',                    sheet: 'sheetColonel',          tint: [0.9, 0.9, 0.9],  layout: 'colonel',   weapons: ['luger'], kit: false, hat: 'cap' },
+  // camouflage smock over field-grey trousers and the infantry's jackboots (two colourings of the same sheet layout), with and
+  // without the belt kit; helmet in a camouflage cover
+  camoInfantry:         { name: 'Camo Infantry',              sheet: 'sheetCamo',             tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: true, hat: 'helmet', helmetUv: CAMO_COVER },
+  camoInfantry2:        { name: 'Camo Infantry 2',            sheet: 'sheetCamo2',            tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: true, hat: 'helmet', helmetUv: CAMO_COVER },
+  camoInfantryNoKit:    { name: 'Camo Infantry (no kit)',     sheet: 'sheetCamo',             tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: false, hat: 'helmet', helmetUv: CAMO_COVER },
+  camoInfantry2NoKit:   { name: 'Camo Infantry 2 (no kit)',   sheet: 'sheetCamo2',            tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: false, hat: 'helmet', helmetUv: CAMO_COVER },
+  // black-uniformed officer with the Knight's Cross at the collar
+  knightsCross:         { name: "Knight's Cross Holder",      sheet: 'sheetKnightsCross',     tint: [0.9, 0.9, 0.9],  layout: 'knightsCross', weapons: ['luger'], kit: false, hat: 'cap' },
+  // Luftwaffe pilot in his flying jacket
+  pilot:                { name: 'Pilot',                      sheet: 'sheetPilot',            tint: [0.9, 0.9, 0.9],  layout: 'pilot',     weapons: ['luger'], kit: false, hat: 'none' },
 };
 
 // LAYOUTS: where each body part's picture is on a sheet, in sheet PIXELS (1024 x 1024; x from the left, y from the TOP).
 //   front: tunic front, edges by HIS side: right / left = the block's outer edges, faceRight / faceLeft = the front face's edges
 //          (between face edge and outer edge is the side of the torso). top = collar, belt = belt line, hem = bottom edge.
 //          centre (optional) = the column of the garment's centre line (collar opening); default: midway between the face edges.
-//   back:  tunic back: left / right = his left / right side; top, belt, hem as above (top > hem = drawn upside down).
+//   back:  tunic back: left / right = his left / right side; top, belt, hem as above (top > hem = drawn upside down);
+//          topWiden (optional) spreads the picture that much wider at the top, from the belt up.
 //   sleeve, hand, thigh, shin: { L, R } strips laid along the limb. along: [start, end] (shoulder -> wrist, wrist -> fingertips,
 //          hip -> knee, knee -> sole), around: [a, b] across the strip (round the limb). dir 'h' = along runs left/right on the
 //          sheet (x), 'v' = along runs up/down (y). Swap start and end to turn a strip round.
@@ -81,5 +93,34 @@ export const LAYOUTS = {
     hand: { L: strip('h', [380, 490], [432, 610]), R: strip('h', [55, 230], [432, 610]) },
     thigh: { L: strip('v', [10, 410], [300, 590]), R: strip('v', [10, 410], [10, 300]) },
     shin: { L: strip('v', [425, 615], [360, 490]), R: strip('v', [425, 615], [55, 235]) },
+  },
+  // camo infantry sheets: smock front at the bottom right, back (upside down) at the top right, grey sleeves top middle,
+  // dark grey trousers bottom left (one leg per strip, hip at the left)
+  camo: {
+    front: { right: 420, faceRight: 470, faceLeft: 965, left: 1010, centre: 715, top: 478, belt: 830, hem: 1005 },
+    back: { left: 650, right: 1010, top: 410, belt: 170, hem: 15, topWiden: 0.6 },   // upside down; top below the black collar triangle (420-480), spread wider towards the top
+    sleeve: { L: strip('h', [215, 640], [235, 460]), R: strip('h', [215, 640], [15, 228]) },
+    hand: { L: strip('v', [20, 170], [15, 205]), R: strip('v', [300, 460], [15, 205]) },
+    thigh: { L: strip('h', [15, 215], [470, 735]), R: strip('h', [15, 215], [745, 1005]) },
+    shin: { L: strip('h', [215, 410], [470, 735]), R: strip('h', [215, 410], [745, 1005]) },   // the infantry's boots, baked in (tools/bake_pack.ps1)
+  },
+  // Knight's Cross holder: the officer sheet layout (front left, back right, sleeves bottom middle, boots bottom right)
+  knightsCross: {
+    front: { right: 0, faceRight: 110, faceLeft: 440, left: 515, top: 0, belt: 465, hem: 720 },
+    back: { left: 525, right: 1010, top: 350, belt: 625, hem: 750 },
+    sleeve: { L: strip('h', [230, 650], [870, 1005]), R: strip('h', [230, 650], [745, 866]) },
+    hand: { L: strip('h', [12, 200], [762, 888]), R: strip('h', [12, 200], [890, 1015]) },
+    thigh: { L: strip('v', [15, 300], [760, 1015]), R: strip('v', [15, 300], [505, 755]) },
+    shin: both(strip('v', [760, 1010], [660, 880])),
+  },
+  // Luftwaffe pilot: jacket front at the bottom left, sleeves at the top right, glove right middle; the back is the plain
+  // jacket cloth at the top left (the sheet's own back panel is mostly holster and a sloping belt)
+  pilot: {
+    front: { right: 0, faceRight: 60, faceLeft: 540, left: 590, centre: 310, top: 410, belt: 800, hem: 1000 },
+    back: { left: 20, right: 470, top: 30, belt: 290, hem: 380 },
+    sleeve: { L: strip('h', [480, 1000], [290, 470]), R: strip('h', [480, 1000], [290, 470]) },
+    hand: both(strip('h', [740, 1010], [480, 610])),
+    thigh: { L: strip('v', [10, 270], [10, 490]), R: strip('v', [10, 270], [510, 1000]) },
+    shin: both(strip('v', [400, 600], [5, 115])),
   },
 };
