@@ -10,13 +10,25 @@ import { alertEnemy, enemyShoot, tickBurst } from './combat.js';
 import { tickWeapon } from './weaponAnim.js';
 import { tickGrenadier, updateGrenadeSquad } from './grenadier.js';
 import { updateChatter } from './chatter.js';
-import { hasLOS } from './sight.js';
+import { hasLOS, seesBody } from './sight.js';
 import { stepNoise } from './hearing.js';
 import { tactics, checkGrenades, updateSquad } from './tactics.js';
 import { tickDeath } from './death.js';
 import { FLINCH, WALK, TURN } from './poses.js';
+import { LEVEL } from '../levels/index.js';
 
 let stepT = 0;
+// an unalerted patroller turning toward heading `face`: if the short way round would sweep his view cone across LEVEL.sneakPoint,
+// he turns the long way instead (a target 1 rad round the other side, re-checked every frame until the short way is clear)
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), HALF_CONE = ENEMY_FIRE.coneDeg * Math.PI / 360;
+function turnAway(e, face) {
+  const sp = LEVEL.sneakPoint, d = wrap(face - e.yaw);
+  if (!sp || Math.abs(d) < 0.05) return face;
+  const s = wrap(Math.atan2(sp.x - e.x, sp.z - e.z) - e.yaw);   // bearing of the point off his current heading
+  if (s < Math.min(0, d) - HALF_CONE || s > Math.max(0, d) + HALF_CONE) return face;
+  return e.yaw - Math.sign(d);
+}
+
 export function updateEnemies(dt) {
   const live = S.state === 'play';
   updateChatter();
@@ -35,10 +47,10 @@ export function updateEnemies(dt) {
       e.losT = 0.18 + Math.random() * 0.12;
       const had = e.los;
       e.los = live && dist < ENEMY.sightRange && hasLOS(e);
-      if (e.los && !e.alert) {
-        // he must be roughly facing the player beyond noticeClose; once aware (he heard something) he looks round and sees further
-        const facing = (Math.sin(e.yaw) * dx + Math.cos(e.yaw) * dz) / dist, aware = e.awareT > 0;
-        if (dist < ENEMY_FIRE.noticeClose || (dist < ENEMY_FIRE.noticeFar * (aware ? HEARING.awareFarMult : 1) && (aware || facing > 0.1))) alertEnemy(e);
+      if (live && !e.alert) {
+        // he notices the player only inside his view cone and range, with more than ENEMY_FIRE.minVisible of the body in clear sight (seesBody)
+        const facing = (Math.sin(e.yaw) * dx + Math.cos(e.yaw) * dz) / dist;
+        if (dist < ENEMY_FIRE.noticeFar * (e.awareT > 0 ? HEARING.awareFarMult : 1) && seesBody(e, facing)) alertEnemy(e);
       }
       if (e.los && !had) e.shootT = Math.max(e.shootT, 0.6 + Math.random() * 0.7);
       if (live) checkGrenades(e);
@@ -57,7 +69,7 @@ export function updateEnemies(dt) {
       else {
         const p = e.patrol[e.pi], tx = p[0] - e.x, tz = p[1] - e.z, tl = Math.hypot(tx, tz);
         if (tl < 0.4) { e.pi = (e.pi + 1) % e.patrol.length; e.waitT = 1.5 + Math.random() * 2; }
-        else { mvx = tx / tl; mvz = tz / tl; speed = ENEMY.patrolSpeed; face = Math.atan2(tx, tz); }
+        else { mvx = tx / tl; mvz = tz / tl; speed = ENEMY.patrolSpeed; face = turnAway(e, Math.atan2(tx, tz)); }
       }
     } else face = e.home.yaw + Math.sin(S.time * 0.4 + e.home.x) * 0.5;
     // throwing: he stands where he is and faces the player

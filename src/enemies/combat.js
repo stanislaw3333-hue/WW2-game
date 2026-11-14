@@ -1,7 +1,7 @@
 // Enemy combat: shouts, alerting, damage taken by enemies, damage dealt to the player, enemy gunfire.
 import { clamp } from '../core/util.js';
 import { S, player, enemies } from '../core/state.js';
-import { ENEMY, ENEMY_FIRE as F, ENEMY_SUPPRESS as SUP, ENEMY_TACTICS as TAC, HEARING, VOICE_RADIUS } from '../core/config.js';
+import { ENEMY, ENEMY_FIRE as F, ENEMY_SUPPRESS as SUP, ENEMY_TACTICS as TAC, ENEMY_GRENADE, HEARING, VOICE_RADIUS } from '../core/config.js';
 import { startDeath } from './death.js';
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 import { SFX } from '../audio/audio.js';
@@ -23,7 +23,7 @@ export function shoutFrom(e, word, prob = 1) {
 // a soldier who spots the player alerts the ones near him (they join the fight) and makes those further out aware
 export function alertEnemy(e, spread = true) {
   if (!e.alive) return;
-  if (!e.alert) { e.alert = true; e.awareT = 0; e.shootT = 0.7 + Math.random() * 0.8; stopConversation(); shoutFrom(e, 'Achtung!'); }
+  if (!e.alert) { e.alert = true; e.awareT = 0; e.nadeCd = ENEMY_GRENADE.firstDelay; e.shootT = 0.7 + Math.random() * 0.8; stopConversation(); shoutFrom(e, 'Achtung!'); }
   if (spread) for (const o of enemies) {
     if (o === e || o.alert || !o.alive) continue;
     const d = Math.hypot(o.x - e.x, o.z - e.z);

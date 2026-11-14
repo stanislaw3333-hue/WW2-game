@@ -48,7 +48,7 @@ export const HEARING = {
   wallMult: 0.5,
   alertWithin: 4,          // m: a noise this close makes him attack even without seeing the player
   awareT: 14,              // s an aware soldier stays on watch after the last noise
-  awareFarMult: 1.25,      // an aware soldier notices the player in sight this much further out (ENEMY_FIRE.noticeFar), whichever way he faces
+  awareFarMult: 1.25,      // an aware soldier notices the player in his view cone this much further out (ENEMY_FIRE.noticeFar)
 };
 
 // alerted soldiers' tactics (enemies/tactics.js, enemies/cover.js): cover, peeking, kneeling, flanking and moving up in turns
@@ -101,8 +101,10 @@ export const ENEMY_DEATH = {
 
 // enemy gunfire, shouts and noticing the player (enemies/combat.js, enemies/ai.js)
 export const ENEMY_FIRE = {
-  noticeClose: 7,          // m: a soldier with line of sight notices the player this close, whichever way he faces
-  noticeFar: 28,           // m: further out he must be roughly facing the player
+  noticeFar: 28,           // m: view distance for noticing the player (an aware soldier: x HEARING.awareFarMult)
+  coneDeg: 90,             // degrees: full width of the view cone straight ahead of a soldier; outside it he never notices the player by sight (noise still alerts)
+  bodySamples: 8,          // points from feet to head tested for sight of the player
+  minVisible: 0.2,         // the player is noticed when MORE than this fraction of those points are seen
   shoutCooldown: 1.2,      // s between any two callouts (shared by all soldiers)
   rifleGap: [1.9, 3.2],    // s between Kar98 shots: random in [min, max]
   rifleDmg: [7, 15],       // hp per Kar98 hit: random in [min, max]
@@ -221,8 +223,8 @@ export const ENEMY_GRIPS = {
   // Luger: held in the right hand only (L is the left hand's point on the magazine bottom during reload)
   luger: { R: [0.06, -0.075, 0.07], L: [-0.03, -0.14, 0.08] },
 };
-// enemy grenadiers (spawns with `grenades: n`, enemies/grenadier.js). They throw the same Stielhandgranate as the player (GRENADE above) at a player who is in sight
-// and between minRange and maxRange (the blast radius is GRENADE.radius, so keep minRange above it). Set `grenades` to 0 on every spawn to turn this off.
+// enemy grenadiers (spawns with `grenades: n`, enemies/grenadier.js). They throw the same Stielhandgranate as the player (GRENADE above) at a player who is hiding
+// between minRange and maxRange (the blast radius is GRENADE.radius, so keep minRange above it). Set `grenades` to 0 on every spawn to turn this off.
 // They throw to flush the player out: once he has been out of sight of every alerted soldier for hiddenT s and has not fired
 // for quietT s, the nearest soldier with a grenade in range throws one at him. One throw at a time for the whole squad,
 // then squadCooldown s before anyone throws again.
@@ -230,8 +232,8 @@ export const ENEMY_GRENADE = {
   hiddenT: 2.5,                 // s the player must be out of every alerted soldier's sight
   quietT: 1.5,                  // s since the player last fired or threw
   squadCooldown: 7,            // s after a throw before any soldier may throw again
-  minRange: 6, maxRange: 32,    // m from the player
-  firstDelay: 2,                // s after he is alerted before his first throw is allowed
+  minRange: 7, maxRange: 32,    // m from the player (above GRENADE.radius, so he never throws into his own blast)
+  firstDelay: 2,                // s after he is alerted (set in combat.js alertEnemy) before his first throw is allowed
   holdT: 0.45, windT: 0.45,     // s with the grenade at the chest, then the arm cocked back
   throwT: 0.35,                 // s in the follow-through after release
   flightSpeed: 12,              // m/s the grenade covers over the ground (sets the flight time to the target)

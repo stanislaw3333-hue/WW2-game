@@ -11,9 +11,8 @@ buildLevel();
 // --- sky
 export const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 20, 12), M.sky);
 sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
-if (LEVEL.searchlights) buildSearchlights(LEVEL.searchlights);
+if (LEVEL.searchlights) buildSearchlights(LEVEL.searchlights);   // three beams far off on the side opposite the moon
 if (LEVEL.searchlights && LEVEL.flak) buildSmallSearchlights(LEVEL.flak);   // a small beam by each flak gun, where the airbursts are
-   // three beams far off on the side opposite the moon
 
 // ------------------------------------------------------------------ fixed lighting
 const L = LEVEL.light;

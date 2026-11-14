@@ -35,6 +35,12 @@ export const indoors = [
   { x0: -63, x1: -31, z0: -16, z1: -10 },  // barracks in the enemy yard
 ];
 
+// area names printed on the top-down planning map (debug/topdown.js, __g.topdown in ?test). [] = none.
+export const mapLabels = [
+  { x: 0, z: -23, text: 'MANOR' }, { x: 23, z: -4, text: 'STABLE' }, { x: -47, z: -13, text: 'BARRACKS' },
+  { x: -26.5, z: 10.5, text: 'ARCHWAY' }, { x: 0, z: 0, text: 'MANOR YARD' }, { x: -47, z: 8, text: 'ENEMY YARD' },
+];
+
 // German radio set on top of the crate stack in the enemy yard; the chatter loop plays from here. null = no radio.
 // y is the top of the crate stack (crate at y 1.4, size 1.0).
 export const RADIO = { x: -47.5, y: 1.2, z: 2 };
@@ -57,15 +63,22 @@ export const nav = {
   ],
 };
 
+// a way in the player should be able to sneak through at first: unalerted patrollers never sweep their view cone across this
+// point when they turn at a waypoint (they turn the long way round instead; enemies/ai.js). null = none. Here: the passage exit.
+export const sneakPoint = { x: -32, z: 10.5 };
+
 // enemy placement. yaw is radians (PI/2 = facing east); patrol = list of [x, z] points or null; type = SOLDIER_TYPES key (enemies/uniforms.js)
 // weapon: 'mp40' for a submachine gun, 'luger' for the pistol; omitted = the type's first weapon (SOLDIER_TYPES), else the Kar98k. grenades: n Stielhandgranaten he throws (ENEMY_GRENADE in core/config.js); omitted = none.
 export const enemies = [
   // two stand east of the radio (RADIO), facing it with their backs to the passage; two stand facing each other in conversation near the south wall; two patrol
   { x: -45.4, z: 1.0,  yaw: -E, patrol: null, officer: false, type: 'infantry', grenades: 1 },
   { x: -45.4, z: 3.2,  yaw: -E, patrol: null, officer: false, type: 'infantry' },
-  { x: -52.0, z: 13.5, yaw: 0,  patrol: null, officer: false, type: 'infantry', grenades: 1 },   // the pair: one faces +z, the other -z
-  { x: -52.0, z: 15.5, yaw: Math.PI, patrol: null, officer: false, type: 'infantry', grenades: 1 },
-  // the two walkers take different, crossing routes so they never walk in step or in parallel
-  { x: -42.5, z: -0.5, yaw: E, patrol: [[-42.5, -0.5], [-37, -5.5], [-41, 6.5]], officer: false, type: 'infantry', grenades: 1 },
-  { x: -46.4, z: -2.4, yaw: E, patrol: [[-46.4, -2.4], [-35.5, 2.5]], officer: true, weapon: 'mp40', type: 'infantryOfficer' },
+  { x: -52.0, z: 13.5, yaw: 0.2, patrol: null, officer: false, type: 'infantry', grenades: 1 },   // the pair face each other along a line turned 0.2 rad off z, so the -z one looks away from the passage
+  { x: -51.6, z: 15.46, yaw: Math.PI + 0.2, patrol: null, officer: false, type: 'infantry', grenades: 1 },
+  // the two walkers take different, crossing routes so they never walk in step or in parallel.
+  // Sneak-in rule: at the start nobody may face the passage exit (x -32, z 9..12). Static soldiers' views sway +-0.5 rad round yaw
+  // and the view cone is ENEMY_FIRE.coneDeg wide, so keep every yaw (incl. that sway) and every patrol leg 55+ degrees off the exit, unless a wall or crate hides it.
+  // A walker stands at his spawn yaw for up to 2 s before he sets off, so spawn him facing along his first leg.
+  { x: -42.5, z: -0.5, yaw: Math.atan2(6.5, -3.5), patrol: [[-42.5, -0.5], [-36, -4]], officer: false, type: 'infantry', grenades: 1 },
+  { x: -46.4, z: -2.4, yaw: Math.atan2(-5.6, -3.6), patrol: [[-46.4, -2.4], [-52, -6], [-42, -9]], officer: true, weapon: 'mp40', type: 'infantryOfficer' },
 ];

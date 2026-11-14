@@ -34,7 +34,7 @@ Three.js WW2 shooter (PS1-style look), bundled with esbuild, packaged as a Windo
 | `weapons/guns.js` | `WEAPONS`, viewmodels, `gun` state, brass, muzzle flash |
 | `player/` | `input.js`, `update.js` (look, move, weapon state machine, reload anim), `shooting.js` (`fire`, `tryReload`), `collide.js` |
 | `enemies/` | `uniforms.js` (**soldier types + sheet layouts**), `soldiers.js` (spawn, gun, bone hit boxes, `poseEnemy` picks the stance), `rig.js` (skinned soldier, arm IK, stance blend/sample), `poses.js` (**STANCES + ANIMS data**), `ai.js` (per-frame loop: noticing, patrol/watch, movement), `tactics.js` (**alerted behaviour**: cover, peek/lean, kneel, flank, leapfrog, suppression, grenade evasion), `cover.js` (cover points from collision blocks), `sight.js` (LOS, walkable lines), `nav.js` (zone routes), `hearing.js` (noises → aware), `death.js` (death falls), `combat.js` (shouts, alert spread, damage, suppression, enemy fire), `weaponAnim.js` (enemy bolt/mag/reload timing), `grenadier.js` (enemy throws), `chatter.js` (idle conversations) |
-| `effects/` | `fx.js` (decals, debris), `grenade.js` (thrown grenades, blasts), `searchlight.js`, `flyover.js` (Stuka pass) |
+| `effects/` | `fx.js` (decals, debris), `grenade.js` (thrown grenades, blasts), `searchlight.js`, `flyover.js` (overhead Stuka pass), `formation.js` (distant aircraft lanes), `flak.js` (sky bursts; tunables FLAK, DISTANT, SKY_FLASH in config) |
 | `audio/` | `audio.js` (`SFX`, ambience, radio, siren), `clips.js` (bundled mp3s) |
 | `ui/hud.js` | `drawHUD()` |
 | `debug/` | `?test` only: `smoke.js`, `handtune.js` (H), `posetune.js` (N, enemy pose editor) |
@@ -43,7 +43,7 @@ Large procedural asset builders — open only for texture/soldier-mesh tasks, an
 
 ## Task → files
 - Weapon feel/damage/spread/reload → `core/config.js` (WEAPON_DEFS, FIRE, RELOAD); animation → `player/update.js`, `weapons/guns.js`
-- Enemy stats/accuracy/shouts → `core/config.js` (ENEMY, ENEMY_FIRE); hearing/tactics/suppression/evasion/deaths → HEARING, ENEMY_TACTICS, ENEMY_SUPPRESS, ENEMY_EVADE, ENEMY_DEATH; behaviour → `enemies/tactics.js` (alerted), `enemies/ai.js` (loop, unalerted); kneel/lean/flinch/death poses → `enemies/poses.js`
+- Enemy stats/accuracy/shouts → `core/config.js` (ENEMY, ENEMY_FIRE); view cone + body visibility (ENEMY_FIRE.coneDeg, minVisible) → `enemies/sight.js` `seesBody`; hearing/tactics/suppression/evasion/deaths → HEARING, ENEMY_TACTICS, ENEMY_SUPPRESS, ENEMY_EVADE, ENEMY_DEATH; behaviour → `enemies/tactics.js` (alerted), `enemies/ai.js` (loop, unalerted); kneel/lean/flinch/death poses → `enemies/poses.js`
 - Enemy types / uniforms: `enemies/uniforms.js` (`SOLDIER_TYPES`, `LAYOUTS` in sheet pixels); spawns pick `type:` in level data; see `docs/soldiers.md`
 - Enemy poses/animations → `enemies/poses.js` data (no Blender bake); how it works and the pose editor → `docs/soldiers.md`. Inspect a pose: `__g.pose(i, 'k98'|'mp40'|'nade', name, view)` then screenshot
 - Enemy placement/patrols, spawn, navigation, map-specific anything → `levels/<id>/data.js`
@@ -59,4 +59,4 @@ Large procedural asset builders — open only for texture/soldier-mesh tasks, an
 - Prefer Grep + targeted Read over whole files. One change at a time; `npm test` after each.
 - **Screenshot rule:** after every visual change, run the smoke test and post a screenshot showing the change, unasked. Non-visual changes: say no screenshot is needed.
 - `archive/game.monolith-original.js` is the pre-refactor single file: reference only.
-- Commands live in `.claude/commands/` (`/dev`, `/changes`, `/exe`).
+- Commands live in `.claude/commands/` (`/dev`, `/changes`, `/exe`, `/design`: opens the level sketch page; its drawing is in the artifact's db, `drafts/courtyard`, format in the command file).

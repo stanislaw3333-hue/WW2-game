@@ -7,6 +7,7 @@ import { startAudio } from './audio/audio.js';
 import { resetEnemy, refreshEnemyParts } from './enemies/soldiers.js';
 import { WEAPONS, gun } from './weapons/guns.js';
 import { clearGrenades } from './effects/grenade.js';
+import { resetGrenadeSquad } from './enemies/grenadier.js';
 
 export function start() {
   startAudio();
@@ -24,7 +25,7 @@ function resetGame() {
   Object.assign(player, { x: LEVEL.spawn.x, z: LEVEL.spawn.z, y: 0, vy: 0, yaw: LEVEL.spawn.yaw, pitch: 0, hp: PLAYER.maxHp, hurt: 0, lastHit: -99 });
   for (const w of WEAPONS) { w.ammo = w.mag; w.reserve = w.max; }
   gun.state = 'idle'; gun.t = 0; gun.cool = 0; gun.kick = 0; gun.camKick = 0; gun.thrown = false;
-  clearGrenades();
+  clearGrenades(); resetGrenadeSquad();
   enemies.forEach(resetEnemy); refreshEnemyParts(); S.kills = 0;
   for (const e of enemies) { e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.yaw; }
   say('TRY AGAIN', 2.5);

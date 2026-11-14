@@ -11,7 +11,7 @@ import { playFlakSound } from '../audio/audio.js';
 
 const FRAMES = 63, COLS = 8, ROWS = 8;   // the Aerial Fire Burst sprite sheet (T.aerialBurst)
 
-let sites = null, aT = FLAK.aEvery * 0.5, bT = FLAK.bEvery * 0.5;
+let sites = null, siteLevel = null, aT = FLAK.aEvery * 0.5, bT = FLAK.bEvery * 0.5;
 const items = [];     // queued and live explosions
 const sprites = [];   // pool of additive sprites
 
@@ -27,7 +27,7 @@ function sprite() {
 }
 
 function init() {
-  const f = LEVEL.flak;
+  const f = LEVEL.flak; siteLevel = LEVEL;
   sites = f ? f.sites.map(([x, z]) => ({ x, z, wait: Math.random() * FLAK.visualMax })) : [];
 }
 
@@ -42,7 +42,7 @@ function burst(site) {
 }
 
 export function updateFlak(dt) {
-  if (!sites) init();
+  if (!sites || siteLevel !== LEVEL) init();   // LEVEL changes when another level is loaded
   for (const st of sites) { st.wait -= dt; if (st.wait <= 0) { st.wait = FLAK.visualMin + Math.random() * (FLAK.visualMax - FLAK.visualMin); burst(st); } }
   if (sites.length && S.state === 'play') {
     aT -= dt; bT -= dt;

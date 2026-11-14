@@ -21,7 +21,8 @@ function allySafe(e) {
 // the grenade leaves the hand: from the throwing fist (where the rig's right hand is now) onto the player with a little scatter
 function release(e, dist) {
   handPoint(e.rig, 'R', p0);
-  const tx = player.x + (Math.random() * 2 - 1) * G.scatter, tz = player.z + (Math.random() * 2 - 1) * G.scatter;
+  let tx = player.x + (Math.random() * 2 - 1) * G.scatter, tz = player.z + (Math.random() * 2 - 1) * G.scatter;
+  if (Math.hypot(tx - e.x, tz - e.z) < GRENADE.radius + 0.5) { tx = player.x; tz = player.z; }   // scatter never drops it inside his own blast
   const T = Math.min(G.flightMax, Math.max(G.flightMin, dist / G.flightSpeed));          // flight time to the landing point
   v0.set((tx - p0.x) / T, 0, (tz - p0.z) / T);
   v0.y = (0.1 - p0.y + 0.5 * GRENADE.gravity * T * T) / T;                               // lands about on the ground at the target
@@ -32,6 +33,7 @@ function release(e, dist) {
 
 // once per frame for the squad: how long the player has been hidden, and whether someone throws now
 let hidden = 0, squadCd = 0;
+export function resetGrenadeSquad() { hidden = 0; squadCd = 0; }   // a new run (session.js)
 export function updateGrenadeSquad(dt, live) {
   squadCd -= dt;
   let alerted = false, seen = false, busy = false;
