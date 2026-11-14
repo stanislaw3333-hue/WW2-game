@@ -1,5 +1,5 @@
 // Per-frame world update: soldiers, practice targets, debris, light flicker and the nearest-light selection, water and sky.
-import { clamp, lerp, V3 } from '../core/util.js';
+import { clamp, lerp, V3, inArea } from '../core/util.js';
 import { S, lightDefs, player } from '../core/state.js';
 import { LEVEL } from '../levels/index.js';
 import { camera } from '../render/renderer.js';
@@ -13,7 +13,7 @@ import { updateEnemies } from '../enemies/ai.js';
 import { updateParticles } from '../effects/fx.js';
 import { updateGrenades } from '../effects/grenade.js';
 import { updateFlyover } from '../effects/flyover.js';
-import { SFX, setSirenOutdoors, playDistantExplosion } from '../audio/audio.js';
+import { SFX, setSirenOutdoors, setBackgroundLevel, playDistantExplosion } from '../audio/audio.js';
 import { SKY_FLASH } from '../core/config.js';
 import { updateFlak } from '../effects/flak.js';
 import { gun } from '../weapons/guns.js';
@@ -24,6 +24,12 @@ const inBuilding = (x, z) => LEVEL.indoors.some(b => x >= b.x0 && x <= b.x1 && z
 
 export function updateWorld(dt) {
   setSirenOutdoors(!inBuilding(player.x, player.z));
+  const A = LEVEL.approach;
+  if (A) {
+    const t = Math.max(0, Math.min(1, (A.fadeX0 - player.x) / (A.fadeX0 - A.fadeX1)));
+    setBackgroundLevel(S.state === 'title' ? 1 : A.quiet + (1 - A.quiet) * t);
+    if (S.state === 'play' && inArea(A.courtyard, player.x, player.z)) S.courtyardReached = true;
+  }
   updateEnemies(dt);
   updateParticles(dt, camera);
   updateGrenades(dt);

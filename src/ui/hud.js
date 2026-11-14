@@ -64,7 +64,7 @@ export function drawHUD() {
     hud.fillStyle = 'rgba(0,0,0,0.5)'; hud.fillRect(0, H - 78, W, 78);
     ctxt('COURTYARD 1944', 40, 4, HUD_COL.title, '#201808');
     ctxt('Click or press Enter', 118, 2, HUD_COL.text);
-    const lines = ['WASD move - Mouse look - Shift run', 'C crouch - Space jump - R reload', 'Left click fire - Right click aim', '1 / 2 / 3 / 4 / Q / Wheel - switch weapon', 'F11 fullscreen - Esc pause'];
+    const lines = ['WASD move - Mouse look - Shift run', 'C crouch - R reload', 'Left click fire - Right click aim', '1 / 2 / 3 / 4 / Q / Wheel - switch weapon', 'F11 fullscreen - Esc pause'];
     lines.forEach((l, i) => ctxt(l, H - 72 + i * 13, 1.3, HUD_COL.dim));
     return;
   }

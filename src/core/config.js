@@ -12,10 +12,9 @@ export const PLAYER = {
   spikeMult: 5,            //   (Chrome/Electron pointer lock on Windows sometimes reports one huge jump, which whips the view round)
   walkSpeed: 3.3,          // m/s
   sprintSpeed: 5.4,        // m/s, forward only, not while crouched or aiming
-  jumpVel: 4.2,            // m/s upward
   gravity: 12,             // m/s^2
   regenDelay: 6,           // seconds without damage before health regenerates
-  regenRate: 7,            // hp per second
+  regenRate: 0,            // hp per second (0 = health never comes back on its own)
 };
 
 export const ENEMY = {
@@ -157,7 +156,8 @@ export const FLYOVER = {
   maxWait: 180,
   altitude: 110,       // m above the ground
   speed: 45,           // m/s along the pass
-  halfLength: 220,     // m either side of the point overhead: the pass starts and ends this far away
+  halfLength: 220,     // m either side of the point overhead: the pass (and its sound) starts and ends this far away
+  extra: 200,          // m more on each end where the aircraft is drawn before the sound starts and after the pass ends, so it never pops in or out in view
   scale: 0.5,          // model scale: twice the old 0.25, so the planes read as lower and closer (the bomber inherits it)
   soundGain: 0.6,      // propeller clip level (doubled from 0.3)
   refDist: 10,         // propeller sound: linear falloff from refDist to maxDist, so it is loudest when overhead
@@ -217,6 +217,10 @@ export const GRENADE = {
 
 // where the enemy's hands sit on each gun, in gun space (metres, muzzle along -z): the player's grip point plus its HAND_OFFSETS offset for each hand.
 // The rigged enemies (enemies/rig.js) put their hands on these points with IK every frame: change them freely, no re-bake.
+// the old-style officer cap (capModel 'cap2', enemies/rig.js): grown about its own centre by `scale` and moved by (dy, dz) metres
+// (+z = forward), so the forehead does not show through the front of the cap
+export const CAP2_FIT = { scale: 1.025, dy: 0.003, dz: 0.01 };
+
 export const ENEMY_GRIPS = {
   k98: { R: [0.086, -0.053, 0.185], L: [-0.034, -0.057, -0.22] },
   mp40: { R: [0.099, -0.1, 0.1], L: [-0.052, -0.133, -0.125] },
@@ -279,22 +283,29 @@ export const HUD_TEXT_SHARP = 1.5;      // HUD text edge contrast: 1 = plain ant
 // The overhead FLYOVER / BOMBER passes above are unchanged (effects/flyover.js). These are the extra aircraft far off round the map (effects/formation.js):
 // silent, slow, and they share the overhead aircraft's models.
 export const DISTANT = { altitude: 120, speed: 30, scale: 0.45 };   // altitude m, speed m/s, model scale
-// Lanes are straight lines a -> b in metres from the level's flyCenter (levels/<id>/data.js), on four sides of the map. Segments stay short of each
-// other's corners, so no two lanes cross and nothing flies over the player. kind: 'group' = a bomber with a Stuka either side (FLY_GROUP),
-// 'stuka' / 'bomber' = a single aircraft. The group always flies one of GROUP_LANES (the next after each pass, round the map), so one is always in the sky;
-// the singles repeat every minWait..maxWait s, in a random direction along their lane.
+// Lanes are straight lines a -> b in metres from the level's flyCenter (levels/<id>/data.js), one on each side of the map, an inner ring and an
+// outer ring. Segments stay short of each other's corners, so no two lanes cross and nothing flies over the player.
+// Escorted groups (a bomber with a Stuka either side, FLY_GROUP) fly the inner GROUP_LANES round the map, one side after the other; FLY_GROUP.count
+// groups, spread evenly round the ring, so they are always on different sides. Single aircraft (FLY_SINGLES) fly the OUTER_LANES, each taking the
+// next free one in turn, in a random direction, every minWait..maxWait s. No lane is used by two flights at once.
 export const GROUP_LANES = [
   { a: [-330, 400], b: [330, 400] },     // south
   { a: [400, 330], b: [400, -330] },     // east
   { a: [330, -400], b: [-330, -400] },   // north
   { a: [-400, -330], b: [-400, 330] },   // west
 ];
-export const FLY_LANES = [
-  { kind: 'stuka',  a: [-300, -540], b: [300, -540], firstPass: 8,  minWait: 25, maxWait: 50 },   // outer north
-  { kind: 'bomber', a: [-540, 300],  b: [-540, -300], firstPass: 16, minWait: 40, maxWait: 70 },  // outer west
-  { kind: 'stuka',  a: [540, -300],  b: [540, 300],  firstPass: 24, minWait: 30, maxWait: 55 },   // outer east
+export const OUTER_LANES = [
+  { a: [-300, -540], b: [300, -540] },   // north
+  { a: [540, -300], b: [540, 300] },     // east
+  { a: [300, 540], b: [-300, 540] },     // south
+  { a: [-540, 300], b: [-540, -300] },   // west
 ];
-export const FLY_GROUP = { sideOff: 16, back: 12 };   // m: the two Stukas fly this far to either side of the bomber and this far behind it
+export const FLY_SINGLES = [
+  { kind: 'stuka',  firstPass: 8,  minWait: 25, maxWait: 50 },
+  { kind: 'bomber', firstPass: 16, minWait: 40, maxWait: 70 },
+  { kind: 'stuka',  firstPass: 24, minWait: 30, maxWait: 55 },
+];
+export const FLY_GROUP = { sideOff: 16, back: 12, count: 2 };   // m: the two Stukas fly this far to either side of the bomber and this far behind it; count = escorted groups
 export const FLY_SPOT = { radius: 150, wait: 5 };     // m / s: no aircraft starts within `radius` of where one left the sky less than `wait` s ago
 
 // the flash in the sky (world/update.js): a lightning-like flash with a distant explosion sound each time

@@ -58,6 +58,9 @@ def main(src, dst):
             M = mat_mul(M, [v[0:4], v[4:8], v[8:12], v[12:16]])
         for ig in node.iterfind("c:instance_geometry", NS):
             out.append("o " + (node.get("name") or "mesh"))
+            im = ig.find(".//c:instance_material", NS)
+            if im is not None:
+                out.append("usemtl " + im.get("target").lstrip("#"))   # the material each node uses (the bake maps textures by name)
             for f in geos[ig.get("url")[1:]]:
                 ids = []
                 for p, uv in f:

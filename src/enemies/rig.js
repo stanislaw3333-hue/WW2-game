@@ -12,6 +12,7 @@ import { bakedGeo } from '../render/baked.js';
 import RIG from '../models/soldier_rig.json';
 import CAP from '../models/soldier_cap.json';
 import CAP2 from '../models/soldier_cap2.json';
+import { CAP2_FIT } from '../core/config.js';
 import { LAYOUTS } from './uniforms.js';
 
 export const BONE_NAMES = RIG.bones.map(b => b.name);
@@ -124,6 +125,10 @@ const helmetGeo = uv => {
   return HELMET_GEOS[key];
 };
 GEO.cap2 = skinnedGeo(CAP2);   // old-style officer cap (tools/bake_cap2.py), swapped in by a look's capModel
+{ // fit it a little looser and further forward (CAP2_FIT): every vertex rides the Head bone, so a plain move is enough
+  const g = GEO.cap2, c = new THREE.Vector3(); g.computeBoundingBox(); g.boundingBox.getCenter(c);
+  g.translate(-c.x, -c.y, -c.z); g.scale(CAP2_FIT.scale, CAP2_FIT.scale, CAP2_FIT.scale); g.translate(c.x, c.y + CAP2_FIT.dy, c.z + CAP2_FIT.dz);
+}
 const BODY_GEOS = {}, RIGS = [];
 // the uniform mesh mapped with one sheet layout; built once per layout and shared
 const UNIFORM_PIECE = MESH.uniform.part ? f32(MESH.uniform.part) : null;

@@ -20,7 +20,7 @@ export const reloadNoise = () => noise(player.x, player.z, H.reload);
 
 // footsteps: called a few times a second; sprinting is loud, walking quiet, crouching silent
 export function stepNoise() {
-  if (player.crouch > 0.5 || player.y > 0.05) return;
+  if (player.crouch > 0.5 || player.air) return;
   const r = player.move > 1.15 ? H.sprint : player.move > 0.3 ? H.walk : 0;
   if (r) noise(player.x, player.z, r, 0.2);
 }

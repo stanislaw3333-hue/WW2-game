@@ -12,7 +12,7 @@ import { zoneOf } from './nav.js';
 
 const BODY_R = 0.36;   // soldier collision radius (player/collide.js)
 let POINTS = null, builtFor = -1;
-const free = (x, z) => !boxes.some(b => x > b.x0 - BODY_R && x < b.x1 + BODY_R && z > b.z0 - BODY_R && z < b.z1 + BODY_R)
+const free = (x, z) => !boxes.some(b => !(b.y0 > 1) && x > b.x0 - BODY_R && x < b.x1 + BODY_R && z > b.z0 - BODY_R && z < b.z1 + BODY_R)
   && !circles.some(c => Math.hypot(x - c.cx, z - c.cz) < c.r + BODY_R);
 
 function build() {
@@ -20,6 +20,7 @@ function build() {
   let src = null;   // the obstacle the points being made belong to
   const line = (x0, z0, x1, z1) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / T.spacing)); for (let i = 0; i <= n; i++) raw.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, src]); };
   for (const b of boxes) {
+    if (b.y0 > 1) continue;   // upper-storey walls are no cover for a soldier on the ground
     if (Math.max(b.x1 - b.x0, b.z1 - b.z0) < T.minSize) continue;
     src = { box: b };
     const x0 = b.x0 - o, x1 = b.x1 + o, z0 = b.z0 - o, z1 = b.z1 + o;

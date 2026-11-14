@@ -1,13 +1,20 @@
 // Per-frame player update: look, movement, weapon state machine, reload and switch animation, and the viewmodel pose.
-import { V3, clamp, lerp, sstep } from '../core/util.js';
+import { V3, clamp, lerp, sstep, inArea } from '../core/util.js';
+import { LEVEL } from '../levels/index.js';
 import { S, say, player, keys } from '../core/state.js';
 import { PLAYER, FIRE, RELOAD, GRENADE, K98_CLIP_IN_T } from '../core/config.js';
 import { camera } from '../render/renderer.js';
 import { SFX } from '../audio/audio.js';
 import { G, WEAPONS, gun, curW, lugerToggle } from '../weapons/guns.js';
-import { resolve } from './collide.js';
+import { resolve, groundAt, ceilingAt, STEP } from './collide.js';
 import { fire, startThrow } from './shooting.js';
 import { launchGrenade } from '../effects/grenade.js';
+
+// the surface under the player for his footsteps: the first of the level's `footsteps` entries that matches (default concrete)
+function stepSurface() {
+  const e = (LEVEL.footsteps || []).find(f => (f.minY === undefined || player.y >= f.minY) && inArea(f, player.x, player.z));
+  return e ? e.sound : 'concrete';
+}
 
 function boltCycle(u) { // u 0..1 -> [rotation 0..1, pulled back 0..1]
   return [sstep(0, 0.22, u) - sstep(0.78, 1, u), sstep(0.22, 0.45, u) - sstep(0.55, 0.78, u)];
@@ -35,10 +42,16 @@ export function update(dt) {
   resolve(player);
   const moved = Math.hypot(player.x - ox, player.z - oz) / Math.max(dt, 1e-4);
   player.move = lerp(player.move, clamp(moved / 3.3, 0, 1.6), 1 - Math.exp(-dt * 10));
-  if (keys.Space && player.y === 0) { player.vy = PLAYER.jumpVel; }
-  player.vy -= PLAYER.gravity * dt; player.y = Math.max(0, player.y + player.vy * dt); if (player.y === 0) player.vy = 0;
+  // height: player.y is the feet's height (there is no jump). The floor under him (groundAt: raised floors, stairs) can rise by up to STEP
+  // and he walks up onto it; when it falls away by no more than STEP (down a stair) he stays on it, further and he drops
+  const gy = groundAt(player.x, player.z, player.y), wasDown = !player.air;
+  player.vy -= PLAYER.gravity * dt; player.y += player.vy * dt;
+  if (player.y <= gy || (wasDown && player.vy <= 0 && player.y - gy <= STEP)) { player.y = gy; player.vy = 0; }
+  const ceil = ceilingAt(player.x, player.z, player.y);
+  if (player.y + 1.8 > ceil) { player.y = Math.max(gy, ceil - 1.8); player.vy = Math.min(player.vy, 0); }
+  player.air = player.y > gy + 0.01;
   const pb = player.bob; player.bob += moved * dt * 1.75;
-  if (player.y === 0 && moved > 0.5 && Math.floor(pb / Math.PI) !== Math.floor(player.bob / Math.PI)) { player.stepAlt = !player.stepAlt; SFX.step(player.stepAlt, sprint); }
+  if (!player.air && moved > 0.5 && Math.floor(pb / Math.PI) !== Math.floor(player.bob / Math.PI)) { player.stepAlt = !player.stepAlt; SFX.step(player.stepAlt, sprint, stepSurface()); }
 
   // weapon state
   const w = curW();
@@ -172,7 +185,7 @@ export function update(dt) {
 
   // health: slow recovery once nobody has hit you for a while
   player.hurt = Math.max(0, player.hurt - dt * 2.2);
-  if (player.hp < PLAYER.maxHp && S.time - player.lastHit > PLAYER.regenDelay) player.hp = Math.min(PLAYER.maxHp, player.hp + PLAYER.regenRate * dt);
+  if (PLAYER.regenRate > 0 && player.hp < PLAYER.maxHp && S.time - player.lastHit > PLAYER.regenDelay) player.hp = Math.min(PLAYER.maxHp, player.hp + PLAYER.regenRate * dt);
   // hints as you move between the yards
   // objective cycle
 

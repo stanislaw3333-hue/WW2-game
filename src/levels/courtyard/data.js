@@ -5,8 +5,9 @@ const E = Math.PI / 2;
 export const id = 'courtyard';
 export const name = 'Courtyard 1944';
 
-// player start: just behind the Polish truck's tailgate (truck along z at x 17.3, tailgate about z -11.5), facing the fountain at (0, -3)
-export const spawn = { x: 17.3, z: -13, yaw: Math.atan2(17.3, -10) };
+// player start: at the east end of the forest track, by the barbed wire where it meets the main road (east.js), facing west down the track.
+// The way in: west along the track, past the farmhouse, across the field and through the stable passage into the manor yard.
+export const spawn = { x: 147.5, z: -49, yaw: E };
 
 // title screen: the camera circles `center` at `radius`, looking at `look`
 export const titleCam = { center: [0, -3], radius: 15, height: 3.4, look: [0, 2.2, -3] };
@@ -25,13 +26,32 @@ export const searchlights = { aim: [-30, 45, 0] };
 // distant flak guns (effects/flak.js): ground sites [x, z] beyond the walls, on the searchlight side; null = none
 export const flak = { sites: [[-62, 46], [-30, 54], [4, 48], [-90, 28]] };
 
-// aircraft lanes are measured from this point [x, z] (FLY_LANES in core/config.js), so the flyovers stay in the distance
-export const flyCenter = [-20, 0];
+// distant aircraft lanes are measured from this point [x, z] (GROUP_LANES / OUTER_LANES in core/config.js): the middle of the whole map, east approach included
+export const flyCenter = [55, -40];
+
+// how far a body may go (player/collide.js clamps every move to this); the tree lines and blocked cells close the edges inside it
+export const bounds = { x0: -61.5, x1: 176, z0: -114, z1: 19.6 };
+
+// the way in from the east (world/update.js): background sound (wind, drone, siren, distant flak and explosions, aircraft) is turned
+// down to `quiet` at the start and rises steadily all the way in, from x = fadeX0 (the start) to fadeX1 (full from there west, the manor grounds); walking back lowers it again.
+// The overhead flyovers (effects/flyover.js) wait until the player first steps into `courtyard`; their first pass then follows as configured.
+// null = no quiet approach: full background sound and flyovers from the start.
+export const approach = { quiet: 0.25, fadeX0: 148, fadeX1: 20, courtyard: { x1: 20 } };
+
+// footstep sounds (player/update.js stepSurface): the first entry that matches the player's spot wins. An entry is an area
+// {x0, x1, z0, z1} (missing sides open) and/or minY (feet at least this high: upper floors, stairs); sound 'dirt' | 'wood' | 'concrete'.
+export const footsteps = [
+  { minY: 0.1, sound: 'wood' },                                            // the farmhouse stairs and upper floor
+  { x0: 51.5, x1: 64.5, z0: -35.5, z1: -26.5, sound: 'concrete' },         // the farmhouse's stone ground floor
+  { x1: 26, sound: 'concrete' },                                           // the stable passage and the courtyards
+  { sound: 'dirt' },                                                       // the east approach: tracks, field, forest
+];
 
 // building footprints in metres (x0..x1, z0..z1): the distant air siren fades out while the player is inside one
 export const indoors = [
   { x0: -20, x1: 20, z0: -26, z1: -20 },   // manor
-  { x0: 20, x1: 26, z0: -20, z1: 12 },     // stable
+  { x0: 20, x1: 26, z0: -20, z1: 12 },     // stable (and the passage through it)
+  { x0: 51.5, x1: 64.5, z0: -35.5, z1: -26.5 },   // farmhouse on the east track
   { x0: -63, x1: -31, z0: -16, z1: -10 },  // barracks in the enemy yard
 ];
 
@@ -39,6 +59,7 @@ export const indoors = [
 export const mapLabels = [
   { x: 0, z: -23, text: 'MANOR' }, { x: 23, z: -4, text: 'STABLE' }, { x: -47, z: -13, text: 'BARRACKS' },
   { x: -26.5, z: 10.5, text: 'ARCHWAY' }, { x: 0, z: 0, text: 'MANOR YARD' }, { x: -47, z: 8, text: 'ENEMY YARD' },
+  { x: 58, z: -31, text: 'FARMHOUSE' }, { x: 40, z: -2, text: 'FIELD' }, { x: 57, z: -15, text: 'POND' }, { x: 152, z: -60, text: 'MAIN ROAD' }, { x: 147.5, z: -49, text: 'START' },
 ];
 
 // German radio set on top of the crate stack in the enemy yard; the chatter loop plays from here. null = no radio.

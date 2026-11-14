@@ -59,7 +59,32 @@ import grenadeMetal from './pack/grenade_metal.png';   // Metal15_col from the g
 import grenadeWood from './pack/grenade_wood.png';     // Wood03_col from the grenade model pack: handle
 import truckPolish from './pack/truck_polish.png';     // the Polish truck's picture (ww2-polish-truck.zip), downsized to 1024
 import explosionSheet from './pack/explosion_sheet.png'; // the explosion smoke from Trial+explosion.blend: 55 frames, 8 across, rendered in Blender (courtyard-assets/models/Effects)
-import skyNight from './pack/sky_night_moon.png';      // City Rooftop Night panorama (courtyard-assets/models/Skybox): buildings removed, moon and stars kept, 2048x1024
+import skyNight from './pack/sky_night_moon.png';
+// east approach and farmhouse (MOH sorted, picked for the level sketch; copied unchanged)
+import grass from './pack/ground_grass.png';                 // Materials/Ground tex1_128x128_2d35d954cdc8a7a2_14: field grass
+import ruts from './pack/ground_ruts.png';                   // Materials/Ground tex1_128x128_275aee86f384b755_17337fbaa3f92664_8: muddy track with wheel ruts
+import cobbleRoad from './pack/ground_cobble_courtyard.png'; // cobbled road and the stable passage
+import hedge from './pack/hedge_leaves.png';                 // Plants tex1_128x128_c3559a20aaa68c91_20ac434ec5bc959b_8: tree-line undergrowth
+import leavesDense from './pack/tree_leaves_dense.png';      // Plants tex1_128x128_1579ade65656e9d4_ceeccccdcefbdffe_8: tree-line crowns
+import reeds from './pack/reeds.png';                        // Plants tex1_128x128_a3732f8a396dce13_05a868fecaa1a3df_9: pond reeds (cut-out)
+import wheat from './pack/wheat_tall.png';                   // Plants tex1_128x128_05fa8369321dafb3_52490b8ff88a6d1a_8: crop rows (cut-out)
+import rubbleStone from './pack/stone_rubble_wall.png';      // Materials/Stone tex1_128x64_1121ecd562d2325d_14: farmhouse walls
+import paintShip from './pack/painting_ship_framed.png';     // Paintings tex1_128x128_d2da61ec7e839e4a_14: framed seascape
+import paintStill from './pack/painting_still_framed.png';   // Paintings tex1_128x64_5f15b03bc1accd1e_14: framed still life
+import floorRough from './pack/floor_boards_rough.png';      // Materials/Wood tex1_128x128_37ad11a6da3a38fd_14: rough floorboards
+import roofBoards from './pack/roof_boards_grey.png';        // Materials/Wood tex1_128x128_77a8b4c67fd31ba2_14: weathered roof boards
+import barnDoor from './pack/barn_door_x.png';               // Materials/Wood tex1_128x128_2013b7d82255198a_14: braced plank door
+import logs from './pack/logs_stack.png';                    // Materials/Wood tex1_128x64_0334c5b7d5d10701_14: log pile ends
+import barbedWire from './pack/barbed_wire.png';             // Effects and decals tex1_128x128_feae206f47c609ac_0e4078bc5a0efc0e_9: wire coils (cut-out)
+import crater from './pack/crater_decal.png';               // Effects and decals tex1_128x128_0a00d36a4c748c62_f77c2fb2e1acc053_9: shell crater
+import radioPanelA from './pack/radio_panel_a.png';          // Electronics tex1_128x128_35245bfb761f8bd8_14: radio set front
+import radioPanelB from './pack/radio_panel_b.png';          // Electronics tex1_128x128_ab7ddc1012c587b7_14: radio set front
+import radioPanelC from './pack/radio_panel_c.png';          // Electronics tex1_128x128_26796071b4dcba19_14: radio set front
+import branchLeafy from './pack/branch_leafy.png';           // Plants tex1_128x128_07a5807ae91814a5_ccb7d4581860eabd_9: leafy branch (cut-out), sticks out of the tree lines
+import leafClump from './pack/leaf_clump.png';               // Plants tex1_128x128_5de7dfdd68edb861_73967d05934f74d5_8: clump of leaves (cut-out)      // City Rooftop Night panorama (courtyard-assets/models/Skybox): buildings removed, moon and stars kept, 2048x1024
+import treeCardA from './pack/tree_card_a.png';             // Plants tex1_128x128_0a3eee94d3ed2b2a_8a8e9ff1511a8a07_9: whole broadleaf tree (cut-out)
+import roadAsphalt from './pack/road_asphalt.png';       // Materials/Ground tex1_64x64_8ab772277cd022ff_14.png: dark asphalt, the main road
+import dirtPlain from './pack/ground_dirt_plain.png';       // Materials/Ground tex1_128x128_45051acafec38953_14: plain brown dirt, the tracks
 
 const FILES = {
   brickRough, facadeBrick, flagstone, ivy,
@@ -69,6 +94,9 @@ const FILES = {
   soldierFace0, soldierFace1, soldierFace2, soldierFace3, soldierFace4, soldierKit, soldierHelmet, soldierCap, soldierCap2,
   gateWood, gateBars, stone, stoneDark, plaster, roof, planks, dirt, doorPanels, flag, crateEagle, poster, crateAmmo, aerialBurst, crateX, posterSieg, signHalt, flagDisc, gunwood, gunmetal,
   grenadeMetal, grenadeWood, skyNight, truckPolish, explosionSheet,
+  grass, ruts, cobbleRoad, hedge, leavesDense, reeds, wheat, rubbleStone, paintShip, paintStill, floorRough, roofBoards, barnDoor, logs,
+  barbedWire, crater, radioPanelA, radioPanelB, radioPanelC, branchLeafy, leafClump,
+  treeCardA, roadAsphalt, dirtPlain,
 };
 export function packTextures(T) {
   const loader = new THREE.TextureLoader();
@@ -86,6 +114,7 @@ export function packTextures(T) {
 // The helmet steel: a plain dark gradient for the helmet (a flat gunmetal with a faint top-to-bottom sheen)
 export function derivedTextures(T) {
   T.helmetBlack = steelTex();
+  T.windowFrame = windowFrameTex();
   return T;
 }
 
@@ -97,6 +126,23 @@ function steelTex() {
   x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c);
   t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+// a broken window for the ruined farmhouse: dark wooden frame and cross bars, the panes empty (transparent, so the room shows
+// through) except a few shards of dark glass left in the corners. Cut-out material (alpha < 0.5 is not drawn).
+function windowFrameTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d');
+  x.fillStyle = '#2e2218'; x.fillRect(0, 0, 64, 5); x.fillRect(0, 59, 64, 5); x.fillRect(0, 0, 5, 64); x.fillRect(59, 0, 5, 64);
+  x.fillRect(30, 0, 4, 64); x.fillRect(0, 30, 64, 4);
+  x.fillStyle = '#4a3a2a'; x.fillRect(1, 1, 62, 2); x.fillRect(31, 1, 1, 62); x.fillRect(1, 31, 62, 1);
+  x.fillStyle = 'rgba(52, 62, 74, 1)';
+  for (const p of [[[5, 5], [17, 5], [5, 15]], [[34, 34], [44, 34], [34, 41]], [[59, 59], [47, 59], [59, 50]], [[34, 5], [40, 5], [34, 12]], [[5, 59], [5, 52], [11, 59]]]) {
+    x.beginPath(); x.moveTo(...p[0]); x.lineTo(...p[1]); x.lineTo(...p[2]); x.closePath(); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
   return t;
 }
 

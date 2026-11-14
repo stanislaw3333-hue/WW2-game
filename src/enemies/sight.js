@@ -51,7 +51,7 @@ export function segHitsCircle(ax, az, bx, bz, c, r = 0) {
 }
 // true when a body of radius r can walk straight from (ax, az) to (bx, bz) without crossing a block or pillar
 export function walkable(ax, az, bx, bz, r = 0.3) {
-  for (const b of boxes) if (segHitsBox(ax, az, bx, bz, b, r)) return false;
+  for (const b of boxes) if (!(b.y0 > 1) && segHitsBox(ax, az, bx, bz, b, r)) return false;   // blocks high up (upper-storey walls) do not stop a soldier on the ground
   for (const c of circles) if (segHitsCircle(ax, az, bx, bz, c, r)) return false;
   return true;
 }

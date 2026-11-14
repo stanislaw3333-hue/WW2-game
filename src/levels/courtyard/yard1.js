@@ -1,12 +1,12 @@
 // Manor yard (east courtyard): manor, stable, west wall + tower, south wall + gate, fountain, props, ammo crates.
 import * as THREE from 'three';
 import { V3 } from '../../core/util.js';
-import { shootables, lightDefs } from '../../core/state.js';
-import { placeTruck } from '../../world/vehicles.js';
+import { shootables, lightDefs, boxes, circles } from '../../core/state.js';
+import { placeTruck, placeProp } from '../../world/vehicles.js';
 import { scene, mat } from '../../render/renderer.js';
 import { M, T } from '../../render/materials.js';
 import { worldUV, addBox, addCyl, quad, tri, wallQuad, win, addArch, addWallLamp, addLampPost, addGate } from '../../world/geo.js';
-import { R, crate, crateLong } from '../../world/props.js';
+import { R, crate, crateLong, sandbagLine } from '../../world/props.js';
 
 export function buildYard1() {
   // ground
@@ -36,11 +36,35 @@ export function buildYard1() {
   addWallLamp(-1.9, 2.75, -19.93); addWallLamp(1.9, 2.75, -19.93);
   lightDefs.push({ pos: new V3(0, 3.0, -18.2), col: [1.5, 0.95, 0.42] });
 
-  // --- east stable
-  addBox(23, 0, -4, 6, 5.5, 32, M.facade, { tile: 2.1 });
+  // --- east stable, with a cobbled passage straight through it (z PZ0..PZ1) from the west gate to the east approach (east.js).
+  // Locked stall doors line the passage; the west gate's south leaf stands ajar into the yard, wide enough to slip through.
+  const PZ0 = -14.7, PZ1 = -11.3, PH = 3.4;
+  addBox(23, 0, (-20 + PZ0) / 2, 6, 5.5, PZ0 + 20, M.facade, { tile: 2.1 });
+  addBox(23, 0, (PZ1 + 12) / 2, 6, 5.5, 12 - PZ1, M.facade, { tile: 2.1 });
+  addBox(23, PH, (PZ0 + PZ1) / 2, 6, 5.5 - PH, PZ1 - PZ0, M.facade, { tile: 2.1, solid: false });
+  quad([19.6, 0.008, PZ1], [26.4, 0.008, PZ1], [26.4, 0.008, PZ0], [19.6, 0.008, PZ0], M.cobble, { nu: 7, nv: 4, tile: 2.5, shoot: true });
+  quad([20, PH - 0.01, PZ0], [26, PH - 0.01, PZ0], [26, PH - 0.01, PZ1], [20, PH - 0.01, PZ1], M.planks, { nu: 6, nv: 3, tile: 1.6 });
+  for (const x of [21.5, 24.4]) { wallQuad('S', x, PZ0 + 0.01, 1.3, 0, 2.3, M.barnDoor); wallQuad('N', x, PZ1 - 0.01, 1.3, 0, 2.3, M.barnDoor); }
+  addBox(26.1, PH - 0.3, (PZ0 + PZ1) / 2, 0.3, 0.3, PZ1 - PZ0 + 0.6, M.planks, { solid: false, shoot: false });   // east lintel
   quad([19.4, 5.4, -20], [19.4, 5.4, 12.5], [23, 8, 12.5], [23, 8, -20], M.roof, { nu: 12, nv: 2, tile: 1.6 });
   tri([20, 5.5, 12.01], [26, 5.5, 12.01], [23, 8, 12.01], M.planks);
-  for (const z of [-13, 3]) { addGate(19.95, z, false, 3.4, 3.3, 0.12); addBox(19.9, 3.3, z, 0.25, 0.3, 3.8, M.planks, { solid: false, shoot: false }); }
+  // the east slope and the north gable, seen from the east approach
+  quad([23, 8, -20], [23, 8, 12.5], [26.6, 5.4, 12.5], [26.6, 5.4, -20], M.roof, { nu: 12, nv: 2, tile: 1.6 });
+  tri([26, 5.5, -20.01], [20, 5.5, -20.01], [23, 8, -20.01], M.planks);
+  addGate(19.95, 3, false, 3.4, 3.3, 0.12);
+  for (const z of [-13, 3]) addBox(19.9, 3.3, z, 0.25, 0.3, 3.8, M.planks, { solid: false, shoot: false });
+  {
+    const leafW = (PZ1 - PZ0) / 2, leaf = (g, solid) => {
+      addBox(0, 0, 0, 0.12, 3.3, leafW, M.gateWood, { parent: g, solid, tile: 1.6, wood: true });
+      for (const y of [0.4, 2.5]) addBox(0, y, 0, 0.2, 0.3, leafW, M.gateBars, { parent: g, solid: false, shoot: false, tile: 0.9, seg: 0.9 });
+    };
+    const shut = new THREE.Group(); shut.position.set(19.95, 0, PZ0 + leafW / 2); scene.add(shut); leaf(shut, false);
+    boxes.push({ x0: 19.89, x1: 20.01, z0: PZ0, z1: PZ0 + leafW });
+    // the ajar leaf hangs on the south jamb and is swung a rad out into the yard (its free end toward -x, -z)
+    const a = 0.8, dx = -Math.sin(a), dz = -Math.cos(a), open = new THREE.Group();
+    open.position.set(19.95 + dx * leafW / 2, 0, PZ1 + dz * leafW / 2); open.rotation.y = a; scene.add(open); leaf(open, false);
+    for (let t = 0.15; t < leafW; t += 0.3) circles.push({ cx: 19.95 + dx * t, cz: PZ1 + dz * t, r: 0.09 });
+  }
   addWallLamp(19.93, 3.15, -5, -Math.PI / 2);
   lightDefs.push({ pos: new V3(18.6, 3.2, -5), col: [1.35, 0.85, 0.38] });
   addBox(20.5, 0, 16, 1, 4.5, 8, M.brick, { tile: 3 });
@@ -109,4 +133,9 @@ export function buildYard1() {
   wallQuad('E', -19.98, 7.8, 0.5, 1.1, 2.1, M.signHalt);
   // --- Polish truck, parked against the stable's west wall (long axis along Z)
   placeTruck('polish', 17.3, -8, Math.PI / 2);
+  // --- the Triumph motorcycle parked beside the manor entrance
+  placeProp('bike', -5.4, -18.3, 0.5);
+  // --- sandbag walls (sketch): an L in front of the manor's west wing, and a U inside the south gate
+  sandbagLine([[-8, -17], [-8, -16], [-8, -15], [-8, -14], [-7, -14], [-7, -13], [-6, -13], [-6, -12], [-5, -12], [-4, -12], [-3, -12], [-2, -12]]);
+  sandbagLine([[-5, 13], [-5, 14], [-5, 15], [-4, 15], [-3, 15], [-3, 16], [-2, 16], [-1, 16], [0, 16], [1, 16], [2, 16], [2, 15], [3, 15], [4, 15], [4, 14], [4, 13]]);
 }

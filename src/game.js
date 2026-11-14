@@ -31,7 +31,7 @@ function frame(now) {
   else if (S.state === 'dead') {
     S.time += dt; S.deadT += dt;
     const k = 1 - Math.exp(-dt * 4);
-    camera.position.y = lerp(camera.position.y, 0.32, k); camera.rotation.z = lerp(camera.rotation.z, 0.55, k); camera.rotation.x = lerp(camera.rotation.x, 0.15, k);
+    camera.position.y = lerp(camera.position.y, player.y + 0.32, k); camera.rotation.z = lerp(camera.rotation.z, 0.55, k); camera.rotation.x = lerp(camera.rotation.x, 0.15, k);
   }
   if (S.state !== 'pause') updateWorld(dt);
   setListener(camera);
@@ -58,7 +58,7 @@ if (TEST) import('./debug/handtune.js');   // hand tuning mode: press H in the g
 if (TEST) import('./enemies/rig.js').then(m => { window.__g.rig = m; });   // rig functions for debugging poses
 if (TEST) import('./debug/posetune.js').then(m => { window.__g.pose = m.poseApi; window.__g.lineup = m.lineupApi; window.__g.act = m.actApi; });   // enemy pose editor: press N (see the file header)
 if (TEST) Promise.all([import('./enemies/cover.js'), import('./enemies/sight.js'), import('./enemies/combat.js'), import('./effects/grenade.js')]).then(([c, s, k, n]) => { window.__g.ai = { ...c, ...s, hitEnemy: k.hitEnemy, launchGrenadeAt: n.launchGrenadeAt, liveGrenades: n.liveGrenades }; });   // cover search, sight, hits and grenades for debugging tactics
-if (TEST) Promise.all([import('./player/collide.js'), import('./core/state.js'), import('./enemies/death.js'), import('./enemies/poses.js'), import('./enemies/grenadier.js')]).then(([c, s, d, p, n]) => { window.__g.col = { resolve: c.resolve, boxes: s.boxes, circles: s.circles, S: s.S }; window.__g.death = { ...d, poses: p }; window.__g.nade = n; });   // collision push-outs, and deaths
+if (TEST) Promise.all([import('./player/collide.js'), import('./core/state.js'), import('./enemies/death.js'), import('./enemies/poses.js'), import('./enemies/grenadier.js')]).then(([c, s, d, p, n]) => { window.__g.col = { resolve: c.resolve, boxes: s.boxes, circles: s.circles, segs: s.segs, blockGrid: s.blockGrid, surfaces: s.surfaces, S: s.S }; window.__g.death = { ...d, poses: p }; window.__g.nade = n; });   // collision push-outs, and deaths
 if (TEST) Promise.all([import('./effects/formation.js'), import('./effects/flyover.js')]).then(([m, o]) => { window.__g.fly = m.flyState; window.__g.over = o.overState; });   // distant aircraft lane state, overhead plane state
 if (TEST) import('./debug/topdown.js').then(m => { window.__g.topdown = m.topdown; });   // top-down level map with metre grid
 if (TEST) import('./effects/flak.js').then(m => { window.__g.flak = m.testBurst; });   // fire a flak burst from site i

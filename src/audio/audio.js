@@ -7,9 +7,12 @@ import { AMBIENT_DDAY_GAIN, FLAK, RADIO_RANGE, CHATTER_RADIUS, DEATH_GAIN, K98_R
 import { CLIPS } from './clips.js';
 
 let AC = null, master, echoIn, noiseBuf, radioPanner = null;
+// background bus: wind, siren, the D-Day ambience, distant flak and explosions, aircraft. setBackgroundLevel turns it down (the quiet forest approach)
+let bg = null, bgLevel = 1;
 // decoded sample buffers; null until loaded (every sound falls back to its procedural version)
-const BUF = { kar98Shot: null, kar98Reload: null, kar98Rechamber: null, mp40Shot: null, mp40Reload: null, siren: null, radio: null, grenade: null, footstep: null, planeFlyby: null, bomberFlyby: null, flakGun: null, distantExplosion: null, ambientDday: null, shouts: [], convos: [], deaths: [] };
-const SIREN_GAIN = 0.3;   // background air siren level under the drone
+const BUF = { kar98Shot: null, kar98Reload: null, kar98Rechamber: null, mp40Shot: null, mp40Reload: null, siren: null, radio: null, grenade: null, footsteps: { wood: [], dirt: [], concrete: [] }, planeFlyby: null, bomberFlyby: null, flakGun: null, distantExplosion: null, ambientDday: null, shouts: [], convos: [], deaths: [] };
+const STEP_GAIN = { dirt: 0.375, wood: 0.6, concrete: 0.6 };   // footstep level per surface (the clips are levelled to the same peak)
+const SIREN_GAIN = 0.375;   // background air siren level under the drone (raised 25% from 0.3)
 const RADIO_GAIN = 1.1;   // German radio set level at its reference distance
 
 // call from a user gesture: creates the context on first use and resumes it if the browser suspended it
@@ -22,6 +25,7 @@ function initAudio() {
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     master = AC.createGain(); master.gain.value = 0.85; master.connect(AC.destination);
+    bg = AC.createGain(); bg.gain.value = bgLevel; bg.connect(master);
     noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const delay = AC.createDelay(1); delay.delayTime.value = 0.21;
@@ -34,7 +38,7 @@ function initAudio() {
     const wg = AC.createGain(); wg.gain.value = 0.16;
     const lfo = AC.createOscillator(); lfo.frequency.value = 0.13; const lg = AC.createGain(); lg.gain.value = 0.08;
     lfo.connect(lg); lg.connect(wg.gain); lfo.start();
-    w.connect(wl); wl.connect(wg); wg.connect(master); w.start();
+    w.connect(wl); wl.connect(wg); wg.connect(bg); w.start();
     startDrone();
     loadClips();
   } catch { AC = null; }
@@ -52,7 +56,7 @@ function loadClips() {
   load(CLIPS.siren).then(b => { if (!b) return; BUF.siren = b; startSiren(); });
   load(CLIPS.radio).then(b => { if (!b || !LEVEL.RADIO) return; BUF.radio = b; startRadio(); });
   load(CLIPS.grenade).then(b => { BUF.grenade = b; });
-  load(CLIPS.footstep).then(b => { BUF.footstep = b; });
+  for (const [k, list] of Object.entries(CLIPS.footsteps)) list.forEach(u => load(u).then(b => { if (b) BUF.footsteps[k].push(b); }));
   load(CLIPS.kar98Rechamber).then(b => { BUF.kar98Rechamber = b; });
   load(CLIPS.planeFlyby).then(b => { BUF.planeFlyby = b; });
   load(CLIPS.bomberFlyby).then(b => { BUF.bomberFlyby = b; });
@@ -68,7 +72,13 @@ let sirenGain = null, sirenOutdoors = true;
 function startSiren() {
   const s = AC.createBufferSource(); s.buffer = BUF.siren; s.loop = true;
   sirenGain = AC.createGain(); sirenGain.gain.value = sirenOutdoors ? SIREN_GAIN : 0;
-  s.connect(sirenGain); sirenGain.connect(master); s.start();
+  s.connect(sirenGain); sirenGain.connect(bg); s.start();
+}
+// background level 0..1 (world/update.js, from the level's `approach`): eased, so walking along changes it smoothly
+export function setBackgroundLevel(k) {
+  if (Math.abs(k - bgLevel) < 0.005) return;
+  bgLevel = k;
+  if (bg && AC) bg.gain.setTargetAtTime(k, AC.currentTime, 0.4);
 }
 // fades the siren out when the player goes indoors and back in outdoors; only acts on a change
 export function setSirenOutdoors(outdoors) {
@@ -80,7 +90,7 @@ export function setSirenOutdoors(outdoors) {
 function startAmbientDday() {
   const s = AC.createBufferSource(); s.buffer = BUF.ambientDday; s.loop = true;
   const g = AC.createGain(); g.gain.value = AMBIENT_DDAY_GAIN;
-  s.connect(g); g.connect(master); s.start();
+  s.connect(g); g.connect(bg); s.start();
 }
 // a flak gun firing far away at (x, y, z): the clip through a low-pass filter, from a point (linear falloff 60..400 m), rate < 1 for the heavier variant
 export function playFlakSound(rate, x, y, z) {
@@ -90,14 +100,14 @@ export function playFlakSound(rate, x, y, z) {
   const p = AC.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'linear'; p.refDistance = 60; p.maxDistance = 400; p.rolloffFactor = 0.8;
   p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z;
   const g = AC.createGain(); g.gain.value = FLAK.soundGain;
-  s.connect(f); f.connect(p); p.connect(g); g.connect(master); s.start();
+  s.connect(f); f.connect(p); p.connect(g); g.connect(bg); s.start();
 }
 // the distant explosion that goes with each sky flash
 export function playDistantExplosion(gain) {
   if (!AC || !BUF.distantExplosion) return false;
   const s = AC.createBufferSource(), g = AC.createGain();
   s.buffer = BUF.distantExplosion; g.gain.value = gain;
-  s.connect(g); g.connect(master); s.start();
+  s.connect(g); g.connect(bg); s.start();
   return true;
 }
 // the German radio set loops at its position in the enemy yard; it is heard from wherever the listener stands
@@ -124,7 +134,7 @@ export function playFlyby(name, cfg, x, y, z) {
   p.panningModel = 'HRTF'; p.distanceModel = 'linear';
   p.refDistance = cfg.refDist; p.maxDistance = cfg.maxDist; p.rolloffFactor = 1;
   const g = AC.createGain(); g.gain.value = cfg.soundGain;
-  s.connect(p); p.connect(g); g.connect(master);
+  s.connect(p); p.connect(g); g.connect(bg);
   const move = (px, py, pz) => { p.positionX.value = px; p.positionY.value = py; p.positionZ.value = pz; };
   move(x, y, z);
   s.start();
@@ -235,7 +245,7 @@ function startDrone() {
   const t0 = AC.currentTime;
   const bus = AC.createGain(); bus.gain.setValueAtTime(0.0001, t0); bus.gain.exponentialRampToValueAtTime(0.12, t0 + 8);
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 4;
-  bus.connect(lp); lp.connect(master);
+  bus.connect(lp); lp.connect(master);   // the drone stays at full volume everywhere (not on the background bus)
   const swell = AC.createOscillator(); swell.frequency.value = 0.05; const swellG = AC.createGain(); swellG.gain.value = 180;
   swell.connect(swellG); swellG.connect(lp.frequency); swell.start(t0);
   // D1 + A1 + D2 with a detuned pair, plus Eb1 for the sinister minor second
@@ -330,9 +340,11 @@ export const SFX = {
     return playBuf(BUF.shouts[(Math.random() * BUF.shouts.length) | 0], clamp(0.9 / (1 + dist * 0.12), 0.12, 0.9));
   },
   click(d = 0, f = 2600) { sfxNoise({ type: 'bandpass', f0: f, q: 3, dur: 0.05, gain: 0.45, delay: d }); sfxTone(f * 0.4, f * 0.2, 0.03, 0.12, 'square', d); },
-  // one footstep on the stone: the concrete sample, sped up 50% when sprinting; the procedural step is the fallback
-  step(alt, sprint = false) {
-    if (playBuf(BUF.footstep, 0.6, sprint ? 1.5 : 1)) return;
+  // one footstep on surface 'dirt' | 'wood' | 'concrete' (the level's footsteps areas, world/update.js): a random one of that surface's
+  // clips, sped up 25% when sprinting; the procedural step is the fallback
+  step(alt, sprint = false, surface = 'concrete') {
+    const set = BUF.footsteps[surface] && BUF.footsteps[surface].length ? BUF.footsteps[surface] : BUF.footsteps.concrete;
+    if (set.length && playBuf(set[(Math.random() * set.length) | 0], STEP_GAIN[surface] || 0.6, (sprint ? 1.25 : 1) * (0.94 + Math.random() * 0.12))) return;
     sfxNoise({ f0: alt ? 420 : 340, f1: 120, dur: 0.11, gain: 0.26 }); sfxNoise({ type: 'bandpass', f0: 1800, q: 1, dur: 0.035, gain: 0.05 });
   },
   wood() { sfxNoise({ type: 'bandpass', f0: 520, q: 2.5, dur: 0.14, gain: 0.7, echo: 0.2 }); sfxTone(240, 110, 0.1, 0.3, 'triangle'); },

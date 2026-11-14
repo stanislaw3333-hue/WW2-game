@@ -7,7 +7,7 @@ import { scene, mat } from '../../render/renderer.js';
 import { M, T } from '../../render/materials.js';
 import { addBaked } from '../../render/baked.js';
 import { worldUV, addBox, quad, wallQuad, win, addArch, addWallLamp, addLampPost, addGate } from '../../world/geo.js';
-import { R, crate, crateX, crateAmmo } from '../../world/props.js';
+import { R, crate, crateX, crateAmmo, sandbagLine } from '../../world/props.js';
 import { RADIO } from './data.js';
 import { placeTruck } from '../../world/vehicles.js';
 
@@ -80,11 +80,18 @@ export function buildYard2() {
   crateX(-34.9, 0, 12.9, 1.3, 0.1); crate(-35.1, 1.3, 13.0, 0.9, 0.7);
   crate(-37.8, 0, 12.5, 1.1, -0.25);
   crate(-36.4, 0, 12.2, 0.9, 0.2, M.crateB);
-  wallQuad('S', -29, 9.02, 1.3, 1.1, 2.4, M.posterSieg);   // poster on the passage's north wall (passage walls x -32..-21)
+  wallQuad('S', -29, 9.02, 1.3, 1.1, 2.4, M.posterSieg);
+  sandbagLine([[-58, 2], [-57, 2], [-59, 3], [-58, 3], [-59, 4], [-59, 5], [-59, 6], [-58, 6], [-58, 7], [-57, 7]]);   // a sandbag arc by the west wall (sketch)   // poster on the passage's north wall (passage walls x -32..-21)
   crateB(RADIO.x, 0, RADIO.z, 1.2, 0.3);   // the radio sits on this one, near the middle of the yard
-  // German radio set (the chatter is positioned from RADIO in audio/audio.js)
-  addBox(RADIO.x, RADIO.y, RADIO.z, 0.36, 0.18, 0.24, M.radio, { solid: false, shoot: false, rotY: 0.35, fit: true });
-  addBox(RADIO.x + 0.12, RADIO.y + 0.18, RADIO.z - 0.04, 0.012, 0.55, 0.012, M.emetal, { solid: false, shoot: false });
+  // German radio station (the chatter is positioned from RADIO in audio/audio.js): a two-unit set on this crate and a third set on a
+  // second crate beside it, the dials facing east (toward the two soldiers listening), and an aerial mast with a cross-bar
+  const set = (x, y, z, w, h, d, face, rot) => addBox(x, y, z, d, h, w, [face, M.iron, M.iron, M.iron, M.iron, M.iron], { solid: false, fit: true, rotY: rot });
+  set(RADIO.x + 0.05, RADIO.y, RADIO.z, 0.9, 0.55, 0.5, M.radioA, 0.3);
+  set(RADIO.x + 0.02, RADIO.y + 0.55, RADIO.z + 0.05, 0.7, 0.36, 0.42, M.radioB, 0.3);
+  crate(RADIO.x + 0.15, 0, RADIO.z + 1.25, 1.0, 0.1, M.crateB);
+  set(RADIO.x + 0.15, 1.0, RADIO.z + 1.25, 0.75, 0.45, 0.45, M.radioC, 0.1);
+  addBox(RADIO.x - 0.35, RADIO.y, RADIO.z - 0.3, 0.05, 2.8, 0.05, M.emetal, { solid: false, shoot: false });
+  addBox(RADIO.x - 0.35, RADIO.y + 2.6, RADIO.z - 0.3, 0.03, 0.03, 0.9, M.emetal, { solid: false, shoot: false });
   // Panzer I moved from the manor yard: angled towards the middle of the yard, near the enemies (hull collision, shootable)
   {
     const tx = -51.8, tz = 0.6, ta = Math.atan2(-(5 - tz), -47 - tx) + Math.PI;   // the nose points at the middle of the yard (-47, 5)

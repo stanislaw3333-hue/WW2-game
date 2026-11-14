@@ -14,7 +14,7 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
 export const scene = new THREE.Scene();
 export const gunScene = new THREE.Scene();
-export const camera = new THREE.PerspectiveCamera(62, 4 / 3, 0.08, 400);
+export const camera = new THREE.PerspectiveCamera(62, 4 / 3, 0.08, 900);   // far: the distant aircraft lanes (core/config.js OUTER_LANES) are up to ~800 m away
 camera.rotation.order = 'YXZ';
 export const gunCam = new THREE.PerspectiveCamera(52, 4 / 3, 0.01, 5);
 

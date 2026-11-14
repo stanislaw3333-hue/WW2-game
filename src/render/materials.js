@@ -12,13 +12,19 @@ import nadePng from '../models/nade_tex.png';   // M24 Stielhandgranate base col
 import lugerPng from '../models/luger_tex.png'; // Luger P08 base colour, metallic darkened, 1024 px (tools/bake_guns.py)
 import lampPolePng from '../models/lamp_pole_tex.png';   // lamp post: dark iron + lit glass strip (tools/bake_lamps.py)
 import lampWallPng from '../models/lamp_wall_tex.png';   // wall lamp albedo + emission, 1024 px (tools/bake_lamps.py)
+import carPng from '../models/car_car.png'; import bikePng from '../models/bike_bike.png';   // scenery vehicles (tools/bake_prop.py): wrecked car, Triumph 3HW
+import tracFramePng from '../models/tractor_frame1.png'; import tracEnginePng from '../models/tractor_engine1.png'; import tracWheelsPng from '../models/tractor_wheels1.png'; import tracDashPng from '../models/tractor_dash1.png'; import tracFrontPng from '../models/tractor_front1.png';   // Ferguson TE20
+import furn0 from '../models/furn_old1.png'; import furn1 from '../models/furn_old2.png'; import furn2 from '../models/furn_psx_wood04.png'; import furn3 from '../models/furn_psx_wood05.png'; import furn4 from '../models/furn_psx_wood07.png'; import furn5 from '../models/furn_psx_wood09.png'; import furn6 from '../models/furn_psx_wood_wardrobe01.png'; import furn7 from '../models/furn_bed.png'; import furn8 from '../models/furn_aband_a.png'; import furn9 from '../models/furn_aband_b.png';   // house furniture pictures (tools/bake_furniture.py)
+import sandbagPng from '../models/sandbag_tex.png';    // sandbag base colour, 1024 px (tools/bake_sandbag.py)
 
 export const T = derivedTextures(soldierTextures(packTextures(upgradeTextures(makeTextures()))));
 // the Polish truck's picture is smoothed (linear filter) so its wheels and headlights are not blocky; it is used by that truck only
 T.truckPolish.magFilter = T.truckPolish.minFilter = THREE.LinearFilter;
 // the weapon models' own texture atlases (baked UVs), shared by the player's viewmodels and the enemies' guns
 const loadTex = src => { const t = new THREE.TextureLoader().load(src); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
-T.k98Gun = loadTex(k98Png); T.mp40Gun = loadTex(mp40Png); T.nadeGun = loadTex(nadePng); T.lugerGun = loadTex(lugerPng); T.lampPole = loadTex(lampPolePng); T.lampWall = loadTex(lampWallPng);
+T.k98Gun = loadTex(k98Png); T.mp40Gun = loadTex(mp40Png); T.nadeGun = loadTex(nadePng); T.lugerGun = loadTex(lugerPng); T.lampPole = loadTex(lampPolePng); T.lampWall = loadTex(lampWallPng); T.sandbagModel = loadTex(sandbagPng);
+T.propCar = loadTex(carPng); T.propCar.wrapS = T.propCar.wrapT = THREE.RepeatWrapping;   // the car's UVs run from -1 to 1
+T.propBike = loadTex(bikePng); T.tracFrame = loadTex(tracFramePng); T.tracEngine = loadTex(tracEnginePng); T.tracWheels = loadTex(tracWheelsPng); T.tracDash = loadTex(tracDashPng); T.tracFront = loadTex(tracFrontPng);
 // aspect = the picture's width / height as it is laid on the world; worldUV uses it so the pictures are not stretched
 const withAspect = (m, aspect) => { m.userData.aspect = aspect; return m; };
 export const M = {
@@ -29,7 +35,7 @@ export const M = {
   winLit: mat(T.windowLit, { emis: 1, tint: [1.0, 0.92, 0.75], decal: true }), winDark: mat(T.windowDark, { decal: true }),
   door: mat(T.doorPanels, { decal: true }), gate: mat(T.gate), gateD: mat(T.gate, { decal: true }),
   gateWood: withAspect(mat(T.gateWood), 0.5), gateBars: withAspect(mat(T.gateBars), 2),   // the big gates (geo.js addGate)
-  barrel: mat(T.barrel), sandbag: mat(T.sandbag), hay: mat(T.hay), bark: mat(T.bark), dirt: mat(T.dirt),
+  barrel: mat(T.barrel), sandbag: mat(T.sandbag, { tint: [0.6, 0.53, 0.38] }), hay: mat(T.hay), bark: mat(T.bark), dirt: mat(T.dirt),   // sandbag: darkened, the picture is near white
   foliage: mat(T.treeA, { side: THREE.DoubleSide }), poplar: mat(T.treeB, { emis: 1, tint: [0.55, 0.6, 0.65], side: THREE.DoubleSide }),
   target: mat(T.target, { side: THREE.DoubleSide }), iron: mat(T.iron), radio: mat(T.radio),
   olive: mat(T.olive), tarp: mat(T.tarp), tire: mat(T.tire), glass: mat(T.glass, { decal: true }),
@@ -55,7 +61,30 @@ export const M = {
   puff: mat(T.white, { tint: [0.42, 0.13, 0.1] }),
   lampPole: mat(T.lampPole, { affine: 0, emis: 0.45 }), lampWall: mat(T.lampWall, { affine: 0, emis: 0.45, side: THREE.DoubleSide }),   // lit lamps
   grenade: mat(T.nadeGun, { affine: 0 }),   // the M24 model's own texture: enemy hand grenades and thrown ones
+  // east approach and farmhouse (levels/courtyard/east.js, farmhouse.js)
+  grass: mat(T.grass, { tint: [0.8, 0.85, 0.8] }), grassDark: mat(T.grass, { tint: [0.42, 0.46, 0.42] }), ruts: mat(T.ruts), cobble: mat(T.cobbleRoad),
+  forestFloor: mat(T.dirt, { tint: [0.45, 0.45, 0.4] }),
+  hedge: mat(T.hedge, { side: THREE.DoubleSide }), leaves: mat(T.leavesDense, { side: THREE.DoubleSide, tint: [0.8, 0.85, 0.8] }),
+  reeds: mat(T.reeds, { side: THREE.DoubleSide }), wheat: mat(T.wheat, { side: THREE.DoubleSide }),
+  rubble: withAspect(mat(T.rubbleStone), 2), paintShip: mat(T.paintShip, { decal: true }), paintStill: mat(T.paintStill, { decal: true }),
+  floorRough: mat(T.floorRough), roofBoards: mat(T.roofBoards, { side: THREE.DoubleSide }), barnDoor: mat(T.barnDoor, { decal: true }),
+  logs: withAspect(mat(T.logs), 2), wire: mat(T.barbedWire, { side: THREE.DoubleSide }), crater: mat(T.crater, { decal: true }),
+  curtain: mat(T.tarp, { tint: [0.75, 0.3, 0.28], side: THREE.DoubleSide }),
+  radioA: mat(T.radioPanelA), radioB: mat(T.radioPanelB), radioC: mat(T.radioPanelC),
+  branch: mat(T.branchLeafy, { side: THREE.DoubleSide }), leafClump: mat(T.leafClump, { side: THREE.DoubleSide }),
+  forestBack: mat(T.white, { tint: [0.035, 0.05, 0.04], side: THREE.DoubleSide }),   // opaque wall at the back of the tree lines: nothing shows through the forest
+  forestTop: mat(T.treeA, { tint: [0.06, 0.08, 0.07], side: THREE.DoubleSide }),      // the same wall's ragged top: near-black crowns
+  roadDark: mat(T.roadAsphalt), trackDirt: mat(T.dirtPlain), bankDirt: mat(T.dirt, { tint: [0.62, 0.58, 0.52] }),
+  treeCards: [T.treeCardA, T.treeA, T.treeB].map(t => mat(t, { side: THREE.DoubleSide, tint: [0.55, 0.6, 0.55] })),   // whole trees standing in the tree lines
+  winFrame: mat(T.windowFrame, { side: THREE.DoubleSide }),   // the farmhouse's broken windows: frame and shards only, the panes see-through
+  propCar: mat(T.propCar, { affine: 0, side: THREE.DoubleSide, tint: [1.8, 1.75, 1.7] }), propBike: mat(T.propBike, { affine: 0 }),   // scenery vehicles (src/world/vehicles.js placeProp)
+  tracFrame1: mat(T.tracFrame, { affine: 0 }), tracEngine1: mat(T.tracEngine, { affine: 0 }), tracWheels1: mat(T.tracWheels, { affine: 0 }), tracDash1: mat(T.tracDash, { affine: 0 }), tracFront1: mat(T.tracFront, { affine: 0 }),
+  bag: mat(T.sandbagModel, { affine: 0, tint: [0.9, 0.88, 0.84] }),   // baked sandbags (src/models/sandbag.json)
 };
+
+// house furniture (src/models/furniture.json): one material per picture, keyed like the baked meshes; the pictures wrap
+const furnTex = [furn0, furn1, furn2, furn3, furn4, furn5, furn6, furn7, furn8, furn9].map(src => { const t = loadTex(src); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; });
+M.furn = Object.fromEntries(['old1', 'old2', 'psx_wood04', 'psx_wood05', 'psx_wood07', 'psx_wood09', 'psx_wood_wardrobe01', 'bed', 'aband_a', 'aband_b'].map((k, i) => [k, mat(furnTex[i], k === 'old2' ? { affine: 0, tint: [0.7, 0.68, 0.7] } : { affine: 0 })]));
 
 // soldier materials: two uniform colours cut from the same soldier sheet, four faces, shared kit
 export const SM = (() => {

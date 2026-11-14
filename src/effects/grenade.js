@@ -46,6 +46,7 @@ export function launchGrenadeAt(p, v) {
 // bounce off a wall rectangle (x0..x1, z0..z1) grown by the grenade's radius, through the nearest face
 function bounceBox(g, b) {
   const p = g.p, v = g.v, e = GRENADE.bounce;
+  if ((b.y1 !== undefined && p.y > b.y1) || (b.y0 !== undefined && p.y < b.y0)) return;   // a block with a height band: the grenade passes over or under it
   if (p.x <= b.x0 - RAD || p.x >= b.x1 + RAD || p.z <= b.z0 - RAD || p.z >= b.z1 + RAD) return;
   const dl = p.x - (b.x0 - RAD), dr = b.x1 + RAD - p.x, dn = p.z - (b.z0 - RAD), df = b.z1 + RAD - p.z;
   const m = Math.min(dl, dr, dn, df);

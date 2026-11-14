@@ -18,6 +18,8 @@ One folder per level. The systems (AI, audio, player, world update) never name a
 | `flak {sites}` / `flyCenter` | `effects/flak.js` (distant flak guns; `null` = none) / `effects/flyover.js` (aircraft lanes are measured from this point) |
 | `indoors` | `world/update.js` (siren fades indoors) |
 | `nav {zones, links}` | `enemies/ai.js` (route between zones; one zone = soldiers go straight for the player). Soldiers only take cover inside their own zone. |
+| `footsteps [{x0, x1, z0, z1, minY, sound}]` | `player/update.js` footstep sound per spot ('dirt' / 'wood' / 'concrete'; first match wins) |
+| `approach {quiet, fadeX0, fadeX1, courtyard}` / `bounds` | `world/update.js`, `audio/audio.js` (background sound turned down on the way in), `effects/flyover.js` (overhead passes wait for `courtyard`); `null` = off / `player/collide.js` (how far a body may go) |
 | `sneakPoint {x, z}` | `enemies/ai.js`: unalerted patrollers turn the long way round rather than sweep their view across it (`null` = none). Keep spawn yaws and patrol legs off it too (rule in courtyard/data.js) |
 | `mapLabels` | `debug/topdown.js`: area names on the top-down planning map (`__g.topdown()` in `?test`) |
 | `enemies` | `enemies/soldiers.js` spawns (`type`: a SOLDIER_TYPES key in enemies/uniforms.js) |

@@ -34,7 +34,9 @@ export function addBox(cx, y0, cz, w, h, d, material, o = {}) {
   (o.parent || scene).add(m);
   if (o.solid !== false) {
     const pad = o.rotY ? (Math.abs(Math.sin(o.rotY)) * Math.abs(w - d)) * 0 : 0;
-    boxes.push({ x0: cx - w / 2 - pad, x1: cx + w / 2 + pad, z0: cz - d / 2 - pad, z1: cz + d / 2 + pad });
+    const b = { x0: cx - w / 2 - pad, x1: cx + w / 2 + pad, z0: cz - d / 2 - pad, z1: cz + d / 2 + pad };
+    if (o.band) { b.y0 = y0; b.y1 = y0 + h; }   // o.band: blocks only bodies at its own height (an upper-storey wall, a stair side)
+    boxes.push(b);
   }
   if (o.shoot !== false) { shootables.push(m); m.userData.wood = !!o.wood; }
   return m;
