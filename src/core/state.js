@@ -3,7 +3,12 @@ import { PLAYER } from './config.js';
 // Arrays and objects are shared by reference: mutate them, never reassign the import.
 export const S = {
   state: 'title',          // 'title' | 'play' | 'pause' | 'dead' | 'edit' (in-game edit mode, ?edit: debug/edit.js sets S.editFrame)
+  menu: 'splash',          // in 'title' (ui/menu.js): 'splash' (title screen: any button), 'main' (main menu), 'ready' (a level just loaded from the menu: any button starts it)
+  menuSel: 0,              // the menu or pause button picked with the keyboard or mouse (ui/menu.js)
+  menuLevel: 0,            // index into LEVELS of the level picked in the main menu
+  difficulty: 'normal',    // DIFFICULTY key (main menu; ui/menu.js keeps it between runs)
   time: 0,
+  leaving: false,          // the page is reloading on purpose (?live rebuild): player/input.js skips its "Leave site?" guard
   lastShotT: -99,          // S.time when the player last fired or threw a grenade (enemy grenades wait for a quiet spell)
   kills: 0,                // enemy soldiers down
   message: '', messageT: 0,
@@ -16,6 +21,7 @@ export const S = {
   mdx: 0, mdy: 0,          // mouse movement since the last update
   noLock: false,           // browser refused pointer lock (e.g. the built-in pane): mouse look still works without it
   fireHeld: false, firePressed: false, adsHeld: false,
+  meleePressed: false,     // V pressed: swing the held weapon (player/melee.js)
   wantW: -1,               // requested weapon index, -1 = none
   god: false,              // godmode (pause menu toggle): hits still flash and sound but do no damage
   dmgT: -99, dmgDx: 0, dmgDz: 0,   // last hit: S.time and the offset from the player to where it came from (compass flash)

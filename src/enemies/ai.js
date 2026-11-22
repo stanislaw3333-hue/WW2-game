@@ -17,6 +17,7 @@ import { tickDeath, poseDead } from './death.js';
 import { tickGait } from './gait.js';
 import { pathFrame, steer } from './path.js';
 import { FLINCH, LEAN } from './poses.js';
+import { tickMelee } from './melee.js';
 import { LEVEL } from '../levels/index.js';
 
 let stepT = 0;
@@ -31,10 +32,11 @@ function turnAway(e, face) {
   return e.yaw - Math.sign(d);
 }
 
-// a rated 6+ soldier (ENEMY_SKILL.from.suppress) who lost sight of the player within suppressT s and can see where he was, while up and shooting
+// a rated 6+ soldier (ENEMY_SKILL.from.suppress) who lost sight of the player within suppressT s (coverFireT while he covers a
+// flanker) and can see where he was, while up and shooting
 function suppressing(e) {
   const since = S.time - e.seenT;
-  return e.spotLos && e.tac !== 'evade' && since > 0.4 && since < SK.suppressT && (e.tac === 'open' || (e.tac === 'cover' && e.phase === 'expose'))
+  return e.spotLos && e.tac !== 'evade' && since > 0.4 && since < (e.covering ? SK.coverFireT : SK.suppressT) && (e.tac === 'open' || (e.tac === 'cover' && e.phase === 'expose'))
     && Math.hypot(e.seenX - e.x, e.seenZ - e.z) < SK.suppressRange;
 }
 
@@ -101,6 +103,8 @@ export function updateEnemies(dt) {
     } else face = e.home.yaw + Math.sin(S.time * 0.4 + e.home.x) * 0.5;
     // throwing: he stands where he is and faces the player
     if (e.gT >= 0) { mvx = mvz = speed = 0; face = Math.atan2(dx, dz); e.kneel = 0; e.lean = 0; e.ready = 0; }
+    // the player within reach in front of him: a blow with his gun (enemies/melee.js); he stands, faces him and holds his fire while he swings
+    if (e.alert && live && tickMelee(e, dt, dist, dx, dz)) { mvx = mvz = speed = 0; face = Math.atan2(dx, dz); e.kneel = 0; e.lean = 0; e.ready = 0; fire = 0; }
     // stuck against something while running: veer off to one side for a moment
     if (speed > 0 && e.sideT > 0) { e.sideT -= dt; const s = e.sideDir, ax = mvx * 0.25 - mvz * s, az = mvz * 0.25 + mvx * s, al = Math.hypot(ax, az) || 1; mvx = ax / al; mvz = az / al; }
     // he runs only forward (ENEMY.move): needing more speed than a side-step or backing off allows (running to cover, after the

@@ -2,7 +2,7 @@
 // Data only, no imports. The layout supplies spawn, enemies, bounds and map labels (levels/index.js lays them over this file);
 // the values here are the fallbacks and everything a layout does not hold yet.
 export const id = 'testbed';
-export const name = 'Layout testbed';
+export const name = 'Testing Range';
 
 export const spawn = { x: 0, z: 0, yaw: 0 };   // fallback: the layout's player start wins
 export const titleCam = { center: [0, 0], radius: 18, height: 4, look: [0, 1.5, 0] };

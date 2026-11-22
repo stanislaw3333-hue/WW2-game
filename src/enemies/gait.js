@@ -72,10 +72,12 @@ export function tickGait(e, dt) {
       if (F[i].sw >= 0) continue;
       home(e, i, H);
       // its turn in the cycle; or it has been left behind (speeding up, a sharp turn), or a side-step has carried it to his centre
-      // line or out too wide: it steps now (even with the other foot in the air) and the cycle carries on from it
+      // line or out too wide: it steps now and the cycle carries on from it. Out of turn, it waits until the other foot is lateGap
+      // through its step, so the two never swing together (setting off at a sprint left both behind at once: he hopped)
       const late = Math.hypot(F[i].x - H.x, F[i].z - H.z) > spd * stance * (1 - A.ahead) + 0.15
         || side(i) < A.minGap * 0.5 || side(i) > A.side.out + 0.02;
-      if (crossed(p0, G.ph, i * 0.5) || late) { lift(F[i], swing / hz, lerp(A.lift.walk, A.lift.run, run), true); if (late) G.ph = i * 0.5; }
+      const o = F[1 - i], wait = o.sw >= 0 && o.sw < A.lateGap;
+      if ((crossed(p0, G.ph, i * 0.5) && !wait) || (late && !wait)) { lift(F[i], swing / hz, lerp(A.lift.walk, A.lift.run, run), true); if (late) G.ph = i * 0.5; }
     }
   } else if (F[0].sw < 0 && F[1].sw < 0) {
     // standing: a foot off its spot (or turned away from it as he turns on the spot) steps back under him, one at a time

@@ -3,7 +3,7 @@
 const E = Math.PI / 2;
 
 export const id = 'courtyard';
-export const name = 'Courtyard 1944';
+export const name = 'Night Raid';
 
 // player start: at the east end of the forest track, by the barbed wire where it meets the main road (east.js), facing west down the track.
 // The way in: west along the track, past the farmhouse, across the field and through the stable passage into the manor yard.

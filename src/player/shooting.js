@@ -18,7 +18,8 @@ export function fire() {
   const w = curW(), m = w.m;
   // full-auto burst: rounds since the last pause (RECOIL.burstGap); control drops as it grows
   S.burstN = w.auto && S.time - S.lastShotT < RECOIL.burstGap ? S.burstN + 1 : 0;
-  w.ammo--; gun.flash = w.auto ? 0.05 : 0.075; S.lastShotT = S.time;
+  if (!S.god) w.ammo--;   // godmode: infinite ammo
+  gun.flash = w.auto ? 0.05 : 0.075; S.lastShotT = S.time;
   if (w.auto) {
     gun.cool = w.cooldown || FIRE.autoCooldown; gun.kick = Math.min(1, gun.kick + 0.55); gun.camKick = Math.max(gun.camKick, 0.5); gun.boltT = 0.1;
     G.brass.visible = true; G.brassLife = 0.4; G.brass.scale.setScalar(0.4); G.brass.position.copy(m.root.position).add(tmpP.set(0.03, 0.04, -0.1)); G.brassV.set(0.9 + Math.random() * 0.5, 1.1, 0.1);
@@ -88,7 +89,8 @@ function suppressAlong(r, len, hitE) {
 // pull the pin and start the throw: the grenade leaves the hand at its release frame (update.js), the next one is readied after
 export function startThrow() {
   const w = curW();
-  w.ammo--; gun.state = 'throw'; gun.t = 0; gun.thrown = false; S.lastShotT = S.time;
+  if (!S.god) w.ammo--;   // godmode: infinite grenades
+  gun.state = 'throw'; gun.t = 0; gun.thrown = false; S.lastShotT = S.time;
   SFX.click(0, 1400);
 }
 export function tryReload() {

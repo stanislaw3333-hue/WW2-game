@@ -1,10 +1,10 @@
 // Enemy combat: shouts, alerting, damage taken by enemies, damage dealt to the player, enemy gunfire.
 import { clamp } from '../core/util.js';
 import { S, player, enemies } from '../core/state.js';
-import { ENEMY, ENEMY_FIRE as F, ENEMY_SUPPRESS as SUP, ENEMY_TACTICS as TAC, ENEMY_GRENADE, AIM_PUNCH as AP, HEARING, VOICE_RADIUS } from '../core/config.js';
+import { ENEMY, ENEMY_SKILL as SK, ENEMY_FIRE as F, ENEMY_SUPPRESS as SUP, ENEMY_TACTICS as TAC, ENEMY_GRENADE, AIM_PUNCH as AP, HEARING, VOICE_RADIUS, DEATH_CRY_CHANCE, DIFFICULTY } from '../core/config.js';
 import { startDeath } from './death.js';
 const rnd = ([a, b]) => a + Math.random() * (b - a);
-import { SFX } from '../audio/audio.js';
+import { SFX, stopVoice } from '../audio/audio.js';
 import { gun, randomizeFlash } from '../weapons/guns.js';
 import { refreshEnemyParts } from './soldiers.js';
 import { stopConversation } from './chatter.js';
@@ -19,12 +19,14 @@ export function shoutFrom(e, word, prob = 1) {
   const d = Math.hypot(e.x - player.x, e.z - player.z);
   if (d > VOICE_RADIUS) return;   // out of earshot: no callout
   lastShout = S.time;
-  SFX.shout(d);
+  e.voice = SFX.shout(d);
+  if (e.voice) { const v = e.voice; v.node.onended = () => { if (e.voice === v) e.voice = null; }; }
 }
 // a soldier who spots the player alerts the ones near him (they join the fight) and makes those further out aware
-export function alertEnemy(e, spread = true) {
+// voice false: he joins the fight without a callout (a soldier killed by the hit that alerted him)
+export function alertEnemy(e, spread = true, voice = true) {
   if (!e.alive) return;
-  if (!e.alert) { e.alert = true; e.awareT = 0; e.nadeCd = ENEMY_GRENADE.firstDelay; e.shootT = rnd(e.sk.react) + 0.1; stopConversation(); shoutFrom(e, 'Achtung!'); }
+  if (!e.alert) { e.alert = true; e.awareT = 0; e.nadeCd = ENEMY_GRENADE.firstDelay; e.shootT = rnd(e.sk.react) + 0.1; stopConversation(); if (voice) shoutFrom(e, 'Achtung!'); }
   if (spread) for (const o of enemies) {
     if (o === e || o.alert || !o.alive) continue;
     const d = Math.hypot(o.x - e.x, o.z - e.z);
@@ -48,16 +50,16 @@ export function suppressEnemy(e, d) {
 // glance: a head hit that glanced off his steel helmet (player/shooting.js): ENEMY.helmetMult instead of headMult, and a ping
 export function hitEnemy(e, part, dmg, side = 0, glance = false) {
   e.hp -= dmg * (glance ? ENEMY.helmetMult : part === 'head' ? ENEMY.headMult : part === 'body' ? ENEMY.bodyMult : ENEMY.limbMult);
-  e.flinch = 1; e.hitPart = part; e.hitSide = side || (Math.random() < 0.5 ? -1 : 1); if (glance) SFX.ping(); else SFX.hit(); alertEnemy(e);
+  e.flinch = 1; e.hitPart = part; e.hitSide = side || (Math.random() < 0.5 ? -1 : 1); if (glance) SFX.ping(); else SFX.hit(); alertEnemy(e, true, e.hp > 0);
   if (part === 'leg') e.limpT = 0.8;
   if (part === 'arm') e.shootT = Math.max(e.shootT, 0.5);
   if (e.tac === 'cover' && e.phase === 'expose' && Math.random() < 0.5) e.phaseT = 0;   // hit while up: often ducks back down
   if (e.hp > 0) { shoutFrom(e, 'Getroffen!', 0.35); return; }
-  shoutFrom(e, 'Gefallen!', 0.8);
+  if (e.voice) { stopVoice(e.voice); e.voice = null; }   // killed mid-line: the line cuts off
+  if (Math.random() < DEATH_CRY_CHANCE) SFX.death();     // death cry (a death clip, not a regular callout), whether or not he was mid-line
   e.alive = false; e.flash = 0; e.flashM.visible = false; e.gT = -1; e.throwPose = null; S.kills++; refreshEnemyParts();
   e.drop = rollDrop(e.weapon);   // ammo left on the body for the player (player/pickup.js)
   startDeath(e);
-  SFX.death();
   const all = S.kills >= enemies.length;
   if (all) SFX.done();
 }
@@ -77,7 +79,7 @@ export function hurtPlayer(d, fx, fz) {
   S.dmgT = S.time;
   if (fx === undefined) { S.dmgDx = -Math.sin(player.yaw); S.dmgDz = -Math.cos(player.yaw); }
   else { S.dmgDx = fx - player.x; S.dmgDz = fz - player.z; }
-  if (!S.god) player.hp -= d;
+  if (!S.god) player.hp -= d * (DIFFICULTY[S.difficulty] || DIFFICULTY.normal).dmg;   // difficulty (main menu)
   player.hurt = 1; player.lastHit = S.time; SFX.hurt(); gun.camKick = Math.max(gun.camKick, 0.7);
   if (player.hp <= 0) { player.hp = 0; S.state = 'dead'; S.deadT = 0; S.fireHeld = S.adsHeld = false; S.messageT = 0; }
 }
@@ -102,18 +104,19 @@ export function enemyShoot(e, dist, moving, blind = false) {
   if (e.reloading || e.ammo <= 0) { e.shootT = 0.3; return; }   // empty or mid-reload: no shot
   shoutFrom(e, ['Feuer!', 'Halt!', 'Hier!'][(Math.random() * 3) | 0], 0.3);
   e.burstBlind = blind;
+  const rof = e.sk.rof * (e.covering ? SK.coverFireGap : 1);   // a higher rating fires more often; covering a flanker, more often still
   if (e.weapon === 'mp40' || e.weapon === 'stg44') {
     // a long burst: the rounds are fired by tickBurst over the length of the burst sound, then a short pause (the StG 44: its own round gap and harder hits)
     const stg = e.weapon === 'stg44', gap = stg ? F.stgBurstGap : BURST_GAP, len = SFX.eburst(dist, e.weapon);
     e.burstGap = gap; e.burstDmg = stg ? F.stgBurstDmg : F.burstDmg;
     e.burstLeft = len ? Math.max(6, Math.round(len / gap)) : 10; e.burstT = 0; e.burstMoving = moving;
     if (!len) SFX.eshot(dist, e.weapon);
-    e.shootT = e.burstLeft * gap + rnd(F.burstPause);
+    e.shootT = e.burstLeft * gap + rnd(F.burstPause) * rof;
     return;
   }
   // aimed single shot: the Kar98 (bolt cycle between shots) or the Luger (quicker, a little less accurate, lighter hits)
   const pistol = e.weapon === 'luger';
-  e.shootT = rnd(pistol ? F.pistolGap : F.rifleGap); roundFired(e);
+  e.shootT = rnd(pistol ? F.pistolGap : F.rifleGap) * rof; roundFired(e);
   e.flash = 0.075; randomizeFlash(e.flashM);
   SFX.eshot(dist, e.weapon);
   if (blind) { if (nearSpot(e) && Math.random() < 0.6) nearMiss(); }

@@ -17,6 +17,26 @@ export const PLAYER = {
   regenRate: 0,            // hp per second (0 = health never comes back on its own)
 };
 
+// difficulty (main menu, kept between runs: ui/menu.js): dmg multiplies all damage the player takes (enemy rounds, blows and grenade
+// blasts, enemies/combat.js hurtPlayer). Normal is the game as tuned.
+export const DIFFICULTY = {
+  easy:   { name: 'Easy',   dmg: 0.6 },
+  normal: { name: 'Normal', dmg: 1 },
+  hard:   { name: 'Hard',   dmg: 1.5 },
+};
+
+// melee (V: player/melee.js; soldiers: enemies/melee.js): the held weapon swung across to the right. windT / hitT / endT = s from the
+// start of a swing: wound up to the left, the blow lands, back at the ready (the same timing for the player and the soldiers).
+// reach / cone: the player's blow hits the nearest living soldier within reach m and cone rad of straight ahead; dmgFrac of
+// ENEMY.maxHp per blow (0.51: two blows kill a soldier at full health). A soldier within enemyReach m with the player within enemyCone rad
+// of where he faces swings at him (enemyDmg per blow, before DIFFICULTY), then waits enemyCd s before the next.
+export const MELEE = {
+  windT: 0.12, hitT: 0.24, endT: 0.62,
+  reach: 1.9, cone: 0.7, dmgFrac: 0.51,
+  enemyReach: 1.5, enemyCone: 0.5, enemyDmg: 35, enemyCd: [0.9, 1.6],
+  hitGain: 0.6,   // level of the punch clip when a blow lands (audio/clips/melee_punch.mp3; a third of the 1.8 it was: "too loud")
+};
+
 // the player's aim knocked off by a hit, or by a round cracking past (enemies/combat.js punchAim; applied in player/update.js and player/shooting.js)
 export const AIM_PUNCH = {
   pitch: [0.07, 0.12],     // rad the view is knocked up by a full hit (fullAt hp or more); a lighter hit knocks less, down to minScale of it
@@ -118,16 +138,21 @@ export const ENEMY_TACTICS = {
   peek: 0.75,              // m: sideways step out from high cover to lean round it and shoot
   hideT: [1.2, 2.6],       // s ducked down in cover between bursts of fire: random in [min, max]
   exposeT: [1.8, 3.4],     // s up and shooting before ducking again
-  stayT: [5, 9],           // s in one cover before moving up to the next
   thinkT: 0.8,             // s between checks that the cover still covers and decisions to move
-  noLosAdvanceT: 3.5,      // s without sight of the player before he moves up anyway
+  noLosAdvanceT: 3.5,      // s without sight of the player before a soldier in the open looks for cover closer to him
+  coverNoSightT: 8,        // s in cover without sight of the player before he moves up (cover he can fight from he keeps)
+  // with the player in sight he only takes cover within coverWalkMax m, and walks there facing him and shooting (forward at
+  // coverWalkSpeed m/s, sideways and back at a side-step, ENEMY.move); further cover he ignores and fights from where he stands
+  coverWalkMax: 4, coverWalkSpeed: 1.4,
+  holdRange: 1.8,          // x his fighting range (ENEMY.range*): in the open with the player in sight and this close, he holds his spot and shoots; further, he closes in
   closeBreak: 4,           // m: the player this close makes him leave cover and fight in the open
   moveGiveUpT: 4,          // s: a move to cover that takes longer than this is dropped
   // moving up in turns: while one soldier within leapfrogRadius runs to new cover, the others wait their turn and pop up to give covering fire
   leapfrogRadius: 14,
   // flanking: every flankEvery s, if two or more soldiers are fighting, one swings out flankAngle rad round the player
   flankEvery: [9, 15], flankAngle: 1.1, flankMaxT: 18,
-  kneelDist: 13,           // m: a rifleman shooting in the open kneels when the player is further than this
+  kneelDist: 13,           // m: in the open, a soldier who kneels to shoot (kneelShare of them, decided once each) does so when the player is further than this; closer, everyone stands
+  kneelShare: 0.5,
   kneelHitMult: 1.15,      // kneeling steadies his aim
 };
 
@@ -142,18 +167,18 @@ export const ENEMY_TACTICS = {
 //   nades: grenades he carries (rounded down; a spawn's own grenades: n wins; none below from.grenades) · nadeEvery: s before he may throw his next one
 //   nadeHidden: x ENEMY_GRENADE.hiddenT before he throws to flush the player out · nadeScatter: x ENEMY_GRENADE.scatter (lower = lands closer to the player)
 //   expose: x ENEMY_TACTICS.exposeT, how long he stays up shooting from cover · lean: x how far he leans out round high cover
+//   rof: x the time between his shots and bursts (ENEMY_FIRE rifleGap, pistolGap, burstPause): lower = he fires more often
 export const ENEMY_SKILL = {
   default: 3,
   at: {
-    1:  { cone: 70,  notice: 20, react: [1.4, 2.2],   hit: 0.8,  cap: 0.7,  run: 0.6,  hideAt: 0.3,  suppTake: 1.4,  evade: 2.4,  nadeSee: 4,   nadeNotice: 0.12, nades: 0, nadeEvery: 30, nadeHidden: 1.6,  nadeScatter: 1.3,  expose: 1.2,  lean: 1 },
-    3:  { cone: 90,  notice: 28, react: [0.6, 1.3],   hit: 1.1,  cap: 0.7,  run: 0.7,  hideAt: 0.45, suppTake: 1,    evade: 1.8,  nadeSee: 5.5, nadeNotice: 0.25, nades: 1, nadeEvery: 24, nadeHidden: 1,    nadeScatter: 1,    expose: 1,    lean: 1 },
-    5:  { cone: 100, notice: 32, react: [0.5, 1.0],   hit: 1.3,  cap: 0.75, run: 0.7,  hideAt: 0.5,  suppTake: 0.9,  evade: 1.3,  nadeSee: 6.5, nadeNotice: 0.45, nades: 2, nadeEvery: 18, nadeHidden: 0.85, nadeScatter: 0.8,  expose: 0.85, lean: 0.9 },
-    7:  { cone: 110, notice: 36, react: [0.4, 0.8],   hit: 1.45, cap: 0.8,  run: 0.75, hideAt: 0.6,  suppTake: 0.75, evade: 0.9,  nadeSee: 7.5, nadeNotice: 0.7,  nades: 2, nadeEvery: 13, nadeHidden: 0.7,  nadeScatter: 0.6,  expose: 0.72, lean: 0.8 },
-    9:  { cone: 120, notice: 40, react: [0.3, 0.6],   hit: 1.7,  cap: 0.86, run: 0.85, hideAt: 0.7,  suppTake: 0.6,  evade: 0.6,  nadeSee: 8.5, nadeNotice: 0.9,  nades: 3, nadeEvery: 9,  nadeHidden: 0.6,  nadeScatter: 0.45, expose: 0.6,  lean: 0.7 },
-    10: { cone: 130, notice: 45, react: [0.25, 0.45], hit: 1.9,  cap: 0.9,  run: 0.9,  hideAt: 0.85, suppTake: 0.4,  evade: 0.45, nadeSee: 9,   nadeNotice: 1,    nades: 4, nadeEvery: 7,  nadeHidden: 0.5,  nadeScatter: 0.3,  expose: 0.5,  lean: 0.65 },
+    1:  { cone: 70,  notice: 20, react: [1.4, 2.2],   hit: 0.8,  cap: 0.7,  run: 0.6,  hideAt: 0.3,  suppTake: 1.4,  evade: 2.4,  nadeSee: 4,   nadeNotice: 0.12, nades: 0, nadeEvery: 30, nadeHidden: 1.6,  nadeScatter: 1.3,  expose: 1.2,  lean: 1, rof: 1.35 },
+    3:  { cone: 90,  notice: 28, react: [0.6, 1.3],   hit: 1.1,  cap: 0.7,  run: 0.7,  hideAt: 0.45, suppTake: 1,    evade: 1.8,  nadeSee: 5.5, nadeNotice: 0.25, nades: 1, nadeEvery: 24, nadeHidden: 1,    nadeScatter: 1,    expose: 1,    lean: 1, rof: 1 },
+    5:  { cone: 100, notice: 32, react: [0.5, 1.0],   hit: 1.3,  cap: 0.75, run: 0.7,  hideAt: 0.5,  suppTake: 0.9,  evade: 1.3,  nadeSee: 6.5, nadeNotice: 0.45, nades: 2, nadeEvery: 18, nadeHidden: 0.85, nadeScatter: 0.8,  expose: 0.85, lean: 0.9, rof: 0.85 },
+    7:  { cone: 110, notice: 36, react: [0.4, 0.8],   hit: 1.45, cap: 0.8,  run: 0.75, hideAt: 0.6,  suppTake: 0.75, evade: 0.9,  nadeSee: 7.5, nadeNotice: 0.7,  nades: 2, nadeEvery: 13, nadeHidden: 0.7,  nadeScatter: 0.6,  expose: 0.72, lean: 0.8, rof: 0.72 },
+    9:  { cone: 120, notice: 40, react: [0.3, 0.6],   hit: 1.7,  cap: 0.86, run: 0.85, hideAt: 0.7,  suppTake: 0.6,  evade: 0.6,  nadeSee: 8.5, nadeNotice: 0.9,  nades: 3, nadeEvery: 9,  nadeHidden: 0.6,  nadeScatter: 0.45, expose: 0.6,  lean: 0.7, rof: 0.6 },
+    10: { cone: 130, notice: 45, react: [0.25, 0.45], hit: 1.9,  cap: 0.9,  run: 0.9,  hideAt: 0.85, suppTake: 0.4,  evade: 0.45, nadeSee: 9,   nadeNotice: 1,    nades: 4, nadeEvery: 7,  nadeHidden: 0.5,  nadeScatter: 0.3,  expose: 0.5,  lean: 0.65, rof: 0.52 },
   },
   from: {
-    advance: 3,            // moves up from cover to cover while he can see the player (below: stays in the cover he has until he loses sight)
     flank: 3,              // can be sent to flank
     grenades: 3,           // throws the grenades his spawn gives him
     peekSwap: 4,           // leans out of high cover from alternate sides, so the player cannot keep his sights on one edge
@@ -164,8 +189,12 @@ export const ENEMY_SKILL = {
     rush: 6,               // the player reloading within rushDist of him, while he has seen him in the last 3 s: he charges for rushT s
     hiddenFlank: 8,        // flanks only by routes the player cannot see (no more than hiddenFlankMax of the route in his sight)
     cook: 8,               // cooks his grenades: they burst cookAfter s after landing instead of on the full fuse
+    coverFire: 6,          // while a squadmate flanks: covers him with suppressing fire (coverFire* below; enemies/tactics.js updateSquad sets e.covering)
   },
   suppressT: 3.5, suppressRange: 35,
+  // covering fire for a flanker: shots and bursts come coverFireGap x as often, he stays up coverFireExpose x as long in cover, and
+  // with the player out of sight he keeps firing at where he last saw him for coverFireT s (instead of suppressT)
+  coverFireGap: 0.7, coverFireExpose: 1.6, coverFireT: 9,
   rushDist: 22, rushT: 1.8,
   hiddenFlankMax: 0.35,
   cookAfter: [0.5, 0.9],
@@ -211,6 +240,8 @@ export const ENEMY_EVADE = {
   // No kick lands within kickSafe m of any soldier (him included) or goes through a wall: with no such kick he runs instead.
   kickReach: 3,            // m
   kickFuse: 1.1,           // s
+  kickRest: 1.5,           // m/s: a grenade still moving faster than this is watched until it settles (within kickReach + 1 m), not given up on:
+                           // a quick (high rated) soldier sees it while it still rolls, and used to run instead of kicking
   kickSpeed: 4.2,          // m/s running to it
   kickMax: 14,             // m
   kickDist: [8, 10],       // m: how far he kicks it away (and at least this far when he kicks it at the player)
@@ -372,6 +403,7 @@ export const K98_RELOAD_COCK_T = 1.75;
 export const FLASH_SIZE = 1.5;
 // level of the German death clips (audio.js SFX.death); half the earlier 0.4
 export const DEATH_GAIN = 0.2;
+export const DEATH_CRY_CHANCE = 0.8;   // chance a killed soldier gives a death cry (a death clip), mid-line or not
 // enemy weapon handling, mirroring the player's: magazine size and reload length (s) per weapon. The Kar98 also cycles its bolt after every shot.
 export const ENEMY_WEAPON = { k98: { mag: 5, reloadT: 2.65 }, mp40: { mag: 32, reloadT: 2.3 }, luger: { mag: 8, reloadT: 2.3 }, stg44: { mag: 30, reloadT: 2.3 } };
 export const ENEMY_HANDLING_GAIN = 0.5 / 3;   // level of enemy bolt (cocking), reload and clip sounds relative to the distance-scaled level; was 0.5, now a third of that
@@ -538,3 +570,17 @@ export const FLAK = {
 };
 // constant looping battle ambience under everything (audio/audio.js), quiet
 export const AMBIENT_DDAY_GAIN = 0.2;
+
+// combat music (audio/music.js drives it, audio/audio.js plays it): over the ambient drone, a harsh distorted guitar chord that comes in
+// when the fight starts and grows with it. Intensity 0..1: base with one soldier fighting (alerted, alive, within range m), + perSoldier
+// for each one more; it rises with time constant rise s and builds down over fall s once the fight calms. notes = [Hz, soldiers fighting
+// before it joins]: a D power chord first, then dissonant notes (minor second, tritone, ...) one by one as more soldiers join.
+// drive = distortion strength; tremHz / tremDepth = tremolo picking; droneOpen = Hz the drone's filter opens at full intensity (harsher);
+// from moveFrom soldiers the chord moves every barT s through progression (semitones from D). droneGain = the ambient drone's level
+// (both lowered 25% from 0.12: "a little quieter overall"; the drone 25% again, to 0.0675)
+export const MUSIC = {
+  gain: 0.09, droneGain: 0.0675, rise: 1.5, fall: 9, range: 45, base: 0.45, perSoldier: 0.12,
+  notes: [[73.42, 1], [110, 1], [146.83, 1], [155.56, 2], [103.83, 3], [174.61, 4], [207.65, 5], [233.08, 6], [77.78, 7]],
+  drive: 40, tremHz: 11, tremDepth: 0.4, droneOpen: 900,
+  progression: [0, 1, 0, -2], barT: 3.4, moveFrom: 3,
+};

@@ -2,9 +2,11 @@
 // HUD pixels through the canvas transform set in render/renderer.js resize). All text uses the serif HUD_FONT.
 import { clamp, LOW_H } from '../core/util.js';
 import { S, player } from '../core/state.js';
-import { HUD_FONT, HUD_COL, HUD_RETICLE_ALPHA, HUD_TEXT_SHARP, HUD_DAMAGE_FLASH, HUD_RES } from '../core/config.js';
+import { HUD_FONT, HUD_COL, HUD_RETICLE_ALPHA, HUD_TEXT_SHARP, HUD_DAMAGE_FLASH, HUD_RES, DIFFICULTY } from '../core/config.js';
 import { hud } from '../render/renderer.js';
 import { gun, curW } from '../weapons/guns.js';
+import { menuButtons } from './menu.js';
+import { LEVELS } from '../levels/index.js';
 
 // text size in HUD pixels: 1 ~ small caption, 2 ~ prompt, 3 ~ heading (same scale numbers the pixel font used)
 const fontPx = s => Math.round(7.6 * s);
@@ -65,14 +67,7 @@ export function drawHUD() {
   hud.clearRect(0, 0, S.lowW, LOW_H);
   if (S.state === 'edit') return;   // the edit mode draws its own overlay (debug/edit.js)
   const W = S.lowW, H = LOW_H;
-  if (S.state === 'title') {
-    hud.fillStyle = 'rgba(0,0,0,0.5)'; hud.fillRect(0, H - 78, W, 78);
-    ctxt('COURTYARD 1944', 40, 4, HUD_COL.title, '#201808');
-    ctxt('Click or press Enter', 118, 2, HUD_COL.text);
-    const lines = ['WASD move - Mouse look - Shift run', 'C crouch - R reload', 'Left click fire - Right click aim', '1 / 2 / 3 / 4 / 5 / Q / Wheel - switch weapon', 'F11 fullscreen - Esc pause'];
-    lines.forEach((l, i) => ctxt(l, H - 72 + i * 13, 1.3, HUD_COL.dim));
-    return;
-  }
+  if (S.state === 'title') { drawTitle(W, H); return; }
   // crosshair: small thin plus with a gap, opens a little when moving or firing
   const cw = curW(), dead = S.state === 'dead';
   if (player.hurt > 0 && !dead) { hud.fillStyle = 'rgba(170,10,0,' + (player.hurt * 0.4).toFixed(3) + ')'; hud.fillRect(0, 0, W, H); }
@@ -113,35 +108,86 @@ export function drawHUD() {
   }
   if (S.state === 'pause') {
     hud.fillStyle = 'rgba(0,0,10,0.6)'; hud.fillRect(0, 0, W, H);
-    ctxt('PAUSE', 70, 3.5, HUD_COL.title, '#201808');
-    ctxt('Click to resume mission', 108, 2, HUD_COL.text);
-    const drawBtn = (b, label, on) => {
-      hud.fillStyle = on ? '#2a4a1c' : '#3a2a10'; hud.fillRect(b.x, b.y, b.w, b.h);
-      hud.fillStyle = HUD_COL.title; hud.fillRect(b.x, b.y, b.w, 1); hud.fillRect(b.x, b.y + b.h - 1, b.w, 1);
-      hud.fillRect(b.x, b.y, 1, b.h); hud.fillRect(b.x + b.w - 1, b.y, 1, b.h);
-      ctxt(label, b.y + 3, 2, HUD_COL.text);
-    };
-    drawBtn(resetButton(), 'Reset level', false);
-    drawBtn(godButton(), 'Godmode: ' + (S.god ? 'ON' : 'OFF') + ' (G)', S.god);
-    ctxt('Q - quit to desktop', 204, 1.3, HUD_COL.dim);
+    ctxt('PAUSE', 52, 3.5, HUD_COL.title, '#201808');
+    ctxt('Click to resume mission', 84, 1.4, HUD_COL.dim);
+    drawButtons();
   }
 }
-// the pause screen's buttons, in low-res HUD pixels
-function resetButton() {
-  const w = Math.round(textW('Reset level', 2)) + 20;
-  return { x: Math.round((S.lowW - w) / 2), y: 146, w, h: 20 };
+
+// title screens (ui/menu.js S.menu): the level slowly circles behind (game.js), darkened at the edges with a faint red cast,
+// letterbox bars, film grain and a barbed-wire fence along the bottom
+function drawBackdrop(W, H, wire) {
+  const g = hud.createRadialGradient(W / 2, H * 0.45, H * 0.15, W / 2, H * 0.45, W * 0.7);
+  g.addColorStop(0, 'rgba(12,6,4,0.1)'); g.addColorStop(1, 'rgba(6,3,2,0.88)');
+  hud.fillStyle = g; hud.fillRect(0, 0, W, H);
+  hud.fillStyle = 'rgba(60,10,4,0.16)'; hud.fillRect(0, 0, W, H);
+  if (wire) {
+    const base = H - 16, gap = 46;
+    hud.fillStyle = '#060403';
+    for (let x = -10; x < W + gap; x += gap) { hud.fillRect(x, base - 30, 2, 30); hud.fillRect(x - 1, base - 31, 4, 2); }   // fence posts
+    for (const [y0, sag] of [[base - 26, 3], [base - 14, 2]]) {   // two sagging strands with barbs
+      for (let x = 0; x < W; x++) {
+        const y = Math.round(y0 + Math.sin(((x + 10) % gap) / gap * Math.PI) * sag);
+        hud.fillRect(x, y, 1, 1);
+        if (x % 7 === 3) { hud.fillRect(x - 1, y - 1, 1, 1); hud.fillRect(x + 1, y + 1, 1, 1); hud.fillRect(x + 1, y - 1, 1, 1); hud.fillRect(x - 1, y + 1, 1, 1); }
+      }
+    }
+  }
+  hud.fillStyle = '#000'; hud.fillRect(0, 0, W, 14); hud.fillRect(0, H - 14, W, 14);   // letterbox
+  for (let i = 0; i < 260; i++) {   // film grain
+    hud.fillStyle = i & 1 ? 'rgba(0,0,0,0.4)' : 'rgba(255,236,200,0.07)';
+    hud.fillRect((Math.random() * W) | 0, (Math.random() * H) | 0, 1, 1);
+  }
 }
-function godButton() {
-  const w = Math.round(textW('Godmode: OFF (G)', 2)) + 20;
-  return { x: Math.round((S.lowW - w) / 2), y: 172, w, h: 20 };
+const blink = () => Math.floor(S.time * 1.6) % 2 === 0;
+function titleWord(y, s) {
+  ctxt('COURTYARD 1944', y, s, HUD_COL.title, '#201808');
+  const w = Math.round(textW('COURTYARD 1944', s)), x = Math.round((S.lowW - w) / 2), ry = y + Math.round(fontPx(s) * 1.2);
+  hud.fillStyle = '#000'; hud.fillRect(x + 1, ry + 1, w, 2);
+  hud.fillStyle = '#8a1c10'; hud.fillRect(x, ry, w, 2);   // a red rule under the title
 }
-// true when a click at page position (cx, cy) lands on the GODMODE button
-export function godButtonAt(cx, cy) {
-  const b = godButton(), x = cx / innerWidth * S.lowW, y = cy / innerHeight * LOW_H;
-  return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+function drawTitle(W, H) {
+  if (S.menu === 'splash') {
+    drawBackdrop(W, H, true);
+    titleWord(62, 4.6);
+    ctxt('WESTERN FRONT  -  1944', 112, 1.5, HUD_COL.dim);
+    if (blink()) ctxt('Press any button to continue', 146, 1.8, HUD_COL.text);
+    return;
+  }
+  if (S.menu === 'ready') {
+    drawBackdrop(W, H, true);
+    titleWord(40, 3);
+    ctxt(LEVELS[S.menuLevel].data.name.toUpperCase(), 92, 3, HUD_COL.text);
+    ctxt('Difficulty: ' + DIFFICULTY[S.difficulty].name, 124, 1.4, HUD_COL.dim);
+    if (blink()) ctxt('Press any button to begin', 150, 1.8, HUD_COL.text);
+    return;
+  }
+  drawBackdrop(W, H, false);
+  titleWord(22, 3.2);
+  drawButtons();
+  hud.fillStyle = 'rgba(0,0,0,0.55)'; hud.fillRect(0, H - 72, W, 58);
+  const lines = ['WASD move - Mouse look - Shift run - C crouch', 'Left click fire - Right click aim - R reload - V melee', '1 - 5 / Q / Wheel switch weapon', 'Arrows + Enter or mouse pick - F11 fullscreen - Esc pause'];
+  lines.forEach((l, i) => ctxt(l, H - 68 + i * 13, 1.2, HUD_COL.dim));
 }
-// true when a click at page position (cx, cy) lands on the RESET LEVEL button
-export function resetButtonAt(cx, cy) {
-  const b = resetButton(), x = cx / innerWidth * S.lowW, y = cy / innerHeight * LOW_H;
-  return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+
+// the menu buttons now on screen (ui/menu.js), in low-res HUD pixels: one width, centred, one under the other
+function buttonRects() {
+  const b = menuButtons();
+  if (!b.length) return [];
+  const w = Math.round(Math.max(...b.map(x => textW(x.label, 2)))) + 24, y0 = S.state === 'pause' ? 104 : 66;
+  return b.map((x, i) => ({ ...x, x: Math.round((S.lowW - w) / 2), y: y0 + i * 24, w, h: 20 }));
+}
+function drawButtons() {
+  buttonRects().forEach((b, i) => {
+    const sel = i === S.menuSel;
+    hud.fillStyle = b.on ? '#2a4a1c' : sel ? '#5a3c14' : '#2e2210'; hud.fillRect(b.x, b.y, b.w, b.h);
+    hud.fillStyle = sel ? HUD_COL.text : HUD_COL.title; hud.fillRect(b.x, b.y, b.w, 1); hud.fillRect(b.x, b.y + b.h - 1, b.w, 1);
+    hud.fillRect(b.x, b.y, 1, b.h); hud.fillRect(b.x + b.w - 1, b.y, 1, b.h);
+    ctxt(b.label, b.y + 3, 2, sel ? HUD_COL.title : HUD_COL.text);
+  });
+}
+// index of the menu button under page position (cx, cy), or -1
+export function menuButtonAt(cx, cy) {
+  const x = cx / innerWidth * S.lowW, y = cy / innerHeight * LOW_H;
+  return buttonRects().findIndex(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
 }

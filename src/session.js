@@ -21,7 +21,13 @@ export function restartLevel() {
   resetGame();
   start();
 }
-function resetGame() {
+// pause menu "Back to menu": the level is reset at once, so Start mission begins a fresh run
+export function backToMenu() {
+  resetGame(true);
+  S.state = 'title'; S.menu = 'main'; S.fireHeld = S.adsHeld = false;
+  if (document.exitPointerLock) document.exitPointerLock();
+}
+function resetGame(quiet = false) {
   Object.assign(player, { x: LEVEL.spawn.x, z: LEVEL.spawn.z, y: 0, vy: 0, air: false, yaw: LEVEL.spawn.yaw, pitch: 0, hp: PLAYER.maxHp, hurt: 0, lastHit: -99 });
   for (const w of WEAPONS) { w.ammo = w.mag; w.reserve = w.max; }
   S.pickT = 0;
@@ -29,5 +35,5 @@ function resetGame() {
   clearGrenades(); resetGrenadeSquad();
   enemies.forEach(resetEnemy); refreshEnemyParts(); S.kills = 0; S.courtyardReached = false; S.punchP = S.punchY = S.shake = S.recoilP = S.recoilY = S.settleP = S.settleY = S.fatigue = 0;
   for (const e of enemies) { e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.yaw; }
-  say('TRY AGAIN', 2.5);
+  if (quiet) S.messageT = 0; else say('TRY AGAIN', 2.5);
 }

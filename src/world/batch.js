@@ -5,6 +5,24 @@ import { scene } from '../render/renderer.js';
 import { shootables } from '../core/state.js';
 
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+// a big shootable batch is hit-tested through copies of its triangles cut into HIT_CELL m squares (by each triangle's middle), never
+// added to the scene: a ray then only tests the squares it passes through, not every triangle of a mesh that spans the level
+// (a soldier's line-of-sight check across a long merged wall or tree line otherwise costs milliseconds). Drawn as one mesh still.
+const HIT_CELL = 16, HIT_SPLIT = 1500;   // m; batches with more triangles than this are cut up
+function hitChunks(pos, idx, material, wood) {
+  const cells = new Map();
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const key = Math.floor((pos[a] + pos[b] + pos[c]) / 3 / HIT_CELL) + ',' + Math.floor((pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3 / HIT_CELL);
+    let l = cells.get(key); if (!l) cells.set(key, l = []);
+    for (const k of [a, b, c]) l.push(pos[k], pos[k + 1], pos[k + 2]);
+  }
+  for (const l of cells.values()) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(l, 3));
+    g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
+    const m = new THREE.Mesh(g, material); m.userData.wood = wood; m.updateMatrixWorld(); shootables.push(m);
+  }
+}
 
 export class Batch {
   constructor() { this.pos = []; this.uv = []; this.idx = []; }
@@ -41,7 +59,10 @@ export class Batch {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setIndex(this.idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, material); scene.add(m);
-    if (o.shoot) { shootables.push(m); m.userData.wood = !!o.wood; }
+    if (o.shoot) {
+      m.userData.wood = !!o.wood;
+      if (this.idx.length / 3 > HIT_SPLIT) hitChunks(this.pos, this.idx, material, !!o.wood); else shootables.push(m);
+    }
     return m;
   }
 }

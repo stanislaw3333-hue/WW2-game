@@ -1,16 +1,20 @@
 // How an alerted soldier fights (they fight to the death; there is no search or retreat). Each one is in one of:
-//   move   - running to a chosen cover point (enemies/cover.js), round anything in the way (enemies/path.js); he runs only forward, so
-//            cover that is not toward the player he runs to turned that way, holding his fire, and opens up again once there (ai.js)
-//   cover  - at it: ducks (kneels behind low cover) for hideT, then pops up or leans out (high cover) and shoots for exposeT
-//   open   - no cover near: strafes and shoots; a rifleman kneels at range; walks toward the player when he cannot see him
+//   move   - going to a chosen cover point (enemies/cover.js), round anything in the way (enemies/path.js). With the player in sight
+//            he only takes cover within coverWalkMax and walks there facing him, still shooting; out of sight (or flanking) he runs,
+//            turned the way he goes, holding his fire, and opens up again once there (ai.js)
+//   cover  - at it: ducks (kneels behind low cover) for hideT, then pops up or leans out (high cover) and shoots for exposeT. He keeps
+//            cover he can fight from: he moves up only after coverNoSightT s without sight of the player, or when it no longer hides him
+//   open   - no cover near: holds his spot and shoots (some kneel when the player is beyond kneelDist, closer they stand); closes in
+//            when the player is out of sight or beyond holdRange x his range
 //   chase  - the player is in another nav zone and out of sight: follows the level's nav links (enemies/nav.js)
 //   evade  - runs from a grenade that landed near him (if he notices it: his rating sets how likely and how fast); rated 4+, he may
 //            run to it and kick it away from his squad; 6+, at the player when he can
 // Squad rules: while one soldier within leapfrogRadius runs to new cover, the others wait their turn and pop up to give
-// covering fire. Every so often one soldier is sent to flank (cover toward a bearing flankAngle round the player).
+// covering fire. Every so often one soldier is sent to flank (cover toward a bearing flankAngle round the player); while he does,
+// the rated 6+ others cover him (e.covering: quicker fire, longer up, longer suppressing fire at where they last saw the player).
 // Suppression (e.supp, from player rounds passing close) keeps him down in cover and spoils his aim (enemies/combat.js).
 // His AI rating (e.sk, ENEMY_SKILL; enemies/skill.js) sets how hard suppression pins him, how fast he dodges grenades, and which of these he does:
-// moving up while he can see the player, flanking (by unseen routes at 8+), leaning out from alternate sides, reloading behind cover,
+// flanking (by unseen routes at 8+), leaning out from alternate sides, reloading behind cover,
 // and charging a player who is reloading (rush).
 // Tunables: ENEMY_TACTICS, ENEMY_SUPPRESS, ENEMY_EVADE, ENEMY_SKILL in core/config.js.
 import { S, player, enemies } from '../core/state.js';
@@ -24,7 +28,7 @@ import { zoneOf, navTarget } from './nav.js';
 import { alertEnemy } from './combat.js';
 import { steer } from './path.js';
 
-const rnd = ([a, b]) => a + Math.random() * (b - a);
+const rnd = ([a, b]) => a + Math.random() * (b - a), MV = ENEMY.move;
 const out = { mvx: 0, mvz: 0, speed: 0, face: 0, aim: 0 };
 const allyMoving = e => enemies.some(o => o !== e && o.alive && o.alert && o.tac === 'move' && Math.hypot(o.x - e.x, o.z - e.z) < T.leapfrogRadius);
 const bearing = e => Math.atan2(e.x - player.x, e.z - player.z);
@@ -89,8 +93,11 @@ function evade(e, dt) {
   if (e.evadeT > 0) { out.face = Math.atan2(-ax, -az); out.aim = 0.3; return true; }   // sees it, about to run
   // rated to kick (ENEMY_SKILL.from.kick): once he has reacted, a grenade at rest close by with time left on it is kicked, if a safe spot exists
   if (e.kickTry) {
+    // still rolling close by, with time on it: he watches it come to rest before he decides (a quick soldier sees it early)
+    const rolling = g.v.length() >= EV.kickRest;
+    if (rolling && d < EV.kickReach + 1 && g.fuse > EV.kickFuse) { out.face = Math.atan2(-ax, -az); out.aim = 0.3; return true; }
     e.kickTry = false;
-    if (d < EV.kickReach && g.fuse > EV.kickFuse && g.v.length() < 1.5) e.kickTo = planKick(e, g);
+    if (!rolling && d < EV.kickReach && g.fuse > EV.kickFuse) e.kickTo = planKick(e, g);
   }
   if (e.kickTo) {
     if (e.kickT < 0) {
@@ -115,6 +122,9 @@ export function updateSquad(dt) {
     e.roleT += dt;
     if (!e.alive || !e.alert || e.roleT > T.flankMaxT || Math.abs(angDiff(bearing(e), e.flankBearing)) < 0.3) e.role = null;
   }
+  // covering fire: while one of them flanks, the rated ones (ENEMY_SKILL.from.coverFire) still fighting pin the player down for him
+  const flanking = enemies.some(e => e.role === 'flank');
+  for (const e of enemies) e.covering = flanking && e.role !== 'flank' && e.alive && e.alert && e.sk.coverFire;
   if ((flankT -= dt) > 0) return;
   flankT = rnd(T.flankEvery);
   const fighting = enemies.filter(e => e.alive && e.alert && (e.tac === 'cover' || e.tac === 'open'));
@@ -129,14 +139,16 @@ export function updateSquad(dt) {
 }
 
 // ---- decisions, every ENEMY_TACTICS.thinkT seconds
+// with the player in sight he only considers cover he can walk to while facing him (coverWalkMax); out of sight, or flanking, any in reach
 function pickCover(e, mode) {
-  let c = chooseCover(e, mode);
+  const max = e.los && mode !== 'flank' ? T.coverWalkMax : T.searchRadius;
+  let c = chooseCover(e, mode, max);
   if (!c && mode === 'flank') c = chooseCover(e, 'advance');
   if (c) { e.cover = c; e.tac = 'move'; e.moveT = 0; return true; }
   return false;
 }
 function settle(e) {
-  e.tac = 'cover'; e.coverT = 0; e.stayT = rnd(T.stayT) * (e.role === 'flank' ? 0.3 : 1);
+  e.tac = 'cover'; e.coverT = 0;
   e.phase = allyMoving(e) || Math.random() < 0.4 ? 'expose' : 'hide';
   e.phaseT = e.phase === 'hide' ? rnd(T.hideT) * 0.6 : rnd(T.exposeT) * e.sk.expose;
 }
@@ -156,18 +168,17 @@ function think(e, dist) {
   if (e.tac === 'move') return;
   if (e.tac === 'cover') {
     if (!coverHolds(e)) { if (!pickCover(e, 'any')) { e.tac = 'open'; e.cover = null; } return; }   // outflanked: move now
-    // below ENEMY_SKILL.from.advance he keeps the cover he has while he can see the player
-    const wantMove = (e.sk.advance && e.coverT > e.stayT) || e.noLosT > T.noLosAdvanceT || (e.role === 'flank' && e.coverT > 1.5);
-    if (wantMove && !allyMoving(e) && !pickCover(e, e.role === 'flank' ? 'flank' : 'advance')) {
-      if (e.noLosT > T.noLosAdvanceT * 2) { e.tac = 'open'; e.cover = null; }   // nowhere closer to hide: go at him
-      else e.coverT = e.stayT * 0.5;
+    // he keeps cover he can fight from: he moves up only once he has not seen the player for coverNoSightT s (a flanker moves on soon)
+    const wantMove = e.noLosT > T.coverNoSightT || (e.role === 'flank' && e.coverT > 1.5);
+    if (wantMove && !allyMoving(e) && !pickCover(e, e.role === 'flank' ? 'flank' : 'advance') && e.noLosT > T.coverNoSightT * 1.5) {
+      e.tac = 'open'; e.cover = null;   // nowhere closer to hide: go at him
     }
     return;
   }
   // in the open with an empty or nearly empty gun: a rated soldier gets behind cover to reload, without waiting his turn
   if (e.sk.coverReload && (e.reloading || e.ammo <= ENEMY_WEAPON[e.weapon].mag * 0.25) && pickCover(e, 'any')) return;
   // just lost sight of the player and can see where he was: a rated 6+ soldier stays up and keeps firing there (enemies/ai.js) before he looks for cover
-  if (e.tac === 'open' && e.spotLos && S.time - e.seenT < SK.suppressT) return;
+  if (e.tac === 'open' && e.spotLos && S.time - e.seenT < (e.covering ? SK.coverFireT : SK.suppressT)) return;
   // none / open: get into cover when there is some (in turn with the others, unless he has nothing yet). Out of sight of the
   // player for a while he only takes cover that gets him closer, or he would go back to the cover he just gave up on
   if (e.tac === 'none' || !allyMoving(e)) pickCover(e, e.role === 'flank' ? 'flank' : e.noLosT > T.noLosAdvanceT ? 'advance' : 'any');
@@ -182,22 +193,29 @@ function chase(e) {
   out.aim = e.los ? 0.85 : 0.35;
   if (!e.los) out.face = Math.atan2(out.mvx, out.mvz);
 }
+// in the open: with the player in sight and within holdRange x his range he holds his spot and shoots (kneeling, if he is one who
+// kneels, when the player is beyond kneelDist; standing closer, backing off within 3.5 m); otherwise he closes in
 function open(e, dt, dist, dx, dz) {
-  if (!(e.los && dist < e.range)) { chase(e); return; }
+  if (!(e.los && dist < e.range * T.holdRange)) { chase(e); return; }
   out.aim = 1;
-  e.strafeT -= dt;
-  if (e.strafeT <= 0) { e.strafeDir = e.strafeDir ? 0 : (Math.random() < 0.5 ? -1 : 1); e.strafeT = e.strafeDir ? 0.6 + Math.random() * 0.6 : 1.5 + Math.random() * 2.5; }
+  if (e.kneeler === undefined) e.kneeler = Math.random() < T.kneelShare;
   if (dist < 3.5) toward(-dx, -dz, ENEMY.retreatSpeed);
-  else if (e.strafeDir) toward(dz * e.strafeDir, -dx * e.strafeDir, ENEMY.strafeSpeed);
-  else if (e.weapon === 'k98' && dist > T.kneelDist) e.kneel = 1;   // standing still at range: a rifleman kneels to shoot
+  else if (e.kneeler && dist > T.kneelDist) e.kneel = 1;
 }
 function move(e, dt, dist, dx, dz) {
   const c = e.cover, tx = c.x - e.x, tz = c.z - e.z, tl = Math.hypot(tx, tz);
   e.moveT += dt;
   if (tl < 0.3) { settle(e); inCover(e, 0); return; }
   if (e.moveT > T.moveGiveUpT) { e.tac = 'open'; e.cover = null; open(e, dt, dist, dx, dz); return; }
-  const s = steer(e, c.x, c.z);   // round anything in the way
-  toward(s.x - e.x, s.z - e.z, ENEMY.chaseSpeed * (tl < 1 ? 0.6 : 1));
+  const s = steer(e, c.x, c.z), mx = s.x - e.x, mz = s.z - e.z;   // round anything in the way
+  if (e.los && e.role !== 'flank') {
+    // the player in sight: he walks there facing him and keeps shooting (forward a little quicker, sideways and back at a side-step)
+    const fwd = Math.abs(angDiff(Math.atan2(mx, mz), Math.atan2(dx, dz))) < MV.fwdCone;
+    toward(mx, mz, Math.min(fwd ? T.coverWalkSpeed : MV.sideMax, tl * 2 + 0.2)); out.aim = 1;
+    e.moveT -= dt * 0.6;   // a walk takes longer: he gives up on it later
+    return;
+  }
+  toward(mx, mz, ENEMY.chaseSpeed * (tl < 1 ? 0.6 : 1));
   out.aim = e.los ? 0.85 : 0.35;
   if (!e.los) out.face = Math.atan2(out.mvx, out.mvz);
 }
@@ -205,14 +223,14 @@ function inCover(e, dt) {
   const c = e.cover;
   e.coverT += dt; e.phaseT -= dt;
   const hideAt = e.sk.hideAt;   // suppression that keeps him down: from his AI rating
-  if (e.phase === 'hide' && allyMoving(e) && e.supp < hideAt) e.phaseT = Math.min(e.phaseT, 0.25);   // covering fire
+  if (e.phase === 'hide' && (allyMoving(e) || e.covering) && e.supp < hideAt) e.phaseT = Math.min(e.phaseT, 0.25);   // covering fire
   if (e.phase === 'expose' && (e.reloading || e.supp > hideAt + 0.2)) e.phaseT = 0;                   // duck to reload, or when rounds come too close
   // ducked with a half-empty gun: a rated soldier tops it up now rather than run dry when he is up
   if (e.phase === 'hide' && e.sk.coverReload && !e.reloading && e.ammo < ENEMY_WEAPON[e.weapon].mag * 0.5) e.wantReload = true;
   if (e.phaseT <= 0) {
     if (e.phase === 'hide') {
       if (e.supp < hideAt && !e.reloading && !e.wantReload && !c.blind) {
-        e.phase = 'expose'; e.phaseT = rnd(T.exposeT) * e.sk.expose;
+        e.phase = 'expose'; e.phaseT = rnd(T.exposeT) * e.sk.expose * (e.covering ? SK.coverFireExpose : 1);
         if (e.sk.peekSwap && c.alt) [c.px, c.pz, c.lean, c.alt] = [c.alt.px, c.alt.pz, c.alt.lean, { px: c.px, pz: c.pz, lean: c.lean }];   // the other side this time
       } else e.phaseT = 0.4;
     } else { e.phase = 'hide'; e.phaseT = rnd(T.hideT) * (1 + e.supp); }

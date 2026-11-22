@@ -73,7 +73,7 @@ if (new URLSearchParams(location.search).has('live')) {
   setInterval(() => fetch('/api/build').then(r => r.json()).then(b => {
     if (n !== null && b.n !== n && b.ok && S.state !== 'edit') {   // (edit mode changes the world itself: no reload)
       if (S.state !== 'title') try { window.sessionStorage.setItem('liveSpot', JSON.stringify({ x: player.x, z: player.z, yaw: player.yaw, pitch: player.pitch })); } catch { /* reload at the start */ }
-      location.reload();
+      S.leaving = true; location.reload();   // (no "Leave site?" from player/input.js)
     }
     n = b.n;
   }).catch(() => {}), 1000);

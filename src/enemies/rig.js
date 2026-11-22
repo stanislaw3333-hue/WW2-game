@@ -402,3 +402,17 @@ export function handPoint(rig, s, out = new V3()) {
   const A = rig.arms[s]; A.hand.updateMatrixWorld(true);
   return out.copy(A.axis).multiplyScalar(A.handLen).applyMatrix4(A.hand.matrixWorld);
 }
+// after applyStance: re-aims arm s so the palm itself (handPoint) lands on world point W. The arm is solved for a hand straight
+// along the forearm; a turned wrist (stance wrist, e.g. the Luger's) swings the palm off that point, so the target is moved by
+// the miss and the arm solved again (twice is enough: the miss hardly changes with the small move)
+const _ht = new V3(), _hpo = new V3(), _hm = new V3(), _hq = new THREE.Quaternion();
+export function palmOnto(rig, s, W, st) {
+  const A = rig.arms[s], body = rig.root.parent;
+  body.getWorldQuaternion(_hq);
+  body.localToWorld(_ht.copy(st.hands[s])); body.localToWorld(_hpo.copy(st.poles[s]));
+  for (let i = 0; i < 2; i++) {
+    _ht.add(_hm.subVectors(W, handPoint(rig, s, _hm)));
+    solveArm(A, _ht, _hpo, st.twist[s], _hq);
+    A.up.updateMatrixWorld(true);
+  }
+}

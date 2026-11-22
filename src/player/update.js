@@ -11,6 +11,7 @@ import { fire, startThrow } from './shooting.js';
 import { launchGrenade } from '../effects/grenade.js';
 import { Quaternion } from 'three';
 import { anchor, restHand, holdHand, swapHands } from './hands.js';
+import { startSwing, tickSwing, swingPose } from './melee.js';
 
 // scratch for the viewmodel hands: each hand's own offset and turn at its place (it moves with the part it holds); the axes parts turn about
 const OFF = { right: new V3(), left: new V3(), boltHand: new V3(), clipHand: new V3(), cockHand: new V3() };
@@ -87,13 +88,17 @@ export function update(dt) {
     if (gun.state === 'idle' && S.wantW !== gun.w) { gun.state = 'switch'; gun.t = 0; gun.next = S.wantW; gun.swapped = false; S.wantW = -1; }
     else if (gun.state !== 'fire') S.wantW = -1;
   }
-  const want = S.adsHeld && gun.state !== 'reload' && gun.state !== 'switch' && !sprint && w.kind !== 'grenade';
+  const want = S.adsHeld && gun.state !== 'reload' && gun.state !== 'switch' && gun.state !== 'melee' && !sprint && w.kind !== 'grenade';
   gun.ads = lerp(gun.ads, want ? 1 : 0, 1 - Math.exp(-dt * 12));
   if ((S.firePressed || (w.auto && S.fireHeld)) && gun.state === 'idle' && gun.cool <= 0) {
     if (w.ammo > 0) { if (w.kind === 'grenade') startThrow(); else fire(); }
     else if (S.firePressed) { SFX.click(0, 3200); say(w.reserve > 0 ? 'PRESS R TO RELOAD' : 'OUT OF AMMO', 2.5); }   // no auto-reload: R does it
   }
   S.firePressed = false;
+  // melee (V, player/melee.js): the held weapon swings across to the right; the blow lands part way through
+  if (S.meleePressed && gun.state === 'idle') startSwing();
+  S.meleePressed = false;
+  if (gun.state === 'melee') tickSwing();
   // automatic fire sound runs while the trigger is held and the gun can actually fire
   SFX.autoFire(w.auto && S.fireHeld && gun.state === 'idle' && w.ammo > 0, w.id);
   let rot = 0, back = 0, cyc = 0, low = 0, mDrop = 0, mRise = 0, mSwap = false, clipOn = false, clipY = 0, thr = 0, whip = 0, tog = 0;
@@ -216,6 +221,7 @@ export function update(dt) {
   gm.root.position.z += fz - (fy * sn + fz * cs);
   // then the whole gun turns up about the eye by adsAim, putting the front sight on the screen centre
   const pa = (cw.adsAim || 0) * a;
+  if (gun.state === 'melee') swingPose(gm.root);
   if (pa) { const py = gm.root.position.y, pz = gm.root.position.z, c2 = Math.cos(pa), s2 = Math.sin(pa); gm.root.position.y = py * c2 - pz * s2; gm.root.position.z = py * s2 + pz * c2; gm.root.rotation.x += pa; }
   if (cw.kind === 'grenade') {
     // overarm throw: the arm is raised high and back on the windup (head tipped back), then swings forward and down over the top through the release

@@ -55,11 +55,13 @@ Every soldier has an AI rating: 1 is a green recruit, 3 the plain infantryman th
 - **What it changes** (`ENEMY_SKILL` in core/config.js; `enemies/skill.js` blends the numbers between the listed ratings into `e.sk`):
   view cone and notice distance, time to his first shot, hit chance (capped per rating by `cap`: 0.7 up to rating 3, 0.9 at 10), how well he hits a running player,
   how hard suppression pins him, whether and how fast he notices a grenade near him (`nadeSee`, `nadeNotice`, `evade`; less before the fight starts), how many grenades
-  he carries (`nades`: 1 at 3-4, 2 at 5-8, 3 at 9, 4 at 10, unless the spawn sets `grenades`), how often (`nadeEvery`), how soon and how close he throws.
+  he carries (`nades`: 1 at 3-4, 2 at 5-8, 3 at 9, 4 at 10, unless the spawn sets `grenades`), how often (`nadeEvery`), how soon and how close he throws,
+  how often he fires (`rof`, x the gap between shots and bursts: 1.35 at 1, 1 at 3, 0.6 at 9, 0.52 at 10).
 - **What it switches on** (`ENEMY_SKILL.from`): 3+ moves up from cover while he can see you, flanks, throws grenades;
   4+ leans out of high cover from alternate sides, reloads behind cover, kicks a grenade that lands near him away from his
   squad (`ENEMY_EVADE.kick*`); 6+ kicks it at you when he can, keeps firing at where he last saw you for a few
-  seconds (the rounds cannot hit), charges you while you reload; 8+ flanks only by routes you cannot see, cooks his grenades.
+  seconds (the rounds cannot hit), charges you while you reload, and gives covering fire while a squadmate flanks you (`coverFire*`:
+  fires more often, stays up longer in cover, keeps firing at where he last saw you for up to 9 s); 8+ flanks only by routes you cannot see, cooks his grenades.
 - Check a soldier in the browser: `__g.enemies[i].skill`, `.sk`; try another rating with `e.sk = __g.ai.skillStats(10)`.
 
 ## Re-baking the rig (new body mesh or headgear only)

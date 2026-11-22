@@ -81,12 +81,12 @@ function seenAlong(e, c) {
 }
 // picks cover for soldier e. mode: 'any' (best nearby), 'advance' (closer to the player than he is now, or a new spot),
 // 'flank' (toward e.flankBearing, the bearing from the player he is swinging round to). Returns a cover object or null.
-export function chooseCover(e, mode) {
+export function chooseCover(e, mode, maxDist = T.searchRadius) {
   const pts = coverPoints(), ze = zoneOf(e.x, e.z), dEP = Math.hypot(e.x - player.x, e.z - player.z);
   const cands = [];
   for (const c of pts) {
     if (c.zone !== ze) continue;
-    const dE = Math.hypot(c.x - e.x, c.z - e.z); if (dE > T.searchRadius) continue;
+    const dE = Math.hypot(c.x - e.x, c.z - e.z); if (dE > maxDist) continue;
     const dP = Math.hypot(c.x - player.x, c.z - player.z); if (dP < T.minPlayerDist) continue;
     // cheap first test: its own obstacle (or one at its corner, grown a little) must lie between it and the player
     if (c.box ? !segHitsBox(c.x, c.z, player.x, player.z, c.box, 0.1) : !segHitsCircle(c.x, c.z, player.x, player.z, c.circle, 0.05)) continue;

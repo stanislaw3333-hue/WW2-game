@@ -10,6 +10,7 @@ const _gd = new V3();
 import { sky } from './level.js';
 import { updateSearchlights } from '../effects/searchlight.js';
 import { updateEnemies } from '../enemies/ai.js';
+import { updateMusic } from '../audio/music.js';
 import { updateParticles } from '../effects/fx.js';
 import { updateGrenades } from '../effects/grenade.js';
 import { updateFlyover } from '../effects/flyover.js';
@@ -31,6 +32,7 @@ export function updateWorld(dt) {
     if (S.state === 'play' && inArea(A.courtyard, player.x, player.z)) S.courtyardReached = true;
   }
   updateEnemies(dt);
+  updateMusic(dt);
   updateParticles(dt, camera);
   updateGrenades(dt);
   updateFlyover(dt);

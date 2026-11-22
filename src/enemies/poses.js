@@ -58,13 +58,20 @@ export const STANCES = {
     cock: { gun: { pos: [0.02, 1.15, 0.24], rot: [0.1, 0.4, -0.3] }, bones: { Head: [0.35, 0.1, 0] } },
   },
   luger: {
-    // an officer's pistol, right hand only: carried low by the right thigh, muzzle down; the left hand hangs at his side
-    // (wrist R [0, 0, -1.4] keeps the pistol hand straight in line with the forearm; curl R 1 closes it round the grip)
-    carry: { gun: { pos: [-0.24, 0.86, 0.14], rot: [1.15, 0, 0] }, hands: { L: { body: [0.26, 0.86, 0.02] } }, wrist: { R: [0, 0, -1.4] }, curl: { R: 1 }, bones: { Head: [0.02, 0, 0] } },
-    // aim: right arm out straight at shoulder height, shoulders turned a little into the shot, left hand on his hip
+    // an officer's pistol, right hand only: carried low by the right thigh, muzzle down; the left hand hangs at his side. Both
+    // elbows a little bent (about 150 degrees), pointing back and down, not out sideways
+    // (wrist R [0, 0, -1.4] keeps the pistol hand straight in line with the forearm; curl R 1 closes it round the grip). Keep the
+    // grip well within his reach or the pistol floats ahead of the hand: enemies/soldiers.js puts the palm itself on the grip (palmOnto),
+    // which needs about 5 cm more reach than the arm solve alone (pistol about 0.49 m from the shoulder gives a 145-150 degree elbow)
+    carry: {
+      gun: { pos: [-0.19, 0.985, 0.152], rot: [1.15, 0, 0] }, hands: { L: { body: [0.25, 0.895, 0.08] } },
+      poles: { R: [-0.3, 1.15, -0.45], L: [0.32, 1.15, -0.45] }, wrist: { R: [0, 0, -1.4] }, curl: { R: 1 }, bones: { Head: [0.02, 0, 0] },
+    },
+    // aim: right arm out at a little under shoulder height, slightly bent with the elbow down; shoulders turned a little into the
+    // shot; the left arm hangs at his side, slightly bent
     aim: {
-      gun: { pos: [-0.12, 1.42, 0.56], rot: [0, 0.08, 0] },
-      hands: { L: { body: [0.24, 0.98, 0.06] } }, poles: { R: [-0.6, 1.3, 0.1], L: [0.6, 1.1, -0.2] }, wrist: { R: [0, 0, -1.4] }, curl: { R: 1 },
+      gun: { pos: [-0.1, 1.41, 0.47], rot: [0, 0.08, 0] },
+      hands: { L: { body: [0.24, 0.89, 0.09] } }, poles: { R: [-0.28, 0.8, 0.25], L: [0.32, 1.15, -0.45] }, wrist: { R: [0, 0, -1.4] }, curl: { R: 1 },
       bones: { Spine1: [0, 0.12, 0], Head: [0.06, -0.06, 0] },
     },
     // reload: pistol up in front of the chest, grip turned toward him; the left hand holds the magazine bottom (drops and rises with it)
@@ -143,6 +150,7 @@ export const GAIT = {
   lift: { walk: 0.04, run: 0.09, peak: { walk: 0.5, run: 0.45 } },
   width: { stand: 0.15, move: 0.11 }, minGap: 0.06, toeOut: 0.1, toe: { walk: 0.4, run: 0.6 },
   reach: 0.997, crouch: { walk: 0, run: 0.01 }, heel: 0.06, toeOff: 0.1,
+  lateGap: 0.5,   // a foot left behind steps out of turn only once the other foot is this far through its own step (else both swung together: a hop)
   side: { cadence: 1.8, swing: 0.5, out: 0.24 },
   twist: { free: 1.0, aim: 0.4, backAt: 1.9 },
   stand: { dist: 0.17, turn: 0.5, stepT: 0.3, lift: 0.035 },
@@ -174,6 +182,12 @@ export const READY = { drop: 0.045, bones: { Spine: [0.1, 0, 0], Spine1: [0.06, 
 // the arm and leg turns are multiplied by it. drop: hips sag (a leg hit).
 // kicking a grenade away (enemies/tactics.js): the right leg swings forward and the body leans back, weighted 0 -> 1 -> 0 over
 // ENEMY_EVADE.kickT s (peak about when the grenade leaves the boot). Bone turns in radians, added on top of the stance
+// a melee blow (enemies/melee.js, meleePhase): bone turns at full wind-up (the chest turned to his left, the gun drawn back) and at the
+// end of the strike (swung across to his right, leaning into it), added on top of the stance
+export const MELEE_SWING = {
+  wind: { Spine: [0, 0.3, 0], Spine1: [0, 0.3, 0], Spine2: [0.05, 0.25, 0] },
+  strike: { Spine: [0.12, -0.4, 0], Spine1: [0.1, -0.35, 0], Spine2: [0.05, -0.3, 0], Head: [0, 0.3, 0] },
+};
 export const KICK = { bones: { RightUpLeg: [-1.15, 0, 0], RightLeg: [0.25, 0, 0], RightFoot: [-0.3, 0, 0], Spine: [-0.12, 0, 0], Spine1: [-0.06, 0, 0] } };
 
 export const FLINCH = {

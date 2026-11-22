@@ -10,10 +10,11 @@ import { ENEMY, ENEMY_GRENADE, ENEMY_GRIPS, ENEMY_EVADE } from '../core/config.j
 import { LEVEL } from '../levels/index.js';
 import { resetWeapon, MAG_RAKE } from './weaponAnim.js';
 import { makeWorldFlash, K98_MODEL, MP40_MODEL, LUGER_MODEL, STG44_MODEL, partsOf, k98Bolt, addNade, lugerToggleParts } from '../weapons/guns.js';
-import { makeRig, applyStance, resolveStance, blendStances, sampleAnim, handPoint, shiftStance, gunToBody } from './rig.js';
+import { makeRig, applyStance, resolveStance, blendStances, sampleAnim, handPoint, palmOnto, shiftStance, gunToBody } from './rig.js';
 import { SOLDIER_TYPES } from './uniforms.js';
 import { skillOf, skillStats } from './skill.js';
-import { STANCES, ANIMS, NADE_TILT, GAIT, KNEEL, HUNCH, LEAN, READY, FLINCH, DEATH, FLOOR, KICK } from './poses.js';
+import { STANCES, ANIMS, NADE_TILT, GAIT, KNEEL, HUNCH, LEAN, READY, FLINCH, DEATH, FLOOR, KICK, MELEE_SWING } from './poses.js';
+import { meleePhase } from './melee.js';
 import { resetGait, gaitLegs } from './gait.js';
 
 // hit boxes on the bones: part = damage class (head / body / arm / leg, ENEMY hit multipliers). size [x, y, z] and at
@@ -52,15 +53,15 @@ export function resetEnemy(e) {
   Object.assign(e, {
     x: e.home.x, z: e.home.z, yaw: e.home.yaw, hp: ENEMY.maxHp, alive: true, alert: false, los: false, losT: Math.random() * 0.3,
     shootT: 1, walk: 0, mv: 0, aim: 0, fall: 0, fallV: 0, thud: false, flash: 0, grenades: e.home.grenades, gT: -1, nadeCd: ENEMY_GRENADE.firstDelay, throwPose: null, nadeReleased: false, burstLeft: 0, burstT: 0, burstMoving: false, stuckT: 0, sideT: 0, sideDir: 1, flinch: 0, path: null,
-    kickTry: false, kickTo: null, kickT: -1, kicked: false,   // kicking a grenade away (enemies/tactics.js evade)
+    kickTry: false, kickTo: null, kickT: -1, kicked: false, meleeT: -1, meleeCd: 0, meleeHit: false,   // kicking a grenade away (enemies/tactics.js evade)
     drop: 0,   // ammo on his body once he is dead (player/pickup.js)
-    pi: 0, waitT: Math.random() * 2, strafeT: 1 + Math.random() * 2, strafeDir: 0, posed: null,
+    pi: 0, waitT: Math.random() * 2, posed: null,
     range: rnd(e.weapon === 'mp40' ? ENEMY.rangeMP40 : e.weapon === 'stg44' ? ENEMY.rangeSTG44 : e.weapon === 'luger' ? ENEMY.rangeLuger : ENEMY.rangeK98),
     // hearing (enemies/hearing.js): seconds left on watch, and where the noise came from
     awareT: 0, heardX: 0, heardZ: 0,
     // tactics (enemies/tactics.js): tac = 'none' | 'move' | 'cover' | 'open' | 'chase' | 'evade'; cover = the chosen cover point
-    tac: 'none', cover: null, phase: 'hide', phaseT: 0, coverT: 0, stayT: 0, thinkT: Math.random() * 0.5, moveT: 0, noLosT: 0,
-    role: null, flankSide: 0, roleT: 0, supp: 0, evadeG: null, evadeT: 0, heardNade: null, eye: 1.6,
+    tac: 'none', cover: null, phase: 'hide', phaseT: 0, coverT: 0, thinkT: Math.random() * 0.5, moveT: 0, noLosT: 0,
+    role: null, covering: false, flankSide: 0, roleT: 0, supp: 0, evadeG: null, evadeT: 0, heardNade: null, eye: 1.6,
     // where and when he last saw the player (suppressing fire, rushes), a rush's time left, a top-up reload wanted
     seenX: e.home.x, seenZ: e.home.z, seenT: -99, rushT: 0, blindT: 0, wantReload: false,
     kneel: 0, kneelV: 0, lean: 0, leanV: 0, ready: 0, readyV: 0, runTurn: false,
@@ -248,7 +249,11 @@ export function poseEnemy(e) {
   }
   // kicking a grenade away (KICK): the right leg swings up to the kick and back down
   if (e.kickT >= 0 && !e.death) { const k = Math.sin(Math.min(1, e.kickT / ENEMY_EVADE.kickT) * Math.PI); for (const n in KICK.bones) add(n, KICK.bones[n], k); wr = Math.min(wr, 1 - k); }
+  // a melee blow (enemies/melee.js): the chest turns to his left to draw the gun back, then swings across to his right
+  if (e.meleeT >= 0 && !e.death) { const [w, s] = meleePhase(e.meleeT); for (const n in MELEE_SWING.wind) add(n, MELEE_SWING.wind[n], w); for (const n in MELEE_SWING.strike) add(n, MELEE_SWING.strike[n], s); }
   applyStance(e.rig, e.gunLoose ? null : e.rifle, st, { bones: extra, drop, shiftX: e.death ? 0 : LEAN.hip * e.leanV });
+  // the Luger hand's wrist is turned (straight in line with the forearm), which swings the palm off the grip: put the palm on it
+  if (e.weapon === 'luger' && st.gun && !e.gunLoose && !e.throwPose && !e.death) palmOnto(e.rig, 'R', e.rig.root.parent.localToWorld(gunToBody(st.gun, e.grips.R, _hp)), st);
   if (gait) gaitLegs(e, wl, wr);
   // the grenade sits in the throwing fist until it is released
   const showNade = !!e.throwPose && !e.nadeReleased;

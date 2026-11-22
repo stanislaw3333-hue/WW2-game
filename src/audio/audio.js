@@ -1,9 +1,9 @@
 // Web Audio: sampled weapon/shout/siren clips (decoded from src/audio/clips.js) with procedural fallbacks,
-// the procedural sound effects (noise and tone bursts) and the ambient drone.
+// the procedural sound effects (noise and tone bursts), the ambient drone and the combat music over it (setMusic; audio/music.js).
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { LEVEL } from '../levels/index.js';
-import { WEAPON_DEFS, FIRE, AMBIENT_DDAY_GAIN, FLAK, RADIO_RANGE, CHATTER_RADIUS, DEATH_GAIN, AMMO_PICKUP_SOUND, K98_RELOAD_SPLIT_T, K98_RELOAD_COCK_T, ENEMY_HANDLING_GAIN, RELOAD } from '../core/config.js';
+import { WEAPON_DEFS, FIRE, AMBIENT_DDAY_GAIN, FLAK, RADIO_RANGE, CHATTER_RADIUS, DEATH_GAIN, AMMO_PICKUP_SOUND, K98_RELOAD_SPLIT_T, K98_RELOAD_COCK_T, ENEMY_HANDLING_GAIN, RELOAD, MUSIC, MELEE } from '../core/config.js';
 import { CLIPS } from './clips.js';
 
 let AC = null, master, echoIn, noiseBuf, radioPanner = null;
@@ -11,7 +11,7 @@ let AC = null, master, echoIn, noiseBuf, radioPanner = null;
 let bg = null, bgLevel = 1;
 // decoded sample buffers; null until loaded (every sound falls back to its procedural version)
 let lastAmmoPickup = -99;   // S.time of the last ammo pickup sound (SFX.ammoPickup)
-const BUF = { kar98Shot: null, kar98Reload: null, kar98Rechamber: null, mp40Shot: null, mp40Reload: null, stg44Shot: null, stg44Auto: null, stg44Reload: null, siren: null, radio: null, grenade: null, roundIn: null, footsteps: { wood: [], dirt: [], concrete: [] }, planeFlyby: null, bomberFlyby: null, flakGun: null, distantExplosion: null, ambientDday: null, shouts: [], convos: [], deaths: [], pickupAmmo: [] };
+const BUF = { kar98Shot: null, kar98Reload: null, kar98Rechamber: null, mp40Shot: null, mp40Reload: null, stg44Shot: null, stg44Auto: null, stg44Reload: null, siren: null, radio: null, grenade: null, meleePunch: null, roundIn: null, footsteps: { wood: [], dirt: [], concrete: [] }, planeFlyby: null, bomberFlyby: null, flakGun: null, distantExplosion: null, ambientDday: null, convos: [], deaths: [], pickupAmmo: [] };
 const STEP_GAIN = { dirt: 0.375, wood: 0.6, concrete: 0.6 };   // footstep level per surface (the clips are levelled to the same peak)
 const SIREN_GAIN = 0.375;   // background air siren level under the drone (raised 25% from 0.3)
 const RADIO_GAIN = 1.1;   // German radio set level at its reference distance
@@ -45,6 +45,29 @@ function initAudio() {
   } catch { AC = null; }
 }
 // decodes every sample clip once; each one is independent, so a failed clip only disables its own sound
+// Enemy voice lines: ~1000 short mp3s packed in one file (tools/cut_shouts.mjs, index in CLIPS.voice). Only `keep` random lines
+// sit decoded at a time: take() hands out one and decodes a fresh random line to replace it. `fixed` are always-ready buffers
+// that share the pool (the older death clips).
+class LinePool {
+  constructor(lines, keep, fixed = []) { this.lines = lines; this.keep = keep; this.fixed = fixed; this.ready = []; this.busy = 0; this.bytes = null; }
+  setBytes(b) { this.bytes = b; for (let i = 0; i < this.keep; i++) this.refill(); }
+  refill() {
+    if (!AC || !this.bytes || !this.lines.length || this.ready.length + this.busy >= this.keep) return;
+    const [o, l] = this.lines[(Math.random() * this.lines.length) | 0];
+    this.busy++;
+    AC.decodeAudioData(this.bytes.slice(o, o + l)).then(b => this.ready.push(b)).catch(() => {}).finally(() => { this.busy--; });
+  }
+  take() {
+    const nf = this.fixed.length, nl = this.bytes ? this.lines.length : 0;
+    if (!nf && !this.ready.length) return null;
+    if (nf && (!this.ready.length || Math.random() * (nf + nl) < nf)) return this.fixed[(Math.random() * nf) | 0];
+    const b = this.ready.splice((Math.random() * this.ready.length) | 0, 1)[0];
+    this.refill();
+    return b;
+  }
+}
+const SHOUTS = new LinePool(CLIPS.voice.shouts, 12);
+const DEATH_VOICES = new LinePool(CLIPS.voice.deaths, 6, BUF.deaths);   // BUF.deaths (the death_xx wavs) fills in as it loads
 function loadClips() {
   const load = url => fetch(url).then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).catch(() => null);
   load(CLIPS.kar98Shot).then(b => { BUF.kar98Shot = b; });
@@ -58,6 +81,7 @@ function loadClips() {
   load(CLIPS.siren).then(b => { if (!b) return; BUF.siren = b; startSiren(); });
   load(CLIPS.radio).then(b => { if (!b || !LEVEL.RADIO) return; BUF.radio = b; startRadio(); });
   load(CLIPS.grenade).then(b => { BUF.grenade = b; });
+  load(CLIPS.meleePunch).then(b => { BUF.meleePunch = b; });
   for (const [k, list] of Object.entries(CLIPS.footsteps)) list.forEach(u => load(u).then(b => { if (b) BUF.footsteps[k].push(b); }));
   load(CLIPS.kar98Rechamber).then(b => { BUF.kar98Rechamber = b; });
   load(CLIPS.planeFlyby).then(b => { BUF.planeFlyby = b; });
@@ -67,7 +91,7 @@ function loadClips() {
   load(CLIPS.ambientDday).then(b => { if (!b) return; BUF.ambientDday = b; startAmbientDday(); });
   // (they load in any order; the first clip is also kept as BUF.roundIn, the Kar98's single-round click)
   CLIPS.pickupAmmo.forEach((u, i) => load(u).then(b => { if (b) { BUF.pickupAmmo.push(b); if (i === 0) BUF.roundIn = b; } }));
-  CLIPS.shouts.forEach(u => load(u).then(b => { if (b) BUF.shouts.push(b); }));
+  fetch(CLIPS.voice.url).then(r => r.arrayBuffer()).then(b => { SHOUTS.setBytes(b); DEATH_VOICES.setBytes(b); }).catch(() => {});
   CLIPS.convos.forEach(u => load(u).then(b => { if (b) BUF.convos.push(b); }));
   CLIPS.deaths.forEach(u => load(u).then(b => { if (b) BUF.deaths.push(b); }));
 }
@@ -187,6 +211,11 @@ export function playConvoLine(dist) {
   s.connect(g); g.connect(master); s.start();
   return { node: s, length: buf.duration };
 }
+// cuts a voice line off (SFX.shout's result) with a 40 ms fade so it does not click
+export function stopVoice(v) {
+  if (!AC || !v) return;
+  try { v.gain.gain.setTargetAtTime(0, AC.currentTime, 0.01); v.node.stop(AC.currentTime + 0.04); } catch { /* already finished */ }
+}
 export function stopNodes(nodes) { if (!AC) return; nodes.forEach(s => { try { s.stop(); } catch { /* already finished */ } }); }
 // continuous automatic fire: the gun's firing sample (AUTO_SOUND) is chained back to back while the trigger is held, and cuts off
 // as soon as firing stops. A gun with a `first` clip opens with that single shot (heard in full, so a single tap sounds like one
@@ -259,9 +288,10 @@ export function enemyBurst(dist, id = 'mp40') {
 // a distant drifting wail, a dark echo, and occasional low stings
 function startDrone() {
   const t0 = AC.currentTime;
-  const bus = AC.createGain(); bus.gain.setValueAtTime(0.0001, t0); bus.gain.exponentialRampToValueAtTime(0.12, t0 + 8);
+  const bus = AC.createGain(); bus.gain.setValueAtTime(0.0001, t0); bus.gain.exponentialRampToValueAtTime(MUSIC.droneGain, t0 + 8);
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 4;
   bus.connect(lp); lp.connect(master);   // the drone stays at full volume everywhere (not on the background bus)
+  droneLp = lp;   // opens up as the fight grows (setMusic)
   const swell = AC.createOscillator(); swell.frequency.value = 0.05; const swellG = AC.createGain(); swellG.gain.value = 180;
   swell.connect(swellG); swellG.connect(lp.frequency); swell.start(t0);
   // D1 + A1 + D2 with a detuned pair, plus Eb1 for the sinister minor second
@@ -288,6 +318,58 @@ function startDrone() {
     const f = notes[(Math.random() * notes.length) | 0];
     sfxTone(f, f * 0.97, 4.5, 0.12, 'sine');
   }, 14000);
+}
+
+// ---- combat music: a harsh distorted guitar chord (sawtooth pairs through a hard waveshaper, scooped mids, tremolo picking, a
+// little echo) over the drone. Silent until setMusic brings it in; MUSIC in core/config.js
+let droneLp = null, mus = null;
+function startMusic() {
+  const t0 = AC.currentTime, mk = (type, f) => { const b = AC.createBiquadFilter(); b.type = type; b.frequency.value = f; return b; };
+  const pre = AC.createGain(), shaper = AC.createWaveShaper(), trem = AC.createGain(), out = AC.createGain();
+  const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(x * MUSIC.drive) * 0.8; }
+  shaper.curve = curve; shaper.oversample = '2x';
+  const hp = mk('highpass', 85), mid = mk('peaking', 800), lp = mk('lowpass', 3600);
+  mid.gain.value = -7; mid.Q.value = 0.7;
+  out.gain.value = 0; trem.gain.value = 1 - MUSIC.tremDepth * 0.5;
+  pre.connect(shaper); shaper.connect(hp); hp.connect(mid); mid.connect(lp); lp.connect(trem); trem.connect(out); out.connect(master);
+  // tremolo picking: a square wave, softened so each stroke does not click, swings the level
+  const lfo = AC.createOscillator(); lfo.type = 'square'; lfo.frequency.value = MUSIC.tremHz;
+  const soft = mk('lowpass', 70), depth = AC.createGain(); depth.gain.value = 0;
+  lfo.connect(soft); soft.connect(depth); depth.connect(trem.gain); lfo.start(t0);
+  // a dark echo for space
+  const dl = AC.createDelay(1); dl.delayTime.value = 0.37; const fb = AC.createGain(); fb.gain.value = 0.3; const dlp = mk('lowpass', 1800);
+  out.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(master);
+  const oscs = [];
+  const voices = MUSIC.notes.map(([f, from]) => {
+    const g = AC.createGain(); g.gain.value = 0; g.connect(pre);
+    for (const c of [-7, 6]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c; o.connect(g); o.start(t0); oscs.push({ o, c }); }
+    return { g, from };
+  });
+  mus = { out, depth, voices, oscs, k: -1, n: -1, bar: 0, nextBar: 0, shift: 0 };
+}
+// k = combat intensity 0..1 (already eased by the caller), n = soldiers fighting: sets the music's level, harshness and how many notes play
+export function setMusic(k, n) {
+  if (!AC) return;
+  if (!mus) startMusic();
+  const t = AC.currentTime;
+  if (Math.abs(k - mus.k) > 0.005) {
+    mus.k = k;
+    mus.out.gain.setTargetAtTime(MUSIC.gain * k, t, 0.15);
+    mus.depth.gain.setTargetAtTime(MUSIC.tremDepth * 0.5 * Math.min(1, k * 1.5), t, 0.3);
+    if (droneLp) droneLp.frequency.setTargetAtTime(520 + MUSIC.droneOpen * k, t, 0.5);
+  }
+  if (n !== mus.n) {   // notes come in over a second or so, and leave slowly
+    mus.n = n;
+    for (const v of mus.voices) v.g.gain.setTargetAtTime(n >= v.from ? 0.22 : 0, t, n >= v.from ? 0.8 : 3);
+  }
+  // the chord moves through the progression in the bigger fights, and comes home to D when it calms
+  const want = n >= MUSIC.moveFrom && k > 0.3;
+  if (t >= mus.nextBar) {
+    mus.nextBar = t + MUSIC.barT;
+    mus.bar = want ? (mus.bar + 1) % MUSIC.progression.length : 0;
+    const shift = MUSIC.progression[mus.bar] * 100;
+    if (shift !== mus.shift) { mus.shift = shift; for (const { o, c } of mus.oscs) o.detune.setTargetAtTime(c + shift, t, 0.03); }
+  }
 }
 function sfxNoise(o) {
   if (!AC) return;
@@ -338,10 +420,9 @@ export const SFX = {
     }
     playBuf(id === 'k98' ? BUF.kar98Reload : BUF.mp40Reload, 0.9);
   },
-  // German soldier killed: half the time one of the death sounds plays (picked at random)
+  // German soldier killed: one of the death clips, picked at random (combat.js rolls DEATH_CRY_CHANCE)
   death() {
-    if (Math.random() < 0.5 || !BUF.deaths.length) return;
-    playBuf(BUF.deaths[(Math.random() * BUF.deaths.length) | 0], DEATH_GAIN);
+    playBuf(DEATH_VOICES.take(), DEATH_GAIN);
   },
   // Kar98 clip going into the receiver: the first section of the reload sample again
   clipIn() {
@@ -357,10 +438,14 @@ export const SFX = {
     if (playBuf(BUF.kar98Rechamber, 0.9)) return;
     SFX.click(0, 2400); SFX.click(0.18, 1700); SFX.click(0.5, 2000); SFX.click(0.68, 2900);
   },
-  // German callout from a random sample clip, quieter with distance; false if no clip is loaded yet
+  // German callout from a random sample clip, quieter with distance; returns the playing voice (for stopVoice) or null if no clip is ready
   shout(dist) {
-    if (!BUF.shouts.length) return false;
-    return playBuf(BUF.shouts[(Math.random() * BUF.shouts.length) | 0], clamp(0.9 / (1 + dist * 0.12), 0.12, 0.9));
+    const buf = SHOUTS.take();
+    if (!AC || !buf) return null;
+    const s = AC.createBufferSource(), g = AC.createGain();
+    s.buffer = buf; g.gain.value = clamp(0.9 / (1 + dist * 0.12), 0.12, 0.9);
+    s.connect(g); g.connect(master); s.start();
+    return { node: s, gain: g };
   },
   click(d = 0, f = 2600) { sfxNoise({ type: 'bandpass', f0: f, q: 3, dur: 0.05, gain: 0.45, delay: d }); sfxTone(f * 0.4, f * 0.2, 0.03, 0.12, 'square', d); },
   // one footstep on surface 'dirt' | 'wood' | 'concrete' (the level's footsteps areas, world/update.js): a random one of that surface's
@@ -418,6 +503,10 @@ export const SFX = {
   hit() { sfxNoise({ type: 'bandpass', f0: 700, q: 1.5, dur: 0.09, gain: 0.5 }); },
   hurt() { sfxNoise({ f0: 300, f1: 80, dur: 0.18, gain: 0.8 }); sfxTone(110, 50, 0.2, 0.5, 'triangle'); },
   whiz() { sfxTone(2400, 900, 0.12, 0.07, 'sawtooth'); },
+  // melee (player/melee.js, enemies/melee.js): the swish of a swung gun (k < 1 further off), and the blow landing (the punch clip,
+  // MELEE.hitGain; a dull synthesized knock until the clip has loaded)
+  swing(k = 1) { sfxNoise({ type: 'bandpass', f0: 500, f1: 1500, q: 1.4, dur: 0.2, gain: 0.3 * k, attack: 0.06 }); },
+  meleeHit() { if (playBuf(BUF.meleePunch, MELEE.hitGain, 0.96 + Math.random() * 0.08)) return; sfxNoise({ type: 'bandpass', f0: 380, f1: 140, q: 1.2, dur: 0.14, gain: 0.9 }); sfxTone(150, 60, 0.12, 0.55, 'triangle'); },
   ping() { sfxTone(3300, 2600, 0.22, 0.22, 'sine'); sfxTone(5100, 4300, 0.12, 0.08, 'sine'); sfxNoise({ type: 'bandpass', f0: 3800, q: 4, dur: 0.05, gain: 0.3 }); },   // a round glancing off a steel helmet
   thud(dist) { sfxNoise({ f0: 220, f1: 60, dur: 0.22, gain: clamp(0.7 / (1 + dist * 0.08), 0.08, 0.5) }); },
   // a dropped gun hitting the ground: wood and steel knock, a short metallic rattle
