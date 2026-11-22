@@ -1,7 +1,8 @@
-// HUD: drawn each frame into a small canvas (low-res, nearest-neighbour scaled up). All text uses the serif HUD_FONT.
+// HUD: drawn each frame into a small canvas (HUD_RES x the low-res buffer, nearest-neighbour scaled up; coordinates are low-res
+// HUD pixels through the canvas transform set in render/renderer.js resize). All text uses the serif HUD_FONT.
 import { clamp, LOW_H } from '../core/util.js';
 import { S, player } from '../core/state.js';
-import { HUD_FONT, HUD_COL, HUD_RETICLE_ALPHA, HUD_TEXT_SHARP, HUD_DAMAGE_FLASH } from '../core/config.js';
+import { HUD_FONT, HUD_COL, HUD_RETICLE_ALPHA, HUD_TEXT_SHARP, HUD_DAMAGE_FLASH, HUD_RES } from '../core/config.js';
 import { hud } from '../render/renderer.js';
 import { gun, curW } from '../weapons/guns.js';
 
@@ -16,11 +17,13 @@ function sprite(str, s, col) {
   let c = sprites.get(key);
   if (c) return c;
   if (sprites.size > 400) sprites.clear();
-  setFont(s);
-  const w = Math.ceil(hud.measureText(str).width) + 2, h = Math.ceil(fontPx(s) * 1.4);
-  c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.font = hud.font; g.textBaseline = 'top'; g.fillStyle = col; g.fillText(str, 0, 0);
+  // drawn at HUD_RES x the size, so it lands pixel for pixel on the HUD canvas (txt draws it back at HUD-pixel size)
+  const font = Math.round(7.6 * s * HUD_RES) + 'px ' + HUD_FONT;
+  c = document.createElement('canvas');
+  const g = c.getContext('2d', { willReadFrequently: true }); g.font = font;
+  const w = Math.ceil(g.measureText(str).width) + 2 * HUD_RES, h = Math.ceil(fontPx(s) * 1.4) * HUD_RES;
+  c.width = w; c.height = h;   // resizing resets the context state
+  g.font = font; g.textBaseline = 'top'; g.fillStyle = col; g.fillText(str, 0, 0);
   const im = g.getImageData(0, 0, w, h), d = im.data;
   for (let i = 3; i < d.length; i += 4) d[i] = clamp(((d[i] / 255 - 0.5) * HUD_TEXT_SHARP + 0.5) * 255, 0, 255);
   g.putImageData(im, 0, 0);
@@ -29,8 +32,9 @@ function sprite(str, s, col) {
 }
 function txt(str, x, y, s = 1, col = HUD_COL.text, shadow = '#000') {
   x = Math.round(x); y = Math.round(y);
-  if (shadow) hud.drawImage(sprite(str, s, shadow), x + 1, y + 1);
-  hud.drawImage(sprite(str, s, col), x, y);
+  const a = sprite(str, s, col), w = a.width / HUD_RES, h = a.height / HUD_RES;
+  if (shadow) hud.drawImage(sprite(str, s, shadow), x + 1, y + 1, w, h);
+  hud.drawImage(a, x, y, w, h);
 }
 const ctxt = (str, y, s, col, sh) => txt(str, Math.round((S.lowW - textW(str, s)) / 2), y, s, col, sh);
 
@@ -59,12 +63,13 @@ function drawCompass(ox, oy) {
 
 export function drawHUD() {
   hud.clearRect(0, 0, S.lowW, LOW_H);
+  if (S.state === 'edit') return;   // the edit mode draws its own overlay (debug/edit.js)
   const W = S.lowW, H = LOW_H;
   if (S.state === 'title') {
     hud.fillStyle = 'rgba(0,0,0,0.5)'; hud.fillRect(0, H - 78, W, 78);
     ctxt('COURTYARD 1944', 40, 4, HUD_COL.title, '#201808');
     ctxt('Click or press Enter', 118, 2, HUD_COL.text);
-    const lines = ['WASD move - Mouse look - Shift run', 'C crouch - R reload', 'Left click fire - Right click aim', '1 / 2 / 3 / 4 / Q / Wheel - switch weapon', 'F11 fullscreen - Esc pause'];
+    const lines = ['WASD move - Mouse look - Shift run', 'C crouch - R reload', 'Left click fire - Right click aim', '1 / 2 / 3 / 4 / 5 / Q / Wheel - switch weapon', 'F11 fullscreen - Esc pause'];
     lines.forEach((l, i) => ctxt(l, H - 72 + i * 13, 1.3, HUD_COL.dim));
     return;
   }
@@ -98,6 +103,8 @@ export function drawHUD() {
     const ms = String(cw.ammo);
     txt(ms, Math.round(bx - 7 - textW(ms, 3)), by, 3, cw.ammo ? HUD_COL.text : HUD_COL.warn);
   }
+  // ammo picked up from a body (player/pickup.js): a small line above the ammo count
+  if (S.pickT > 0 && !dead) txt(S.pickMsg, Math.round(W - 10 - textW(S.pickMsg, 1.1)), H - 46, 1.1, HUD_COL.dim);
   if (S.messageT > 0 && !dead) ctxt(S.message, 34, 1.4, HUD_COL.text);
   if (dead) {
     hud.fillStyle = 'rgba(90,0,0,' + clamp(S.deadT * 0.5, 0, 0.55).toFixed(3) + ')'; hud.fillRect(0, 0, W, H);

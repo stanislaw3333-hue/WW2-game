@@ -89,13 +89,14 @@ export const nav = {
 export const sneakPoint = { x: -32, z: 10.5 };
 
 // enemy placement. yaw is radians (PI/2 = facing east); patrol = list of [x, z] points or null; type = SOLDIER_TYPES key (enemies/uniforms.js)
-// weapon: 'mp40' for a submachine gun, 'luger' for the pistol; omitted = the type's first weapon (SOLDIER_TYPES), else the Kar98k. grenades: n Stielhandgranaten he throws (ENEMY_GRENADE in core/config.js); omitted = none.
+// weapon: 'mp40' for a submachine gun, 'luger' for the pistol; omitted = the type's first weapon (SOLDIER_TYPES), else the Kar98k. grenades: n Stielhandgranaten he throws (ENEMY_GRENADE in core/config.js); omitted = his AI rating's (ENEMY_SKILL nades: none below 3, 1 at 3-4, 2 at 5-8, 3 at 9, 4 at 10).
+// skill: AI rating 1-10 (ENEMY_SKILL in core/config.js); omitted = his type's (infantry 3, infantryOfficer 4). Below 3 he throws no grenades.
 export const enemies = [
   // two stand east of the radio (RADIO), facing it with their backs to the passage; two stand facing each other in conversation near the south wall; two patrol
   { x: -45.4, z: 1.0,  yaw: -E, patrol: null, officer: false, type: 'infantry', grenades: 1 },
   { x: -45.4, z: 3.2,  yaw: -E, patrol: null, officer: false, type: 'infantry' },
-  { x: -52.0, z: 13.5, yaw: 0.2, patrol: null, officer: false, type: 'infantry', grenades: 1 },   // the pair face each other along a line turned 0.2 rad off z, so the -z one looks away from the passage
-  { x: -51.6, z: 15.46, yaw: Math.PI + 0.2, patrol: null, officer: false, type: 'infantry', grenades: 1 },
+  { x: -52.0, z: 13.5, yaw: 0.2, patrol: null, officer: false, type: 'infantry', grenades: 1, skill: 2 },   // the pair face each other along a line turned 0.2 rad off z, so the -z one looks away from the passage
+  { x: -51.6, z: 15.46, yaw: Math.PI + 0.2, patrol: null, officer: false, type: 'infantry', grenades: 1, skill: 2 },
   // the two walkers take different, crossing routes so they never walk in step or in parallel.
   // Sneak-in rule: at the start nobody may face the passage exit (x -32, z 9..12). Static soldiers' views sway +-0.5 rad round yaw
   // and the view cone is ENEMY_FIRE.coneDeg wide, so keep every yaw (incl. that sway) and every patrol leg 55+ degrees off the exit, unless a wall or crate hides it.

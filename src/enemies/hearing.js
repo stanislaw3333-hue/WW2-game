@@ -1,4 +1,4 @@
-// Hearing: noises the player makes (shots, footsteps, reloads, blasts) make the soldiers within earshot aware.
+// Hearing: noises the player makes (shots, footsteps, reloads, blasts, a grenade landing) make the soldiers within earshot aware.
 // Earshot is HEARING[kind] metres, cut by HEARING.wallMult when no line of sight joins the soldier and the noise.
 import { player, enemies } from '../core/state.js';
 import { HEARING as H } from '../core/config.js';
@@ -15,7 +15,19 @@ export function noise(x, z, radius, y = 1.4) {
     if (d < H.alertWithin) alertEnemy(e); else makeAware(e, player.x, player.z);
   }
 }
-export const gunNoise = auto => noise(player.x, player.z, auto ? H.smg : H.rifle);
+// a grenade g landing: soldiers in earshot know where it lies (e.heardNade, read by enemies/tactics.js checkGrenades) and turn toward
+// it; close ones are alerted by it. Alerted soldiers hear it too
+export function grenadeLandNoise(g) {
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    const d = Math.hypot(e.x - g.p.x, e.z - g.p.z);
+    if (d > H.nadeLand) continue;
+    if (d > H.nadeLand * H.wallMult && !clearLine(e.x, 1.6, e.z, g.p.x, g.p.y + 0.3, g.p.z)) continue;
+    e.heardNade = g;
+    if (d < H.nadeLandAlert) alertEnemy(e); else makeAware(e, g.p.x, g.p.z);
+  }
+}
+export const gunNoise =auto => noise(player.x, player.z, auto ? H.smg : H.rifle);
 export const reloadNoise = () => noise(player.x, player.z, H.reload);
 
 // footsteps: called a few times a second; sprinting is loud, walking quiet, crouching silent

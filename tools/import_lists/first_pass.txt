@@ -1,0 +1,65 @@
+# First pass of the courtyard-assets models (node tools/import_batch.mjs tools/import_lists/first_pass.txt).
+# Sizes: real overall lengths (gun barrels included), plane wingspans, building heights. collide=walls: walk-in buildings and planes.
+# ---------------------------------------------------------------- vehicles
+models/Vehicles/1942-triumph-3hw.zip | triumph_3hw | cat=vehicles length=2.1 tris=12000
+models/Vehicles/aufklarungspanzer-38t-with-37mm-cannon.zip | aufklarer_38t | cat=vehicles length=4.6 tris=12000
+models/Vehicles/bf-109-f-2-messerschmitt.zip | bf109_f2 | cat=vehicles length=9.9 tris=12000 collide=walls
+models/Vehicles/bf-110-luftwaffe.zip | bf110_luftwaffe | cat=vehicles length=16.3 tris=12000 collide=walls
+models/Vehicles/bf-110.zip | bf110 | cat=vehicles length=16.3 tris=12000 collide=walls
+models/Vehicles/citroen-u23-lowpoly-game-ready-model.zip | citroen_u23 | cat=vehicles length=6.0 tris=12000
+models/Vehicles/croatian-bf-109g.zip | bf109_g | cat=vehicles length=9.9 tris=12000 collide=walls
+models/Vehicles/destroyed-car-from-fps-creator-classic.zip | destroyed_car | cat=vehicles length=4.2 tris=12000
+models/Vehicles/flakpanzer-iv-wirbelwind.zip | wirbelwind | cat=vehicles length=5.9 tris=12000
+models/Vehicles/flakpanzer-t34r.zip | flakpanzer_t34 | cat=vehicles length=6.1 tris=12000
+models/Vehicles/free-ww2-canopy-truck-based-on-opel.zip | opel_canopy | cat=vehicles length=6.0 tris=12000
+models/Vehicles/free-ww2-flatbed-truck-based-on-opel.zip | opel_flatbed | cat=vehicles length=6.0 tris=12000
+models/Vehicles/heinkel-he-111-b.zip | he111 | cat=vehicles length=22.6 tris=12000 collide=walls
+models/Vehicles/jagdpanzer-38t-hetzer.zip | hetzer | cat=vehicles length=6.4 tris=12000
+models/Vehicles/jagdtiger-88-cm.zip | jagdtiger_88 | cat=vehicles length=10.6 tris=12000
+models/Vehicles/jagdtiger-tank-destroyer.zip | jagdtiger | cat=vehicles length=10.6 tris=12000
+models/Vehicles/junkers-ju-52.zip | ju52 | cat=vehicles length=29.2 tris=12000 collide=walls
+models/Vehicles/junkers-ju87-stuka.zip | stuka | cat=vehicles length=13.8 tris=12000 collide=walls
+models/Vehicles/low-poly-pzkpfw-i-ausf-a.zip | panzer_1 | cat=vehicles length=4.0 tris=12000
+models/Vehicles/messerschmitt-bf-109-k4-low-poly.zip | bf109_k4 | cat=vehicles length=10.0 tris=12000 collide=walls
+models/Vehicles/old-tractor-ferguson-te20.zip | tractor_te20 | cat=vehicles length=2.9 tris=12000
+models/Vehicles/panther-a-mid-prod.zip | panther_a | cat=vehicles length=8.7 tris=12000
+models/Vehicles/panzer-ii-pzkpfw-ii.zip | panzer_2 | cat=vehicles length=4.8 tris=12000
+models/Vehicles/panzerkampfwagen-v-panther.zip | panther | cat=vehicles length=8.7 tris=12000
+models/Vehicles/pzkpfw-iv.zip | panzer_4 | cat=vehicles length=7.0 tris=12000
+models/Vehicles/sdkfz-222.zip | sdkfz_222 | cat=vehicles length=4.8 tris=12000
+models/Vehicles/sdkfz-25011-with-spzb-41.zip | sdkfz_250 | cat=vehicles length=4.6 tris=12000
+models/Vehicles/stug-iii-sturmi-finland.zip | stug_3 | cat=vehicles length=6.8 tris=12000
+models/Vehicles/tiger-ii-h-konigstiger.zip | tiger_2 | cat=vehicles length=10.3 tris=12000
+models/Vehicles/ww2-field-kitchen-truck-based-on-opel-free.zip | opel_kitchen | cat=vehicles length=6.0 tris=12000
+models/Vehicles/ww2-flak-truck-based-on-opel-free.zip | opel_flak | cat=vehicles length=6.0 tris=12000
+models/Vehicles/ww2-german-panzer.zip | panzer_ww2 | cat=vehicles length=7.0 tris=12000 drop=floor
+models/Vehicles/ww2-polish-truck.zip | polish_truck2 | cat=vehicles length=6.1 tris=12000
+# ---------------------------------------------------------------- army: guns, boxes, defences
+models/Environment/Army/ammo-box.zip | ammo_box | cat=army length=0.7
+models/Environment/Army/anti-aircraft-gun-88-cm-flak-18.zip | flak18 | cat=army length=7.0 tris=12000
+models/Environment/Army/damaged-tank-from-fps-creator-classic.zip | damaged_tank | cat=army length=6.5 tris=12000
+models/Environment/Army/flak-88.zip | flak88 | cat=army length=7.0 tris=12000
+models/Environment/Army/flak37-aa-gun-mit-sdah52.zip | flak37 | cat=army length=4.5 tris=12000
+models/Environment/Army/pak40-75mm-canon-ww2.zip | pak40 | cat=army length=6.2 tris=12000
+models/Environment/Army/sandbag-wall-24mb.zip | sandbag_wall | cat=army length=3.0 tris=8000
+models/Environment/Barracks/german-ww-ii-ammo-box.zip | ammo_box_german | cat=army length=0.75
+# ---------------------------------------------------------------- furniture by building type
+models/Environment/Barracks/dormitory.zip | dormitory | cat=furniture_barracks height=1.8 tris=12000
+models/Environment/House/wooden-bed.zip | wooden_bed | cat=furniture_house length=2.0
+models/Environment/Mansion/bed.zip | bed_mansion | cat=furniture_mansion length=2.1 tris=12000
+models/Environment/Mansion/chair-e-from-fps-creator-classic.zip | chair_e | cat=furniture_mansion height=0.95
+models/Environment/Mansion/old-armchair-textures-comparison.zip | armchair | cat=furniture_mansion height=1.0
+models/Environment/Mansion/table-a-from-fps-creator-classic.zip | table_a | cat=furniture_mansion height=0.78
+# ---------------------------------------------------------------- prefab structures (walk-in: wall collision)
+models/Environment/Army/guard-tower-from-fps-creator-classic.zip | guard_tower | cat=structures height=7.0 collide=walls
+models/Environment/House/double-room-building-from-fps-creator-classic.zip | double_room_fpsc | cat=structures height=4.5 tris=20000 collide=walls
+models/Environment/House/double-room-building.zip | double_room | cat=structures height=4.5 tris=20000 collide=walls
+models/Environment/House/single-room-building-wwii.zip | single_room | cat=structures height=4.0 tris=20000 collide=walls
+models/Environment/Ruins/bombed-farm-buildings-from-fps-creator-classic.zip | bombed_farm | cat=structures height=6.0 tris=20000 collide=walls
+models/Environment/Ruins/burned-out-shed-from-fps-creator-classic.zip | burned_shed | cat=structures height=3.5 tris=20000 collide=walls
+models/Environment/Ruins/burned-out-stable-from-fps-creator-classic.zip | burned_stable | cat=structures height=5.0 tris=20000 collide=walls
+models/Environment/Ruins/french-house-ww2.zip | french_house | cat=structures height=9.0 tris=20000 collide=walls
+models/Environment/Ruins/small-bombed-farm-building.zip | small_bombed_farm | cat=structures height=5.0 tris=20000 collide=walls
+# ---------------------------------------------------------------- street
+models/Environment/Street/light-pole.zip | light_pole | cat=street height=6.0
+models/Environment/Street/street-wall-lamp.zip | wall_lamp | cat=street height=0.6 collide=none

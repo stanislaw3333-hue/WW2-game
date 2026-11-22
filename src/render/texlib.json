@@ -1,0 +1,17 @@
+{
+ "slots": {
+  "concrete": {
+   "file": "Materials/Stone/tex1_128x128_042b1b0b6553f2a1_14.png",
+   "tile": 3,
+   "group": "wall"
+  }
+ },
+ "tags": {
+  "Materials/Stone/tex1_128x128_042b1b0b6553f2a1_14.png": [
+   "concrete",
+   "wall",
+   "grey"
+  ]
+ },
+ "stars": []
+}

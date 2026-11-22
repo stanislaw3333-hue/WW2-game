@@ -24,9 +24,10 @@ export function restartLevel() {
 function resetGame() {
   Object.assign(player, { x: LEVEL.spawn.x, z: LEVEL.spawn.z, y: 0, vy: 0, air: false, yaw: LEVEL.spawn.yaw, pitch: 0, hp: PLAYER.maxHp, hurt: 0, lastHit: -99 });
   for (const w of WEAPONS) { w.ammo = w.mag; w.reserve = w.max; }
+  S.pickT = 0;
   gun.state = 'idle'; gun.t = 0; gun.cool = 0; gun.kick = 0; gun.camKick = 0; gun.thrown = false;
   clearGrenades(); resetGrenadeSquad();
-  enemies.forEach(resetEnemy); refreshEnemyParts(); S.kills = 0; S.courtyardReached = false;
+  enemies.forEach(resetEnemy); refreshEnemyParts(); S.kills = 0; S.courtyardReached = false; S.punchP = S.punchY = S.shake = S.recoilP = S.recoilY = S.settleP = S.settleY = S.fatigue = 0;
   for (const e of enemies) { e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.yaw; }
   say('TRY AGAIN', 2.5);
 }

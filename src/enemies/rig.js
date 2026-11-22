@@ -168,7 +168,12 @@ export function makeRig(parent, look) {
       sign: s === 'R' ? 1 : -1,
     };
   };
-  const rig = { root: bones[0], bones: by, skeleton, meshes, body, face, kit, helmet, cap, look: {}, arms: { R: arm('R'), L: arm('L') } };
+  const leg = s => {
+    const P = s === 'R' ? 'Right' : 'Left', iU = IDX[P + 'UpLeg'], iK = IDX[P + 'Leg'], iF = IDX[P + 'Foot'];
+    return { up: by[P + 'UpLeg'], lo: by[P + 'Leg'], foot: by[P + 'Foot'], L1: REST[iK].distanceTo(REST[iU]), L2: REST[iF].distanceTo(REST[iK]),
+      axU: new V3().subVectors(REST[iK], REST[iU]).normalize(), axL: new V3().subVectors(REST[iF], REST[iK]).normalize() };
+  };
+  const rig = { root: bones[0], bones: by, skeleton, meshes, body, face, kit, helmet, cap, look: {}, arms: { R: arm('R'), L: arm('L') }, legs: { R: leg('R'), L: leg('L') } };
   setLook(rig, look); RIGS.push(rig);
   return rig;
 }
@@ -218,11 +223,15 @@ function basisQuat(out, a, f, u, b) {
 // sets a bone's local rotation so that its world rotation becomes q (world)
 function setWorldQuat(bone, q) { bone.parent.getWorldQuaternion(_pq); bone.quaternion.copy(_pq.invert().multiply(q)); bone.updateMatrixWorld(true); }
 
-// hand target T and elbow pole point P are world positions; twist turns the forearm about its own axis (radians)
-function solveArm(A, T, P, twist, bodyQ) {
-  A.up.updateMatrixWorld(true);
-  A.up.getWorldPosition(vS);
-  const L1 = A.L1, L2 = A.L2 + A.handLen;
+// two-bone IK (world space): bones up -> lo; L2 runs from lo's head to the target point (an arm: wrist + hand to the grip).
+// T: target, P: pole point (the middle joint goes toward it); axU / axL: rest directions of the two bones and restBend the
+// way lo bends at rest, all in body axes (arm: forward, the elbow; leg: back, the knee); twist turns lo about its own axis.
+// w < 1 blends from the pose the bones already have (forward kinematics) toward the solved one.
+const _fkU = new THREE.Quaternion(), _fkL = new THREE.Quaternion(), REST_BACK = new V3(0, 0, -1);
+function solve2(up, lo, L1, L2, axU, axL, restBend, T, P, twist, sign, bodyQ, w = 1) {
+  up.updateMatrixWorld(true);
+  up.getWorldPosition(vS);
+  if (w < 1) { up.getWorldQuaternion(_fkU); lo.getWorldQuaternion(_fkL); }
   vD.subVectors(T, vS); let d = vD.length(); const dm = (L1 + L2) * 0.999;
   if (d > dm) { vD.multiplyScalar(dm / d); d = dm; }
   if (d < 1e-4) return;
@@ -231,23 +240,56 @@ function solveArm(A, T, P, twist, bodyQ) {
   vP.subVectors(P, vS); vP.addScaledVector(vD, -vP.dot(vD));
   if (vP.lengthSq() < 1e-8) vP.set(0, -1, 0);
   vP.normalize();
-  vE.copy(vS).addScaledVector(vD, a1).addScaledVector(vP, h);       // elbow
-  vU.subVectors(vE, vS).normalize();                                  // upper arm direction
-  vV.copy(vS).addScaledVector(vD, d).sub(vE).normalize();             // forearm direction
-  // bend direction: the forearm's lean away from the upper arm; straight arm -> towards the pole
+  vE.copy(vS).addScaledVector(vD, a1).addScaledVector(vP, h);       // elbow / knee
+  vU.subVectors(vE, vS).normalize();                                  // upper bone direction
+  vV.copy(vS).addScaledVector(vD, d).sub(vE).normalize();             // lower bone direction
+  // bend direction: the lower bone's lean away from the upper one; straight -> away from the pole
   vB.copy(vV).addScaledVector(vU, -vV.dot(vU));
   if (vB.lengthSq() < 1e-6) vB.copy(vP).multiplyScalar(-1);
   vB.normalize();
-  // rest frame: arm axis, forward (+z in body space, the way the elbow bends); both in world via the body rotation
-  const ra = vT.copy(A.axis).applyQuaternion(bodyQ), rf = new V3().copy(REST_FWD).applyQuaternion(bodyQ);
+  // rest frame: bone axis and the rest bend direction, both in world via the body rotation
+  const ra = vT.copy(axU).applyQuaternion(bodyQ), rf = new V3().copy(restBend).applyQuaternion(bodyQ);
   // a bone's world rotation at rest is the body's rotation, so the swing (rest -> target, in world) goes on top of it
-  setWorldQuat(A.up, basisQuat(_q, ra, rf, vU, vB).multiply(bodyQ));
-  vN.crossVectors(vU, vB);                                            // elbow hinge stays shared
+  basisQuat(_q, ra, rf, vU, vB).multiply(bodyQ);
+  setWorldQuat(up, w < 1 ? _fkU.slerp(_q, w) : _q);
+  vN.crossVectors(vU, vB);                                            // the hinge stays shared
   const fb = new V3().crossVectors(vN, vV).normalize();
-  basisQuat(_q, ra, rf, vV, fb);
-  if (twist) _q.premultiply(new THREE.Quaternion().setFromAxisAngle(vV, twist * A.sign));
-  setWorldQuat(A.fo, _q.multiply(bodyQ));
+  basisQuat(_q, axL === axU ? ra : new V3().copy(axL).applyQuaternion(bodyQ), rf, vV, fb);
+  if (twist) _q.premultiply(new THREE.Quaternion().setFromAxisAngle(vV, twist * sign));
+  _q.multiply(bodyQ);
+  setWorldQuat(lo, w < 1 ? _fkL.slerp(_q, w) : _q);
 }
+// hand target T and elbow pole point P are world positions; twist turns the forearm about its own axis (radians)
+function solveArm(A, T, P, twist, bodyQ) { solve2(A.up, A.fo, A.L1, A.L2 + A.handLen, A.axis, A.axis, REST_FWD, T, P, twist, A.sign, bodyQ); }
+const _bodyQ = new THREE.Quaternion();
+// arm s ('R' | 'L') onto a world grip point T, elbow toward world point P (after applyStance; e.g. a dead soldier's hands laid on the floor)
+export function solveArmWorld(rig, s, T, P, twist = 0) { rig.root.parent.getWorldQuaternion(_bodyQ); solveArm(rig.arms[s], T, P, twist, _bodyQ); }
+// leg s ('R' | 'L'): ankle onto world point T, knee toward world point P; w blends from the leg's present pose (after applyStance)
+export function solveLeg(rig, s, T, P, w = 1) {
+  const G = rig.legs[s]; rig.root.parent.getWorldQuaternion(_bodyQ);
+  solve2(G.up, G.lo, G.L1, G.L2, G.axU, G.axL, REST_BACK, T, P, 0, 1, _bodyQ, w);
+}
+// lays hand s flat (a dead soldier's hand on the floor): along the forearm's heading, palm down (up: palm up), blended in by k
+const _lq = new THREE.Quaternion(), _lr = new THREE.Quaternion();
+export function layHand(rig, s, k = 1, up = false) {
+  const A = rig.arms[s];
+  A.fo.getWorldPosition(vS); A.hand.getWorldPosition(vE);
+  vD.subVectors(vE, vS); vD.y = 0; if (vD.lengthSq() < 1e-8 || k <= 0) return;
+  _lq.setFromUnitVectors(A.axis, vD.normalize());
+  if (up) _lq.multiply(_lr.setFromAxisAngle(A.axis, Math.PI));
+  if (k < 1) { A.hand.getWorldQuaternion(_fkU); _lq.copy(_fkU.slerp(_lq, k)); }
+  setWorldQuat(A.hand, _lq);
+}
+// sets foot s to world rotation q (e.g. flat on the ground, turned its own way), blended by w from its present rotation
+export function setFootWorld(rig, s, q, w = 1) {
+  const f = rig.legs[s].foot;
+  if (w < 1) { f.getWorldQuaternion(_fkU); q = _fkU.slerp(q, w); }
+  setWorldQuat(f, q);
+}
+// rest measurements of the legs (body space, metres): hip joint, ankle height, hip-to-ankle length
+const iHip = IDX.LeftUpLeg, iKnee = IDX.LeftLeg, iAnk = IDX.LeftFoot;
+export const LEGS = { hipX: REST[iHip].x, hipY: REST[iHip].y, hipZ: REST[iHip].z, ankleY: REST[iAnk].y,
+  len: REST[iKnee].distanceTo(REST[iHip]) + REST[iAnk].distanceTo(REST[iKnee]) };
 
 // ---------------------------------------------------------------- stances
 // A resolved stance (what blend/sample produce) has: gun {pos, rot} | null, hands {R, L} as body-space points,
@@ -324,10 +366,12 @@ export function sampleAnim(anim, t, get) {
 const FINGER_MAX = 1.5, THUMB_MAX = 1.0;
 const _bq = new THREE.Quaternion(), _hp = new V3(), _wp = new V3();
 // poses the whole soldier. rig: makeRig result; gunGroup: the soldier's gun group (placed here); st: a resolved stance.
-// extra: { bones, drop } added on top (walk cycle, flinch, look; drop lowers the hips), applied before the arms are solved.
+// extra: { bones, drop, shiftX } added on top (hip turn, flinch, look; drop lowers the hips, shiftX moves them to his left),
+// applied before the arms are solved. The legs are solved onto planted feet afterwards (enemies/gait.js).
 export function applyStance(rig, gunGroup, st, extra = {}) {
   for (const b of rig.skeleton.bones) b.quaternion.identity();
   rig.root.position.y = REST[0].y - (st.drop || 0) - (extra.drop || 0);   // kneeling lowers the hips (the legs fold under by their bone turns)
+  rig.root.position.x = REST[0].x + (extra.shiftX || 0);
   for (const src of [st.bones, extra.bones || {}]) for (const k in src) {
     const b = rig.bones[k]; if (!b) continue;
     tmpE.set(src[k][0], src[k][1], src[k][2]); b.quaternion.multiply(tmpQ.setFromEuler(tmpE));

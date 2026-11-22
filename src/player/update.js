@@ -2,13 +2,31 @@
 import { V3, clamp, lerp, sstep, inArea } from '../core/util.js';
 import { LEVEL } from '../levels/index.js';
 import { S, say, player, keys } from '../core/state.js';
-import { PLAYER, FIRE, RELOAD, GRENADE, K98_CLIP_IN_T } from '../core/config.js';
+import { PLAYER, FIRE, RELOAD, GRENADE, K98_CLIP_IN_T, K98_SINGLE, AIM_PUNCH as AP, AIM_SWAY as SW, RECOIL, HAND_ACTION as HA, LUGER_TOGGLE } from '../core/config.js';
 import { camera } from '../render/renderer.js';
 import { SFX } from '../audio/audio.js';
 import { G, WEAPONS, gun, curW, lugerToggle } from '../weapons/guns.js';
 import { resolve, groundAt, ceilingAt, STEP } from './collide.js';
 import { fire, startThrow } from './shooting.js';
 import { launchGrenade } from '../effects/grenade.js';
+import { Quaternion } from 'three';
+import { anchor, restHand, holdHand, swapHands } from './hands.js';
+
+// scratch for the viewmodel hands: each hand's own offset and turn at its place (it moves with the part it holds); the axes parts turn about
+const OFF = { right: new V3(), left: new V3(), boltHand: new V3(), clipHand: new V3(), cockHand: new V3() };
+const TURN = { right: new Quaternion(), left: new Quaternion(), boltHand: new Quaternion(), clipHand: new Quaternion(), cockHand: new Quaternion() };
+const AX = new V3(1, 0, 0), AZ = new V3(0, 0, 1), ka = new V3(), ca = new V3();
+const CLIP_OFF = new V3(), ROUND_AT = new V3();   // Kar98 reload: the clip fist's offset from its baked place (on the clip or a round), scratch
+// the hands of gm on one side: grip hand `side` and its action hands `keys`. With no travel on, the grip hand is drawn at its place
+// (+ OFF, turned by TURN) and the action hands are hidden; while hand a travels to hand b (u 0..1) those two are on their way, each
+// heading for its own place + OFF, turned by TURN, and the others are hidden. The caller sets OFF and TURN of every key it names, every frame.
+function poseHands(gm, side, keys, a, b, u) {
+  for (const k of [side, ...keys]) {
+    if (k === a || k === b) continue;
+    if (k === side && !a) holdHand(gm[k], OFF[k], TURN[k]); else restHand(gm[k], false);
+  }
+  if (a && b) swapHands(gm[a], gm[b], u, OFF[a], OFF[b], TURN[a], TURN[b]);
+}
 
 // the surface under the player for his footsteps: the first of the level's `footsteps` entries that matches (default concrete)
 function stepSurface() {
@@ -29,6 +47,14 @@ export function update(dt) {
   gun.swayX = lerp(gun.swayX, clamp(S.mdx * 0.0006 + turn * -0.012, -0.03, 0.03), 1 - Math.exp(-dt * 9));
   gun.swayY = lerp(gun.swayY, clamp(S.mdy * 0.0006, -0.03, 0.03), 1 - Math.exp(-dt * 9));
   S.mdx = S.mdy = 0;
+  // aim knocked by a hit (AIM_PUNCH, enemies/combat.js punchAim): the knock lands over a few frames, the wobble fades
+  const pk = 1 - Math.exp(-dt * AP.snap);
+  player.pitch = clamp(player.pitch + S.punchP * pk, -1.35, 1.35); player.yaw += S.punchY * pk; S.punchP *= 1 - pk; S.punchY *= 1 - pk;
+  S.shake = Math.max(0, S.shake - dt / AP.shakeT);
+  // recoil (RECOIL, player/shooting.js): the kick lands fast, the part that does not stay settles back slower
+  const rk = 1 - Math.exp(-dt * RECOIL.snap), rs = 1 - Math.exp(-dt * RECOIL.settle);
+  player.pitch = clamp(player.pitch + S.recoilP * rk + S.settleP * rs, -1.35, 1.35); player.yaw += S.recoilY * rk + S.settleY * rs;
+  S.recoilP *= 1 - rk; S.recoilY *= 1 - rk; S.settleP *= 1 - rs; S.settleY *= 1 - rs;
   // move
   let mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), mz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   const ml = Math.hypot(mx, mz); if (ml > 0) { mx /= ml; mz /= ml; }
@@ -42,6 +68,7 @@ export function update(dt) {
   resolve(player);
   const moved = Math.hypot(player.x - ox, player.z - oz) / Math.max(dt, 1e-4);
   player.move = lerp(player.move, clamp(moved / 3.3, 0, 1.6), 1 - Math.exp(-dt * 10));
+  S.fatigue = clamp(S.fatigue + (sprint && moved > 2 ? SW.fatigueUp : -SW.fatigueDown) * dt, 0, 1);   // sprinting tires him: the sights sway more (AIM_SWAY)
   // height: player.y is the feet's height (there is no jump). The floor under him (groundAt: raised floors, stairs) can rise by up to STEP
   // and he walks up onto it; when it falls away by no more than STEP (down a stair) he stays on it, further and he drops
   const gy = groundAt(player.x, player.z, player.y), wasDown = !player.air;
@@ -68,8 +95,12 @@ export function update(dt) {
   }
   S.firePressed = false;
   // automatic fire sound runs while the trigger is held and the gun can actually fire
-  SFX.autoFire(w.auto && S.fireHeld && gun.state === 'idle' && w.ammo > 0);
-  let rot = 0, back = 0, cyc = 0, low = 0, mDrop = 0, mRise = 0, mSwap = false, clipOn = false, clipY = 0, press = 0, thr = 0, whip = 0, tog = 0, lAway = 0;
+  SFX.autoFire(w.auto && S.fireHeld && gun.state === 'idle' && w.ammo > 0, w.id);
+  let rot = 0, back = 0, cyc = 0, low = 0, mDrop = 0, mRise = 0, mSwap = false, clipOn = false, clipY = 0, thr = 0, whip = 0, tog = 0;
+  // hands: hand key ha travels to hand key hb (hu 0..1; none when ha is ''); roundOn = a single Kar98 round under the clip fist,
+  // lDown = the left hand down with the magazines, pull = the cocking knob held back, togHand = the toggle where the hand holds it, away = the hand dropping away
+  let ha = '', hb = '', hu = 0, roundOn = false, lDown = 0, pull = 0, togHand = 0, away = 0;
+  CLIP_OFF.set(0, 0, 0);
   if (gun.state === 'switch') {
     const t = gun.t;
     low = t < 0.26 ? sstep(0, 0.24, t) : 1 - sstep(0.28, 0.52, t);
@@ -91,46 +122,80 @@ export function update(dt) {
       const t = gun.t, p = t - dt, R = RELOAD.luger;
       if (p <= 1e-6) gun.open = w.ammo === 0;   // reloading an empty gun: the toggle stays up until it is cocked
       if (p < R.magT && t >= R.magT) SFX.pistolMag();
-      // old magazine slides out of the grip, the left hand brings the fresh one up into it, then drops away before the toggle is cocked
+      // old magazine slides out of the grip, the left hand brings the fresh one up into it
       // timed to the clip: it drops on the out click, seats on the in click (refillT)
       mDrop = sstep(R.magT + 0.15, R.magT + 0.45, t); mSwap = t >= R.magT + 0.5; mRise = sstep(R.magT + 0.6, R.refillT, t);
-      lAway = sstep(R.refillT + 0.05, R.cockT, t);
       if (p < R.refillT && t >= R.refillT) { const n = Math.min(w.mag - w.ammo, w.reserve); w.ammo += n; w.reserve -= n; }
       if (p < R.cockT && t >= R.cockT) SFX.pistolCock();
       // cocking: the knee is pulled up into the triangle (or is already up), let go, and it snaps back flat, on the clip's two sounds
       tog = Math.max(t < R.cockT && gun.open ? 1 : 0, sstep(R.cockT, R.cockT + 0.15, t) - sstep(R.cockT + 0.34, R.cockT + 0.42, t));
+      // left hand: from the seated magazine up to the toggle, closing over its knobs palm down (the cock hand); it pulls the knee up,
+      // lets go (the hand stays up as the toggle snaps shut) and drops away out of sight before the reload ends
+      ha = 'left'; hb = 'cockHand'; hu = sstep(R.refillT + 0.02, R.cockT - 0.03, t);
+      togHand = t < R.cockT + 0.34 ? tog : 1;
+      away = sstep(R.cockT + 0.45, R.endT - 0.05, t);
       if (t > R.endT) gun.state = 'idle';
     }
   } else if (!w.auto) {
     if (gun.state === 'fire') {
       const u = clamp((gun.t - 0.3) / 0.85, 0, 1); [rot, back] = boltCycle(u); cyc = Math.sin(u * Math.PI);
+      // the right hand leaves the grip for the bolt knob (closing round it palm up: the bolt hand), works the bolt and goes back
+      ha = 'right'; hb = 'boltHand'; hu = sstep(0.18, 0.3, gun.t) - sstep(1.1, 1.19, gun.t);
       const p = gun.t - dt;
       if (p < 0.32 && gun.t >= 0.32) SFX.bolt();
       if (p < 0.5 && gun.t >= 0.5) { G.brass.visible = true; G.brassLife = 0.5; G.brass.scale.setScalar(1); G.brass.position.copy(w.m.root.position).add(new V3(0.03, 0.06, 0.05)); G.brassV.set(0.9 + Math.random() * 0.4, 1.3, 0.2); }
       if (gun.t > FIRE.rifleCycleT) gun.state = 'idle';
     } else if (gun.state === 'reload') {
-      const t = gun.t, p = t - dt;
-      low = sstep(0, 0.35, t) - sstep(2.3, 2.65, t);
-      rot = sstep(0.35, 0.5, t) - sstep(1.95, 2.1, t); back = sstep(0.5, 0.7, t) - sstep(1.75, 1.95, t);
-      // the reload sample (started in tryReload) carries the mechanical sounds; only the refill happens here
-      if (p < RELOAD.k98.refillT && t >= RELOAD.k98.refillT) { const n = Math.min(w.mag - w.ammo, w.reserve); w.ammo += n; w.reserve -= n; }
-      if (p < K98_CLIP_IN_T && t >= K98_CLIP_IN_T) SFX.clipIn();
-      // stripper clip: hand brings it down onto the open receiver, rounds drop in, clip is discarded
-      clipOn = t > 0.7 && t < 1.38;
-      clipY = 0.13 - sstep(0.75, 1.05, t) * 0.083;
-      press = sstep(0.75, 1.05, t) - sstep(1.2, 1.38, t);
-      if (t > RELOAD.k98.endT) gun.state = 'idle';
+      // n = rounds pressed in one at a time (0: the whole stripper clip, the magazine was empty); Tb = the bolt starts forward
+      // (player/shooting.js tryReload). The reload sample (started there) carries the bolt sounds, its second part at Tb.
+      const t = gun.t, p = t - dt, n = gun.rounds, Tb = gun.closeT;
+      low = sstep(0, 0.35, t) - sstep(Tb + 0.55, Tb + 0.9, t);
+      rot = sstep(0.35, 0.5, t) - sstep(Tb + 0.2, Tb + 0.35, t); back = sstep(0.5, 0.7, t) - sstep(Tb, Tb + 0.2, t);
+      // right hand: grip -> bolt knob, palm up (opens the bolt) -> over the receiver, palm down, bringing the stripper clip or the rounds
+      // (presses them down) -> bolt knob (shuts the bolt) -> grip
+      if (t < 0.7) { ha = 'right'; hb = 'boltHand'; hu = sstep(0.15, 0.33, t); }
+      else if (t < Tb - 0.35) { ha = 'boltHand'; hb = 'clipHand'; hu = sstep(0.7, 0.79, t); }
+      else if (t < Tb + 0.37) { ha = 'clipHand'; hb = 'boltHand'; hu = sstep(Tb - 0.35, Tb - 0.15, t); }
+      else { ha = 'boltHand'; hb = 'right'; hu = sstep(Tb + 0.37, Tb + 0.55, t); }
+      if (!n) {
+        if (p < RELOAD.k98.refillT && t >= RELOAD.k98.refillT) { const k = Math.min(w.mag - w.ammo, w.reserve); w.ammo += k; w.reserve -= k; }
+        if (p < K98_CLIP_IN_T && t >= K98_CLIP_IN_T) SFX.clipIn();
+        // stripper clip: it comes in under the fist as the fist takes over, is pressed down onto the open receiver, the rounds drop in,
+        // the fist lifts off and the clip is discarded
+        clipOn = t > 0.745 && t < 1.38;
+        clipY = 0.13 - sstep(0.79, 1.08, t) * 0.083;
+        CLIP_OFF.set(0, clipY - 0.13 + sstep(1.2, 1.38, t) * 0.025, 0);
+      } else {
+        // one round at a time (K98_SINGLE): each cycle the fist brings a round in over the open receiver (the first straight from the
+        // bolt knob, the others from down by his belt), presses it down into the magazine (one more round in) and goes back for the next;
+        // after the last it lifts a little and goes to the bolt
+        const K = K98_SINGLE, i = clamp(Math.floor((t - K.startT) / K.roundT), 0, n - 1), tau = t - K.startT - i * K.roundT, last = i === n - 1;
+        const a = i === 0 ? 1 : sstep(0, 0.14, tau), pr = sstep(0.16, 0.28, tau), aw = last ? 0 : sstep(0.32, K.roundT, tau);
+        // over the receiver the round's top is 0.023 below where the fist was baked (the top of the stripper clip), pressed in 0.022 lower
+        const oy = -0.023 - 0.022 * pr + (last ? sstep(0.3, 0.42, tau) * 0.02 : 0);
+        CLIP_OFF.fromArray(HA.k98Fetch).lerp(ROUND_AT.set(0, oy, 0), a).lerp(ROUND_AT.fromArray(HA.k98Fetch), aw);
+        roundOn = tau < 0.28 && (i > 0 || t > 0.745);
+        if (tau - dt < 0.28 && tau >= 0.28 && w.reserve > 0 && w.ammo < w.mag) { w.ammo++; w.reserve--; SFX.roundIn(); }
+      }
+      if (t > Tb + 0.9) gun.state = 'idle';
     }
   } else {
+    // MP40 and StG 44: the cocking handle slides back on each round; the same magazine swap, timed by RELOAD[id]
     back = gun.boltT / 0.1;
     if (gun.state === 'reload') {
-      const t = gun.t, p = t - dt;
-      low = sstep(0, 0.3, t) - sstep(1.95, 2.3, t);
+      const t = gun.t, p = t - dt, R = RELOAD[w.id];
+      low = sstep(0, 0.3, t) - sstep(R.raiseT[0], R.raiseT[1], t);
       // magazine swap: old magazine drops out, the fresh one rises into the well, then the bolt is charged
-      mDrop = sstep(0.35, 0.8, t); mRise = sstep(0.9, 1.3, t); mSwap = t >= 0.9;   // the fresh magazine stays in until the reload ends (then the rest one is back at its place)
-      if (p < RELOAD.mp40.refillT && t >= RELOAD.mp40.refillT) { const n = Math.min(w.mag - w.ammo, w.reserve); w.ammo += n; w.reserve -= n; }
-      if (p < RELOAD.mp40.chargeT && t >= RELOAD.mp40.chargeT) gun.boltT = 0.1;
-      if (t > RELOAD.mp40.endT) gun.state = 'idle';
+      mDrop = sstep(R.dropT[0], R.dropT[1], t); mRise = sstep(R.riseT[0], R.riseT[1], t); mSwap = t >= R.riseT[0];   // the fresh magazine stays in until the reload ends (then the rest one is back at its place)
+      if (p < R.refillT && t >= R.refillT) { const n = Math.min(w.mag - w.ammo, w.reserve); w.ammo += n; w.reserve -= n; }
+      // left hand: down with the old magazine, back up with the fresh one, then to the cocking knob (a fist, palm up: the cock hand),
+      // pulls it back on the cocking sound (pullT), lets go at chargeT (the bolt snaps forward) and goes back to the magazine housing
+      lDown = mDrop * (1 - mRise);
+      ha = 'left'; hb = 'cockHand'; hu = sstep(R.pullT[0] - 0.24, R.pullT[0] - 0.06, t) - sstep(R.chargeT + 0.05, R.chargeT + 0.23, t);
+      pull = t < R.chargeT ? sstep(R.pullT[0], R.pullT[1], t) : 1;
+      if (t < R.chargeT) back = Math.max(back, pull);
+      if (p < R.chargeT && t >= R.chargeT) gun.boltT = 0.1;
+      if (t > R.endT) gun.state = 'idle';
     }
   }
   const cw = curW(), gm = cw.m;
@@ -166,20 +231,42 @@ export function update(dt) {
     const MY = -0.82, MZ = 0.58, out = 0.2;
     gm.mag.position.set(0, mDrop * out * MY, mDrop * out * MZ); gm.mag.visible = !mSwap;
     gm.magNew.visible = mSwap; gm.magNew.position.set(0, (1 - mRise) * out * MY, (1 - mRise) * out * MZ);
-    gm.left.position.set(-lAway * 0.05, -lAway * 0.25, lAway * 0.05);
+    // the cock hand rides on the toggle knobs: carried round the rear link's frame pin (B) as the knee comes up, turning part of the way
+    // with the link, then away. The left hand with the magazine rides in magNew (at its place once the magazine is in)
+    const B = gm.toggle.B, th = togHand * LUGER_TOGGLE.lift, c = Math.cos(th), s = Math.sin(th);
+    anchor(gm.cockHand, ka); const dy = ka.y - B[1], dz = ka.z - B[2];
+    OFF.cockHand.set(HA.lugerAway[0] * away, dy * c - dz * s - dy + HA.lugerAway[1] * away, dy * s + dz * c - dz + HA.lugerAway[2] * away);
+    TURN.cockHand.setFromAxisAngle(AX, th * HA.lugerToggleTurn);
+    OFF.left.set(0, 0, 0); TURN.left.identity();
+    poseHands(gm, 'left', ['cockHand'], ha, hb, hu);
   } else if (!cw.auto) {
     gm.bolt.rotation.z = rot * 1.45; gm.bolt.position.z = -0.045 + back * 0.085;
-    const hw = gun.state === 'fire' ? sstep(0.18, 0.32, gun.t) - sstep(1.02, 1.18, gun.t) : 0;
-    // the right hand moves from its rest grip onto the bolt knob (about 0.05 right, 0.05 up, 0.2 forward of the rest hand) and rides back with the bolt
-    gm.right.position.set(0.046 * hw, (0.049 + rot * 0.035) * hw, (-0.195 + back * 0.085) * hw);
-    gm.right.position.y -= press * 0.035;                             // right hand presses the clip in
-    gm.clip.visible = clipOn; gm.clip.position.y = clipY;
+    // the bolt fist rides on the knob: carried round the bolt's axis as the handle lifts (turning part of the way with it) and back with the bolt
+    const bp = gm.bolt.position, th = rot * 1.45, c = Math.cos(th), s = Math.sin(th);
+    anchor(gm.boltHand, ka); const kx = ka.x - bp.x, ky = ka.y - bp.y;
+    OFF.boltHand.set(kx * c - ky * s - kx, kx * s + ky * c - ky, back * 0.085);
+    TURN.boltHand.setFromAxisAngle(AZ, th * HA.k98BoltTurn);
+    OFF.clipHand.copy(CLIP_OFF); TURN.clipHand.identity();   // the clip fist on the top of the clip (baked at clipY 0.13) or of a round
+    OFF.right.set(0, 0, 0); TURN.right.identity();
+    poseHands(gm, 'right', ['boltHand', 'clipHand'], ha, hb, hu);
+    // the clip or the round under the fist (ca = where the fist's anchor is now): on the fist's way in it is carried with the fist,
+    // then pressed down with it
+    const g = gm.clipHand; anchor(g, ka); ca.copy(ka).applyQuaternion(g.quaternion).add(g.position);
+    gm.clip.visible = clipOn; gm.clip.position.set(0, clipY, 0);
+    if (clipOn) gm.clip.position.add(ca).sub(ka).sub(OFF.clipHand);
+    gm.round.visible = roundOn; gm.round.position.set(ca.x, ca.y - 0.006, ca.z);   // its top under the curled fingers (6 mm radius)
   } else {
     gm.bolt.position.z = back * 0.08;   // the baked bolt (slide) rests at its model position and slides back on each shot
     gm.mag.position.y = -mDrop * 0.35; gm.mag.rotation.x = mDrop * 0.3; gm.mag.visible = !mSwap;
     gm.magNew.visible = mSwap; gm.magNew.position.y = -0.35 + mRise * 0.35;
-    gm.left.position.set(0, -mDrop * 0.16, mDrop * 0.03);
+    // left hand down with the magazines; the cock fist on the cocking knob, back with it while it is pulled
+    OFF.left.set(0, -lDown * 0.16, lDown * 0.03); TURN.left.identity();
+    OFF.cockHand.set(0, 0, pull * 0.08); TURN.cockHand.identity();
+    poseHands(gm, 'left', ['cockHand'], ha, hb, hu);
   }
+  // hand tuning (debug/handtune.js, ?test): the action hand being tuned is drawn at its place instead of its grip hand
+  const ht = S.handTune && gm[S.handTune];
+  if (ht && ht.userData.key !== 'L' && ht.userData.key !== 'R') { restHand(ht); if (gm[ht.userData.side]) gm[ht.userData.side].visible = false; }
   gm.flash.visible = gm.flash2.visible = gun.flash > 0;
   if (G.brassLife > 0) { G.brassLife -= dt; G.brassV.y -= 9 * dt; G.brass.position.addScaledVector(G.brassV, dt); G.brass.rotation.x += dt * 20; G.brass.rotation.z += dt * 13; if (G.brassLife <= 0) G.brass.visible = false; }
 
@@ -192,6 +279,10 @@ export function update(dt) {
   // camera
   const eye = lerp(1.68, 1.05, player.crouch) + player.y + Math.abs(Math.sin(player.bob)) * 0.045 * player.move;
   camera.position.set(player.x, eye, player.z);
-  camera.rotation.set(player.pitch + gun.camKick * gun.camKick * 0.035, player.yaw, Math.cos(player.bob) * 0.004 * player.move);
+  const wob = S.shake * S.shake * AP.wobble;   // the wobble after a hit moves the view, so it moves where shots go too
+  // the sights drift while aiming (AIM_SWAY): more when tired, hurt or walking, less crouched; it moves the view, so it moves where shots go
+  const sw = a * SW.base * (1 + SW.sprint * S.fatigue) * (1 + SW.hurt * (1 - player.hp / PLAYER.maxHp)) * (1 + SW.walk * Math.min(1, player.move)) * lerp(1, SW.crouch, player.crouch);
+  const t = S.time, swP = sw * (Math.sin(t * 1.3) + 0.6 * Math.sin(t * 0.71 + 2)) / 1.6, swY = sw * (Math.sin(t * 0.9 + 1) + 0.6 * Math.sin(t * 1.97)) / 1.6;
+  camera.rotation.set(player.pitch + gun.camKick * gun.camKick * 0.035 + wob * Math.sin(t * 9.1) + swP, player.yaw + wob * Math.sin(t * 6.7 + 1.3) + swY, Math.cos(player.bob) * 0.004 * player.move);
   camera.fov = lerp(62, cw.fov, a);
 }

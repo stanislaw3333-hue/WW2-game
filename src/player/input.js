@@ -21,6 +21,7 @@ addEventListener('keydown', e => {
   else if (S.state === 'play' && e.code === 'Digit2') S.wantW = 1;
   else if (S.state === 'play' && e.code === 'Digit3') S.wantW = 2;
   else if (S.state === 'play' && e.code === 'Digit4') S.wantW = 3;
+  else if (S.state === 'play' && e.code === 'Digit5') S.wantW = 4;
   else if (S.state === 'play' && e.code === 'KeyQ') S.wantW = (gun.w + 1) % WEAPONS.length;
   else if (S.state === 'play' && (e.code === 'KeyP' || e.code === 'Escape')) { S.state = 'pause'; document.exitPointerLock && document.exitPointerLock(); }
 });
@@ -28,12 +29,13 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; S.fireHeld = S.adsHeld = false; });
 let lastMv = 0;
 addEventListener('mousemove', e => {
-  if (!(document.pointerLockElement || S.noLock) || S.state !== 'play') return;
+  if (!(document.pointerLockElement || S.noLock) || (S.state !== 'play' && S.state !== 'edit')) return;
   const m = Math.max(Math.abs(e.movementX), Math.abs(e.movementY));
   if (m > PLAYER.mouseSpike && m > lastMv * PLAYER.spikeMult) { lastMv = m; return; }   // a lone bogus jump: drop it (a sustained fast flick passes from the next event)
   lastMv = m; S.mdx += e.movementX; S.mdy += e.movementY;
 });
 addEventListener('mousedown', e => {
+  if (S.state === 'edit') return;   // debug/edit.js handles the mouse while editing
   if (S.state === 'pause' && resetButtonAt(e.clientX, e.clientY)) { restartLevel(); return; }
   if (S.state === 'pause' && godButtonAt(e.clientX, e.clientY)) { S.god = !S.god; return; }
   if (S.state !== 'play') { start(); return; }

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "courtyard",
+  "ground": "grass",
+  "bounds": {
+    "x0": -69,
+    "x1": 158,
+    "z0": -60,
+    "z1": 28
+  },
+  "shapes": [
+    {"id":"s1","type":"point","kind":"spawn","x":148,"z":-49,"rot":-1.571},
+    {"id":"s2","type":"point","kind":"enemy","x":119,"z":-26,"rot":-1.571,"soldier":"infantry"},
+    {"id":"s3","type":"point","kind":"enemy","x":119,"z":-24.5,"rot":-1.571,"soldier":"infantry"}
+  ]
+}

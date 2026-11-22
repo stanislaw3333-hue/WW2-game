@@ -4,11 +4,13 @@
 //   low cover  - his eye is hidden kneeling (ENEMY_TACTICS.hideH) but clear standing (standH): kneel to hide, stand to shoot
 //   high cover - hidden even standing; he steps `peek` m sideways and leans out to shoot (lean = +1 his left, -1 his right)
 //   blind      - hidden but he cannot shoot from it (used only when nothing else is near)
+// High cover he can lean out of on both sides keeps the other side in `alt` (a rated soldier swaps sides: ENEMY_SKILL.from.peekSwap).
 import { boxes, circles, player, enemies } from '../core/state.js';
-import { ENEMY_TACTICS as T } from '../core/config.js';
+import { ENEMY_TACTICS as T, ENEMY_PATH, ENEMY_SKILL as SK } from '../core/config.js';
 import { camera } from '../render/renderer.js';
 import { clearLine, seesPlayerFrom, walkable, segHitsBox, segHitsCircle } from './sight.js';
 import { zoneOf } from './nav.js';
+import { routeLength, findPath } from './path.js';
 
 const BODY_R = 0.36;   // soldier collision radius (player/collide.js)
 let POINTS = null, builtFor = -1;
@@ -51,11 +53,12 @@ function evaluate(c) {
   if (seesPlayerFrom(c.x, c.z, T.standH)) return { x: c.x, z: c.z, low: true, px: c.x, pz: c.z, lean: 0 };
   // high cover: step out to one side (his left = (fz, -fx) when facing f) and lean round it
   const fx = player.x - c.x, fz = player.z - c.z, fl = Math.hypot(fx, fz) || 1, lx = fz / fl, lz = -fx / fl;
-  const first = Math.random() < 0.5 ? 1 : -1;
+  const first = Math.random() < 0.5 ? 1 : -1, sides = [];
   for (const s of [first, -first]) {
     const px = c.x + lx * s * T.peek, pz = c.z + lz * s * T.peek;
-    if (free(px, pz) && walkable(c.x, c.z, px, pz, 0.25) && seesPlayerFrom(px, pz, T.standH)) return { x: c.x, z: c.z, low: false, px, pz, lean: s };
+    if (free(px, pz) && walkable(c.x, c.z, px, pz) && seesPlayerFrom(px, pz, T.standH)) sides.push({ px, pz, lean: s });
   }
+  if (sides.length) return { x: c.x, z: c.z, low: false, ...sides[0], alt: sides[1] || null };
   return { x: c.x, z: c.z, low: false, px: c.x, pz: c.z, lean: 0, blind: true };
 }
 // does soldier e's chosen cover still hide him from the player?
@@ -66,6 +69,16 @@ export function coverHolds(e) {
   return !clearLine(c.x, c.low ? T.hideH : T.standH, c.z, ey.x, ey.y, ey.z);   // high cover: he hides standing
 }
 
+// share of the way from soldier e to point c (straight, or his route round things) that the player can see, sampled every 2 m at chest height
+function seenAlong(e, c) {
+  const pts = [{ x: e.x, z: e.z }, ...(walkable(e.x, e.z, c.x, c.z) ? [c] : findPath(e.x, e.z, c.x, c.z, 3000) || [c])], ey = camera.position;
+  let n = 0, seen = 0;
+  for (let k = 1; k < pts.length; k++) {
+    const a = pts[k - 1], b = pts[k], m = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / 2));
+    for (let i = 1; i <= m; i++) { const t = i / m; n++; if (clearLine(a.x + (b.x - a.x) * t, 1.2, a.z + (b.z - a.z) * t, ey.x, ey.y, ey.z)) seen++; }
+  }
+  return n ? seen / n : 0;
+}
 // picks cover for soldier e. mode: 'any' (best nearby), 'advance' (closer to the player than he is now, or a new spot),
 // 'flank' (toward e.flankBearing, the bearing from the player he is swinging round to). Returns a cover object or null.
 export function chooseCover(e, mode) {
@@ -88,11 +101,14 @@ export function chooseCover(e, mode) {
     cands.push([s, c]);
   }
   cands.sort((a, b) => b[0] - a[0]);
-  let blind = null, tried = 0;
+  let blind = null, tried = 0, routed = 0;
+  // he can run to it straight, or round something by a route not much longer (a few short routes per search at most)
+  const reach = c => walkable(e.x, e.z, c.x, c.z) || (routed++ < 4 && routeLength(e.x, e.z, c.x, c.z, 3000) < Math.hypot(c.x - e.x, c.z - e.z) * ENEMY_PATH.coverDetour + 2);
   for (const [, c] of cands) {
     if (tried >= 10) break;
-    if (claimed(c, e) || !walkable(e.x, e.z, c.x, c.z)) continue;
+    if (claimed(c, e) || !reach(c)) continue;
     tried++;
+    if (mode === 'flank' && e.sk.hiddenFlank && seenAlong(e, c) > SK.hiddenFlankMax) continue;   // an elite flanks only out of the player's sight
     const ev = evaluate(c);
     if (!ev) continue;
     if (!ev.blind) return ev;

@@ -28,9 +28,11 @@ export async function smoke(g) {
   const s = g.enemies.find(o => o.alive && o.alert);
   if (s) {
     Object.assign(g.player, { x: g.level.spawn.x, z: g.level.spawn.z });
-    const d = () => Math.hypot(s.x - g.player.x, s.z - g.player.z), d0 = d();
-    await w8(3500);   // he first notices the player is gone (a second or so) before he follows
-    ok('nav', d() < d0 - 2, `${d0.toFixed(1)} m -> ${d().toFixed(1)} m`);
+    // distance along the walking route (enemies/path.js), so going round a prop counts as closing in
+    const d = () => g.path.routeLength(s.x, s.z, g.player.x, g.player.z), d0 = d();
+    let d1 = d0;
+    for (let t = 0; t < 10000 && d1 > d0 - 2; t += 250) { await w8(250); d1 = d(); }   // he first notices the player is gone, may sit in cover a while (up to ENEMY_TACTICS.noLosAdvanceT x 2), then follows
+    ok('nav', d1 < d0 - 2, `${d0.toFixed(1)} m -> ${d1.toFixed(1)} m (route)`);
   }
   g.hurt(500); await w8(200);
   ok('death', g.state === 'dead', g.state);

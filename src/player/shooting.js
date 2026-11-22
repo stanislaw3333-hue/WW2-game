@@ -1,8 +1,8 @@
 // Firing and reloading: spread, hit resolution against enemies, targets and the level, and the gunfire alert.
 import * as THREE from 'three';
 import { V3, lerp } from '../core/util.js';
-import { FIRE, ENEMY_SUPPRESS } from '../core/config.js';
-import { S, player, enemies, enemyParts, shootables } from '../core/state.js';
+import { FIRE, ENEMY, ENEMY_SUPPRESS, AIM_PUNCH, RECOIL, K98_SINGLE, K98_RELOAD_COCK_T } from '../core/config.js';
+import { S, enemies, enemyParts, shootables } from '../core/state.js';
 import { scene, camera } from '../render/renderer.js';
 import { M } from '../render/materials.js';
 import { SFX } from '../audio/audio.js';
@@ -12,25 +12,36 @@ import { gunNoise, reloadNoise } from '../enemies/hearing.js';
 import { spawnParts, placeDecal } from '../effects/fx.js';
 
 const ray = new THREE.Raycaster(); ray.far = 200;
-const tmpN = new V3(), tmpP = new V3();
+const tmpN = new V3(), tmpP = new V3(), tmpH = new V3();
 
 export function fire() {
   const w = curW(), m = w.m;
+  // full-auto burst: rounds since the last pause (RECOIL.burstGap); control drops as it grows
+  S.burstN = w.auto && S.time - S.lastShotT < RECOIL.burstGap ? S.burstN + 1 : 0;
   w.ammo--; gun.flash = w.auto ? 0.05 : 0.075; S.lastShotT = S.time;
   if (w.auto) {
-    gun.cool = FIRE.autoCooldown; gun.kick = Math.min(1, gun.kick + 0.55); gun.camKick = Math.max(gun.camKick, 0.5); gun.boltT = 0.1;
-    player.pitch = Math.min(1.35, player.pitch + FIRE.autoClimb * (1 + gun.heat)); player.yaw += (Math.random() - 0.5) * 0.007;
+    gun.cool = w.cooldown || FIRE.autoCooldown; gun.kick = Math.min(1, gun.kick + 0.55); gun.camKick = Math.max(gun.camKick, 0.5); gun.boltT = 0.1;
     G.brass.visible = true; G.brassLife = 0.4; G.brass.scale.setScalar(0.4); G.brass.position.copy(m.root.position).add(tmpP.set(0.03, 0.04, -0.1)); G.brassV.set(0.9 + Math.random() * 0.5, 1.1, 0.1);
-    if (!SFX.autoFireReady()) SFX.smg();   // fallback only: the held-trigger loop plays the MP40 sound otherwise
+    if (!SFX.autoFireReady(w.id)) SFX.smg(w.id);   // fallback only: the held-trigger loop plays the gun's firing sound otherwise
   } else if (w.kind === 'pistol') {
     // semi-automatic: no fire state, the next click fires once the cooldown has run; the toggle snaps up and the case flies out of the top
     gun.cool = FIRE.pistolCooldown; gun.kick = 1; gun.camKick = 0.6; gun.boltT = FIRE.pistolToggleT; SFX.pistol();
     G.brass.visible = true; G.brassLife = 0.45; G.brass.scale.setScalar(0.4); G.brass.position.copy(m.root.position).add(tmpP.set(0.01, 0.04, 0.0)); G.brassV.set(0.7 + Math.random() * 0.4, 1.5, 0.2);
   } else { gun.state = 'fire'; gun.t = 0; gun.kick = 1; gun.camKick = 1; SFX.shot(); }
+  // recoil the view keeps (RECOIL): kicked up and to one side, part of it settles back (player/update.js applies both);
+  // harder from the hip, and in a long full-auto burst it grows and settles back less
+  const rc = RECOIL[w.id], burst = rc && rc.burstFull ? Math.min(1, S.burstN / rc.burstFull) : 0;
+  if (rc) {
+    const hip = lerp(RECOIL.hip, 1, gun.ads);
+    const up = (rc.up[0] + Math.random() * (rc.up[1] - rc.up[0])) * (w.auto ? 1 + gun.heat : 1) * hip * (1 + (rc.burstUp || 0) * burst);
+    const side = (Math.random() * 2 - 1) * rc.side * hip * (1 + (rc.burstSide || 0) * burst);
+    const keep = lerp(rc.keep, rc.burstKeep ?? rc.keep, burst), keepSide = lerp(rc.keepSide ?? rc.keep, rc.burstKeep ?? rc.keep, burst);
+    S.recoilP += up; S.recoilY += side; S.settleP -= up * (1 - keep); S.settleY -= side * (1 - keepSide);
+  }
   m.flash.rotation.z = Math.random() * 6.28; m.flash.scale.setScalar(0.8 + Math.random() * 0.5);
   const frame = (Math.random() * FLASH_FRAMES) | 0; setFlashFrame(m.flash, frame); setFlashFrame(m.flash2, frame);
-  const spread = w.auto ? lerp(FIRE.autoSpreadHip, FIRE.autoSpreadAds, gun.ads) * (1 + gun.heat * FIRE.heatSpread)
-    : w.kind === 'pistol' ? lerp(FIRE.pistolSpreadHip, FIRE.pistolSpreadAds, gun.ads) : FIRE.rifleSpreadHip * (1 - gun.ads);
+  const spread = (w.auto ? lerp(FIRE.autoSpreadHip, FIRE.autoSpreadAds, gun.ads) * (1 + gun.heat * FIRE.heatSpread) * (1 + (rc?.burstSpread || 0) * burst)
+    : w.kind === 'pistol' ? lerp(FIRE.pistolSpreadHip, FIRE.pistolSpreadAds, gun.ads) : FIRE.rifleSpreadHip * (1 - gun.ads)) + AIM_PUNCH.spread * S.shake * S.shake;   // shaken by a hit: wider
   if (w.auto) gun.heat = Math.min(1, gun.heat + FIRE.heatPerShot);
   gunNoise(w.auto);   // soldiers within earshot (HEARING) become aware
   scene.updateMatrixWorld();
@@ -44,8 +55,20 @@ export function fire() {
     tmpN.copy(h.face.normal).transformDirection(h.object.matrixWorld);
     if (tmpN.dot(ray.ray.direction) > 0) tmpN.negate();
     tmpP.copy(h.point).addScaledVector(tmpN, 0.03);
-    if (ud.enemy) { hitE = ud.enemy; spawnParts(tmpP, tmpN, M.puff, 5); hitEnemy(ud.enemy, ud.part, w.dmg, ud.side); break; }
-    spawnParts(tmpP, tmpN, ud.wood, w.auto ? 4 : 7);
+    if (ud.enemy) {
+      hitE = ud.enemy; spawnParts(tmpP, tmpN, M.puff, 12);
+      let dmg = w.dmg;
+      if (w.falloff) { const [n, f, k] = w.falloff; dmg *= 1 - (1 - k) * Math.min(1, Math.max(0, (h.distance - n) / (f - n))); }   // weaker at range
+      // a steel helmet: a hit on its upper part may glance off (ENEMY.helmetFrom / helmetGlance)
+      let glance = false;
+      if (ud.part === 'head' && hitE.helmet) {
+        const geo = h.object.geometry.parameters, y = h.object.worldToLocal(tmpH.copy(h.point)).y / geo.height + 0.5;
+        glance = y > ENEMY.helmetFrom && Math.random() < ENEMY.helmetGlance;
+      }
+      hitEnemy(hitE, ud.part, dmg, ud.side, glance);
+      break;
+    }
+    spawnParts(tmpP, tmpN, ud.wood, w.auto ? 10 : 16);
     placeDecal(tmpP, tmpN);
     (ud.wood ? SFX.wood : SFX.stone)();
     break;
@@ -71,5 +94,13 @@ export function startThrow() {
 export function tryReload() {
   const w = curW();
   if (w.kind === 'grenade' || gun.state !== 'idle' || w.ammo >= w.mag || w.reserve <= 0) return;
-  gun.state = 'reload'; gun.t = 0; SFX.reload(w.id); reloadNoise();
+  // Kar98: rounds left in the magazine -> the missing ones go in one at a time (gun.rounds of them), an empty one takes the whole clip
+  // (rounds 0); closeT = when the bolt goes forward, which the reload sound's second part follows
+  gun.rounds = w.id === 'k98' && w.ammo > 0 ? Math.min(w.mag - w.ammo, w.reserve) : 0;
+  gun.closeT = k98CloseT(gun.rounds);
+  gun.state = 'reload'; gun.t = 0; SFX.reload(w.id, gun.closeT); reloadNoise();
+}
+// s into a Kar98 reload when the bolt starts forward: the clip reload's K98_RELOAD_COCK_T, or after the last of n single rounds (K98_SINGLE)
+export function k98CloseT(n) {
+  return n ? K98_SINGLE.startT + (n - 1) * K98_SINGLE.roundT + 0.67 : K98_RELOAD_COCK_T;
 }

@@ -17,7 +17,13 @@ from mathutils import Matrix, Vector
 #     curl_like=(target, ref) bends the finger starting at bone number target like the finger starting at ref (4 = the pack's trigger finger, 8 = middle finger)
 #     close 0..1 brings the four fingers together sideways (0 = the pack's spread, 1 = all pointing the same way)
 #     roll  turn of the forearm about its own axis in degrees (180 = palm up when the pack's pose is palm down)
+#     fist=(mcp, pip, dip) sets every finger's three joint bends to these angles in degrees (a closed fist is about (85, 100, 60))
+#     palm=(x, y, z) turns the forearm about its own axis until the palm faces this way (three.js gun space; used instead of roll)
+#     anchor='fist' puts the inside of the closed fingers (not the palm centre) on the grip point, e.g. round a bolt knob;
+#     anchor='face' puts the outside of the curled fingers (the surface the palm faces) on it, e.g. a fist pressing down on a clip
 #   poleX is only a direction (grip point to elbow) for the forearm; its length does not matter.
+# The action hands (k98_bolt, k98_clip, mp40_cock, luger_cock) bake one arm each, on the point it works in gun space: the game swaps
+# them in for the grip hand while it works the bolt, clip or toggle (player/update.js; HAND_OFFSETS keys bolt, clip, cock).
 # Output space: three.js axes, metres, origin at the barrel axis (y = 0), muzzle along -Z, same as the guns.
 argv = sys.argv[sys.argv.index("--") + 1:]
 out_path, cfg_name, fbx_path = argv[0], argv[1], argv[2]
@@ -38,6 +44,19 @@ CFG = {
     # (the arm is held out at the pistol); the left hand holds the fresh magazine during reload
     "luger": dict(R=(0.004, -0.074, 0.066), L=(-0.002, -0.128, -0.156), poleR=(0.15, -0.28, 0.45), poleL=(-0.25, -0.35, 0.12),
                   poseR=dict(wrist='straight')),
+    # ---- action hands (one arm each, grip point = the part it works, measured on the viewmodels in gun space)
+    # Kar98 right fist, palm up, closed round the bolt knob (knob centre at rest, bolt shut): lifts the handle and pulls the bolt back
+    "k98_bolt": dict(R=(0.037, -0.030, 0.061), L=None, poleR=(0.17, -0.25, 0.40), poleL=None,
+                     poseR=dict(curl_like=(4, 8), fist=(85, 100, 60), thumb=1.15, palm=(-0.25, 1, 0), anchor='fist')),
+    # Kar98 right fist, palm down, the curled fingers pressing on the top of the stripper clip (clip top as it appears over the receiver)
+    "k98_clip": dict(R=(0.0, 0.059, -0.02), L=None, poleR=(0.22, -0.13, 0.30), poleL=None,
+                     poseR=dict(curl_like=(4, 8), fist=(85, 100, 60), thumb=1.15, palm=(0, -1, 0), anchor='face')),
+    # MP40 left fist, palm up, closed round the cocking knob on the left of the receiver (bolt forward); the StG 44 moves it to its own knob
+    "mp40_cock": dict(R=None, L=(-0.030, -0.013, -0.146), poleR=None, poleL=(-0.25, -0.27, 0.10),
+                      poseL=dict(fist=(85, 100, 60), thumb=1.15, palm=(0.25, 1, 0), anchor='fist')),
+    # Luger left hand, closed, palm down and tipped toward the gun, over the toggle knobs from the left (toggle shut)
+    "luger_cock": dict(R=None, L=(-0.016, 0.012, 0.044), poleR=None, poleL=(-0.28, -0.16, 0.30),
+                       poseL=dict(fist=(75, 95, 55), thumb=1.1, palm=(0.6, -0.8, 0), anchor='fist')),
 }[cfg_name]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -159,12 +178,34 @@ def curl_like(side, target, ref):
         delta = want - td.angle(tp)
         if abs(delta) > 1e-4:
             turn_blocks([tn[i]], th, -hinge, delta)
+def chain_names(side, chain):
+    return ['Bone_%s.%03d' % (side, n) for n in chain] + ['Bone_%s.%03d_end' % (side, chain[-1])]
+def joint(names, i):
+    # bend at the head of names[i] (degrees) and its hinge: turning about the hinge straightens the joint, about -hinge curls it
+    h = world_head(names[i]); d = (world_head(names[i + 1]) - h).normalized(); dp = (h - world_head(names[i - 1])).normalized()
+    return d.angle(dp), d.cross(dp)
+def print_joints(side, tag):
+    print('JOINTS', tag, side, [[round(math.degrees(joint(chain_names(side, c), i)[0])) for i in range(1, len(c))] for c in FINGERS + THUMB])
+def make_fist(side, bends):
+    # every finger's knuckle, middle and end joint set to the given bends (degrees), knuckle first so the later bones follow.
+    # A joint that is nearly straight has no hinge of its own: it borrows the middle finger's (done first) at the same joint.
+    ref = {}
+    for chain in [FINGERS[1], FINGERS[0], FINGERS[2], FINGERS[3]]:
+        names = chain_names(side, chain)
+        for i in range(1, 4):
+            ang, hinge = joint(names, i)
+            if hinge.length < math.sin(math.radians(10)):
+                hinge = ref[i]
+            hinge = hinge.normalized()
+            ref.setdefault(i, hinge)
+            turn_blocks([names[i]], world_head(names[i]), hinge, ang - math.radians(bends[i - 1]))
 POSE = {}
 for side in ('R', 'L'):
     pose = CFG.get('pose' + side) or {}
     POSE[side] = pose
     if CFG[side] is None:
         continue
+    print_joints(side, 'pack')
     if 'bend' in pose:
         bend_elbow(side, pose['bend'])
     if pose.get('wrist') == 'straight':
@@ -175,8 +216,11 @@ for side in ('R', 'L'):
         close_fingers(side, pose['close'])
     if pose.get('curl', 1) != 1:   # above 1 curls the fingers tighter than the pack's grip
         straighten(side, FINGERS, pose['curl'])
+    if pose.get('fist'):
+        make_fist(side, pose['fist'])
     if pose.get('thumb', 1) != 1:
         straighten(side, THUMB, pose['thumb'])
+    print_joints(side, 'posed')
 
 def rig_point(bone, head=True):
     pb = rig.pose.bones[bone]
@@ -193,6 +237,35 @@ group_side = {g.index: side_of(g.name) for g in arms.vertex_groups}
 dg0 = bpy.context.evaluated_depsgraph_get()
 eo0 = arms.evaluated_get(dg0)
 pm = eo0.to_mesh()
+def palm_dir(side):
+    # the way the palm faces (three space): the curled fingertips lie on the palm side of the line from the wrist to the knuckles
+    wr = rig_point('Hand_' + side)
+    kn = sum((rig_point('Bone_%s.%03d' % (side, c[1])) for c in FINGERS), Vector((0, 0, 0))) / 4
+    tip = sum((rig_point('Bone_%s.%03d_end' % (side, c[-1])) for c in FINGERS), Vector((0, 0, 0))) / 4
+    ax = (kn - wr).normalized(); v = tip - kn
+    return (v - ax * v.dot(ax)).normalized(), ax
+def fist_centre(side):
+    # the inside of the closed fingers: the mean of the four fingers' knuckle, middle and end joints and tips
+    pts = [rig_point(n) for c in FINGERS for n in chain_names(side, c)[1:]]
+    return sum(pts, Vector((0, 0, 0))) / len(pts)
+def hand_verts(side):
+    # this side's posed vertices within 12 cm of the wrist (three space): the hand and fist
+    wrist = rig_point('Hand_' + side)
+    pts = []
+    for vi, v in enumerate(arms.data.vertices):
+        s = sum(g.weight * (1 if group_side.get(g.group) == side else -1 if group_side.get(g.group) else 0) for g in v.groups)
+        if s <= 0:
+            continue
+        p = to_three(eo0.matrix_world @ pm.vertices[vi].co)
+        if (p - wrist).length < 0.12:
+            pts.append(p)
+    return pts
+def face_point(side):
+    # the outside of the curled fingers: the fist centre moved along the palm direction to the hand's furthest vertex that way
+    # (only vertices ahead of the wrist count, so the forearm is left out)
+    c = fist_centre(side); pd, ax = palm_dir(side); wr = rig_point('Hand_' + side)
+    far = max((p - c).dot(pd) for p in hand_verts(side) if (p - wr).dot(ax) > 0)
+    return c + pd * far
 def palm_centre(side):
     wrist = rig_point('Hand_' + side)
     pts = []
@@ -210,13 +283,25 @@ XFORM = {}   # side -> (palm point before, rotation, hand target)
 for side, hand, fore in (('R', 'Hand_R', 'Forearm_R'), ('L', 'Hand_L', 'Forearm_L')):
     if CFG[side] is None:
         continue
-    a = palm_centre(side); e = rig_point(fore)
-    print('PALM', side, tuple(round(x, 3) for x in a), 'wrist', tuple(round(x, 3) for x in rig_point(hand)))
+    anchor = POSE[side].get('anchor')
+    a = fist_centre(side) if anchor == 'fist' else face_point(side) if anchor == 'face' else palm_centre(side)
+    e = rig_point(fore)
+    print('PALM', side, tuple(round(x, 3) for x in a), 'wrist', tuple(round(x, 3) for x in rig_point(hand)), 'anchor', anchor or 'palm')
     th = Vector(CFG[side]) + Vector(CFG.get('shift' + side, (0, 0, 0)))   # optional per-weapon nudge of the grip
     te = Vector(CFG['pole' + side])
-    rot = (e - a).normalized().rotation_difference((te - th).normalized()).to_matrix()
+    f = (te - th).normalized()
+    rot = (e - a).normalized().rotation_difference(f).to_matrix()
     if POSE[side].get('roll'):
-        rot = Matrix.Rotation(math.radians(POSE[side]['roll']), 3, (te - th).normalized()) @ rot   # roll about the forearm
+        rot = Matrix.Rotation(math.radians(POSE[side]['roll']), 3, f) @ rot   # roll about the forearm
+    if POSE[side].get('palm'):
+        # roll about the forearm until the palm faces the asked way (both directions taken square to the forearm)
+        pd = rot @ palm_dir(side)[0]; want = Vector(POSE[side]['palm']).normalized()
+        pd = (pd - f * pd.dot(f)).normalized(); want = (want - f * want.dot(f)).normalized()
+        ang = pd.angle(want)
+        if pd.cross(want).dot(f) < 0:
+            ang = -ang
+        rot = Matrix.Rotation(ang, 3, f) @ rot
+    print('PALMDIR', side, tuple(round(x, 2) for x in rot @ palm_dir(side)[0]), 'forearm', tuple(round(x, 2) for x in f))
     XFORM[side] = (a, rot, th)
     print('XFORM', side, 'hand', tuple(round(x, 3) for x in a), 'elbow', tuple(round(x, 3) for x in e), '->', CFG[side])
 

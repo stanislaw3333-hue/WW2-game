@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { V3, LOW_H, TEST, clamp } from '../core/util.js';
 import { S } from '../core/state.js';
+import { HUD_RES } from '../core/config.js';
 import { VERT, FRAG } from './shaders.js';
 
 export const canvas = document.getElementById('game');
@@ -54,7 +55,8 @@ export function resize() {
   S.lowW = Math.round(LOW_H * asp / 2) * 2;
   const pr = Math.min(window.devicePixelRatio || 1, 2), rh = Math.min(Math.round(innerHeight * pr), 1200);
   renderer.setSize(Math.max(2, Math.round(rh * innerWidth / Math.max(1, innerHeight))), Math.max(2, rh), false);
-  hudCanvas.width = S.lowW; hudCanvas.height = LOW_H; hud.imageSmoothingEnabled = false;
+  // HUD_RES x the detail; the HUD still draws in low-res HUD pixels through the transform
+  hudCanvas.width = S.lowW * HUD_RES; hudCanvas.height = LOW_H * HUD_RES; hud.setTransform(HUD_RES, 0, 0, HUD_RES, 0, 0); hud.imageSmoothingEnabled = false;
   camera.aspect = gunCam.aspect = S.lowW / LOW_H; gunCam.updateProjectionMatrix();
   worldL.uSnap.value.set(S.lowW, LOW_H); gunL.uSnap.value.set(S.lowW, LOW_H);
 }

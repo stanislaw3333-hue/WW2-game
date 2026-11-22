@@ -10,7 +10,8 @@ import { M, T } from '../render/materials.js';
 import { SFX } from '../audio/audio.js';
 import { gun, addNade } from '../weapons/guns.js';
 import { hitEnemy, hurtPlayer, alertEnemy } from '../enemies/combat.js';
-import { noise } from '../enemies/hearing.js';
+import { noise, grenadeLandNoise } from '../enemies/hearing.js';
+import { groundAt } from '../player/collide.js';
 import { spawnParts } from './fx.js';
 
 const R = GRENADE.radius, GROUND = 0.05, RAD = 0.05;   // blast radius; grenade rests on the ground at this height; collision radius
@@ -36,10 +37,11 @@ export function launchGrenade() {
   launchGrenadeAt(p, v);
 }
 // a grenade from any hand: start point p and velocity v (V3s); the fuse starts now. Enemy grenadiers use this too.
-export function launchGrenadeAt(p, v) {
+// fuse: s until it bursts (default the full GRENADE.fuse; an enemy who cooks his grenade passes less)
+export function launchGrenadeAt(p, v, fuse = GRENADE.fuse) {
   const g = spare.pop() || makeNade();
   g.p.copy(p); g.v.copy(v);
-  g.fuse = GRENADE.fuse; g.mesh.visible = true; g.mesh.position.copy(g.p);
+  g.fuse = Math.min(fuse, GRENADE.fuse); g.landed = false; g.mesh.visible = true; g.mesh.position.copy(g.p);
   live.push(g);
 }
 
@@ -73,8 +75,10 @@ export function updateGrenades(dt) {
     g.fuse -= dt;
     g.v.y -= GRENADE.gravity * dt;
     g.p.addScaledVector(g.v, dt);
-    if (g.p.y < GROUND) {
-      g.p.y = GROUND;
+    const floor = groundAt(g.p.x, g.p.z, g.p.y) + GROUND;   // the ground, an upper floor or stairs, a basement floor
+    if (g.p.y < floor) {
+      g.p.y = floor;
+      if (!g.landed) { g.landed = true; grenadeLandNoise(g); }   // the clatter as it lands: soldiers near hear where it is (HEARING.nadeLand)
       if (g.v.y < 0) { g.v.y = -g.v.y * GRENADE.bounce; g.v.x *= 0.6; g.v.z *= 0.6; }
     }
     for (const b of boxes) bounceBox(g, b);
@@ -116,9 +120,9 @@ let blastI = 0;
 function explode(p) {
   SFX.explode(Math.hypot(player.x - p.x, player.z - p.z));
   startBlast(p);
-  spawnParts(p, UP, M.dust, 18);       // dust cloud
-  spawnParts(p, UP, M.chip, 12);       // splinters and grit
-  spawnParts(p, UP, M.puff, 6);        // dark smoke
+  spawnParts(p, UP, M.dust, 18, 2.8);  // dust cloud (pieces as big as before the bullet grit was made finer)
+  spawnParts(p, UP, M.chip, 12, 2.8);  // splinters and grit
+  spawnParts(p, UP, M.puff, 6, 2.8);   // dark smoke
   // soldiers: full damage at the centre, falling off to nothing at the edge; anyone close is alerted, further out aware (HEARING.grenade)
   for (const e of enemies) {
     if (!e.alive) continue;

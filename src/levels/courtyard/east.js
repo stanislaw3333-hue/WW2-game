@@ -11,10 +11,12 @@ import * as THREE from 'three';
 import { blockGrid, circles, boxes, segs } from '../../core/state.js';
 import { M } from '../../render/materials.js';
 import { addBox, DECO } from '../../world/geo.js';
-import { sandbagWall } from '../../world/props.js';
+import { sandbagWall, roundBale } from '../../world/props.js';
 import { placeProp } from '../../world/vehicles.js';
 import { Batch } from '../../world/batch.js';
 import { contours, fills, sample, chaikin, resample, cellChains } from '../../world/lines.js';
+import { treeLines, hash } from '../../world/foliage.js';
+import { fenceLines } from '../../world/fences.js';
 import { grid } from './sketch.js';
 
 const EAST_X = 26;                                     // cells from here east are built from the sketch (west of it: the stable and the yards)
@@ -29,7 +31,6 @@ const ROAD = { x0: 150, x1: 165, bendZ: -18, bend: 0.045 };   // drawn road (aft
 const GATE = [52.5, -22.5];                            // a closed farm gate in the fence outside the farmhouse (nearest fence span)
 const X0 = 14, X1 = 232, Z0 = -200, Z1 = 22;           // the cell window built here (wide enough for the road to run out of sight)
 const W = X1 - X0 + 1, H = Z1 - Z0 + 1;
-const hash = (x, z, k = 0) => { const s = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
 const sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const inHouse = (x, z) => x >= HOUSE.x0 && x <= HOUSE.x1 && z >= HOUSE.z0 && z <= HOUSE.z1;
 const nearHouse = (x, z) => x > HOUSE.x0 - 1.5 && x < HOUSE.x1 + 2.5 && z > HOUSE.z0 - 1.5 && z < HOUSE.z1 + 2.5;   // world point within 1.5 m of the farmhouse
@@ -155,117 +156,20 @@ export function buildEast() {
     b.mesh(M.bankDirt, { shoot: true });
   }
 
-  // --- tree lines along the smoothed forest edge (on top of the banks in the valley): two layers of undergrowth, two of crowns,
-  // trunks, branches and leaf clumps sticking out toward the open side, and an opaque dark wall at the back so nothing shows through
+  // --- tree lines along the smoothed forest edge, on top of the banks in the valley (world/foliage.js)
   {
-    const cards = M.treeCards.map(() => new Batch());
-    const L = { hedge: new Batch(), hedge2: new Batch(), crowns: new Batch(), crowns2: new Batch(), back: new Batch(), back2: new Batch(), wall: new Batch(), wallTop: new Batch(), trunks: new Batch(), branch: new Batch(), clump: new Batch() };
     const lines = contours(wallF, W, H, 0.4).map(l => chaikin(l.map(toWorld), 2));
     const into = (x, z, nx, nz) => sample(wallF, W, H, x + nx * 0.7 - X0, z + nz * 0.7 - Z0) >= sample(wallF, W, H, x - nx * 0.7 - X0, z - nz * 0.7 - Z0);
-    for (const l of lines) {
-      let s = 0;
-      for (let k = 0; k < l.length - 1; k++) {
-        const [ax, az] = l[k], [bx, bz] = l[k + 1], len = Math.hypot(bx - ax, bz - az);
-        if (len < 1e-4 || (ax + bx) / 2 < EAST_X + 0.3) { s += len; continue; }
-        let nx = -(bz - az) / len, nz = (bx - ax) / len;   // normal; flipped to point into the forest
-        if (!into((ax + bx) / 2, (az + bz) / 2, nx, nz)) { nx = -nx; nz = -nz; }
-        const ya = bankAt(ax, az), yb = bankAt(bx, bz), r = hash(Math.round(ax * 2), Math.round(az * 2));
-        const layer = (bt, d, lo, hi, tile, vTop, uOff = 0) => {
-          const u0 = s / tile + uOff, u1 = (s + len) / tile + uOff;
-          bt.quad([ax + nx * d, ya + lo, az + nz * d], [bx + nx * d, yb + lo, bz + nz * d], [bx + nx * d, yb + hi, bz + nz * d], [ax + nx * d, ya + hi, az + nz * d], [[u0, 0], [u1, 0], [u1, vTop], [u0, vTop]]);
-        };
-        layer(L.hedge, 0.05, -0.3, 2.4 + r * 1.2, 1.8, 1.4);
-        layer(L.hedge2, 0.7, -0.3, 3.4 + r, 2.4, 1.4, 0.37);
-        // the upper forest: thick almost everywhere, thinner (lower, fewer layers) in a few short stretches
-        const thin = hash(Math.round(ax / 6), Math.round(az / 6), 5) < 0.15, top = thin ? 0.7 : 1;
-        layer(L.crowns, 0.45, 1.6, (9.5 + r * 2.5) * top, 4, 2);
-        if (!thin) layer(L.crowns2, 1.0, 4, 13 + hash(ax, az, 7) * 3, 4.5, 2.5, 0.31);
-        layer(L.back, 1.4, 3.5, (13 + hash(ax, az, 9) * 4) * top, 6, 1.4);
-        if (!thin) layer(L.back2, 1.9, 6, 16 + hash(ax, az, 8) * 4, 7, 1.4, 0.53);
-        layer(L.wall, 2.3, -0.5, 7.5, 4, 1);
-        layer(L.wallTop, 2.25, 6.5, (13.5 + r * 2) * top, 5, 1.6);
-        // now and then a whole tree of another kind stands in the hedge line, its crown above and in front of the rest
-        const nT = Math.floor((s + len) / 4.5) - Math.floor(s / 4.5);
-        for (let q = 0; q < nT; q++) {
-          const t = (q + 0.5) / nT, px = ax + (bx - ax) * t, pz = az + (bz - az) * t, py = ya + (yb - ya) * t, h3 = hash(px, pz, 11);
-          if (h3 > 0.7 || nearHouse(px, pz)) continue;
-          const kind = Math.floor(hash(px, pz, 12) * cards.length), w = 3.5 + hash(px, pz, 13) * 3, hgt = 6 + hash(px, pz, 14) * 5, d = 0.2 + h3 * 0.8;
-          const cx = px + nx * d, cz = pz + nz * d, tx = (bx - ax) / len * w / 2, tz = (bz - az) / len * w / 2, ox = -nx * w * 0.35, oz = -nz * w * 0.35;
-          const bt = cards[kind], y0 = py + 0.2;
-          bt.quad([cx - tx, y0, cz - tz], [cx + tx, y0, cz + tz], [cx + tx, y0 + hgt, cz + tz], [cx - tx, y0 + hgt, cz - tz], [[0, 0], [1, 0], [1, 1], [0, 1]]);
-          bt.quad([cx + nx * 0.6 - ox * 0, y0, cz + nz * 0.6], [cx + ox, y0, cz + oz], [cx + ox, y0 + hgt, cz + oz], [cx + nx * 0.6, y0 + hgt, cz + nz * 0.6], [[0, 0], [1, 0], [1, 1], [0, 1]]);
-        }
-        // every ~0.7 m of edge: now and then a trunk, a branch or a clump of leaves reaching out of the hedge
-        const n = Math.max(1, Math.round(len / 0.7));
-        for (let q = 0; q < n; q++) {
-          const t = (q + 0.5) / n, px = ax + (bx - ax) * t, pz = az + (bz - az) * t, py = ya + (yb - ya) * t, h1 = nearHouse(px, pz) ? 1 : hash(px, pz, 1), h2 = hash(px, pz, 2);
-          if (h1 < 0.11) L.trunks.geo(new THREE.CylinderGeometry(0.13, 0.24, 8, 6, 1, true), px + nx * 0.95, py + 3.7, pz + nz * 0.95);
-          else if (h1 < 0.42) {   // a branch: an upright card reaching out of the hedge, crossed by a second one tilted along the edge
-            const out = 0.7 + h2 * 1.0, y0 = py + 0.3 + h2 * 1.9, hh = 0.9 + hash(px, pz, 3) * 0.8, ex = px - nx * out, ez = pz - nz * out, sx = px + nx * 0.4, sz = pz + nz * 0.4;
-            L.branch.quad([sx, y0, sz], [ex, y0 - 0.15, ez], [ex, y0 + hh, ez], [sx, y0 + hh, sz], [[1, 0], [0, 0], [0, 1], [1, 1]]);   // picture flipped: its stem is on the right
-            const tx = (bx - ax) / len * 0.5, tz = (bz - az) / len * 0.5, mx = (sx + ex) / 2, mz = (sz + ez) / 2;
-            L.branch.quad([mx - tx, y0 + hh * 0.2, mz - tz], [mx + tx, y0 + hh * 0.2, mz + tz], [mx + tx - nx * 0.3, y0 + hh * 0.9, mz + tz - nz * 0.3], [mx - tx - nx * 0.3, y0 + hh * 0.9, mz - tz - nz * 0.3], [[0, 0], [1, 0], [1, 1], [0, 1]]);
-          } else if (h1 < 0.62) {   // a clump of leaves bulging out: two crossed cards
-            const out = 0.5 + h2 * 0.7, y0 = py + h2 * 1.6, hh = 0.9 + h2 * 0.6, cx = px - nx * out * 0.5, cz = pz - nz * out * 0.5, tx = (bx - ax) / len * 0.6, tz = (bz - az) / len * 0.6;
-            L.clump.quad([cx - tx, y0, cz - tz], [cx + tx, y0, cz + tz], [cx + tx, y0 + hh, cz + tz], [cx - tx, y0 + hh, cz - tz], [[0, 0], [1, 0], [1, 1], [0, 1]]);
-            L.clump.quad([px + nx * 0.3, y0, pz + nz * 0.3], [px - nx * out, y0, pz - nz * out], [px - nx * out, y0 + hh, pz - nz * out], [px + nx * 0.3, y0 + hh, pz + nz * 0.3], [[0, 0], [1, 0], [1, 1], [0, 1]]);
-          }
-        }
-        s += len;
-      }
-    }
-    L.hedge.mesh(M.hedge, { shoot: true, wood: true }); L.hedge2.mesh(M.hedge, { shoot: true, wood: true });
-    L.crowns.mesh(M.leaves); L.crowns2.mesh(M.leaves); L.back.mesh(M.foliage); L.back2.mesh(M.foliage);
-    cards.forEach((b, k) => b.mesh(M.treeCards[k])); L.wall.mesh(M.forestBack, { shoot: true, wood: true }); L.wallTop.mesh(M.forestTop);
-    L.trunks.mesh(M.bark, { shoot: true, wood: true }); L.branch.mesh(M.branch); L.clump.mesh(M.leafClump);
+    treeLines(lines, { into, heightAt: bankAt, skip: x => x < EAST_X + 0.3, clear: nearHouse });
   }
 
-  // --- fences: smoothed lines through the fence cells, a post every ~2 m, two rails between posts; solid along the line
+  // --- fences: smoothed lines through the fence cells (world/fences.js); each end runs on to the forest edge or the next fence
   {
     const cells = [];
     for (let z = Z0; z <= Z1; z++) for (let x = EAST_X; x <= X1; x++) if (at(x, z) === 'f') cells.push([x, z]);
-    const b = new Batch(), gate = new Batch();
-    // the nearest point to (x, z), within 3.5 m, on the forest edge or on another fence line (not `self`)
     // short stray pieces (a couple of cells left where the widened track meets a field) are dropped: they doubled the main fence or hung loose
     const pathLen = l => l.reduce((t, p, k) => k ? t + Math.hypot(p[0] - l[k - 1][0], p[1] - l[k - 1][1]) : 0, 0);
-    const fenceLines = cellChains(cells).filter(c => c.length >= 2).map(c => chaikin(c, 3)).filter(l => pathLen(l) >= 4);
-    const nearEdge = (x, z, self) => {
-      let best = null, bd = 3.5;
-      for (const l of [...edges, ...fenceLines.filter(f => f !== self)]) for (let k = 0; k < l.length - 1; k++) {
-        const [ax, az] = l[k], [bx, bz] = l[k + 1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
-        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(x - qx, z - qz);
-        if (d < bd) { bd = d; best = [qx, qz]; }
-      }
-      return best;
-    };
-    let gateDone = false;
-    for (const own of fenceLines) {
-      let line = own;
-      // run each end on to the forest edge or the next fence, so there is no gap the player could slip through
-      const e0 = nearEdge(...line[0], own), e1 = nearEdge(...line[line.length - 1], own);
-      if (e0) line = [e0, ...line];
-      if (e1) line = [...line, e1];
-      const p = resample(line, 2.0);
-      // the span nearest GATE becomes the gate
-      let gk = -1, gd = 2.5;
-      if (!gateDone) for (let k = 0; k < p.length - 1; k++) { const d = Math.hypot((p[k][0] + p[k + 1][0]) / 2 - GATE[0], (p[k][1] + p[k + 1][1]) / 2 - GATE[1]); if (d < gd) { gd = d; gk = k; } }
-      if (gk >= 0) gateDone = true;
-      for (let k = 0; k < p.length; k++) {
-        const [x, z] = p[k];
-        b.geo(new THREE.BoxGeometry(0.13, 1.15, 0.13), x, 0.575, z, hash(x, z) * 0.4);
-        if (k === p.length - 1) continue;
-        const [x2, z2] = p[k + 1], len = Math.hypot(x2 - x, z2 - z), rot = Math.atan2(x2 - x, z2 - z);
-        if (k === gk) {   // a closed five-bar farm gate between two stout posts, with a diagonal brace
-          for (const [px, pz] of [[x, z], [x2, z2]]) gate.geo(new THREE.BoxGeometry(0.2, 1.45, 0.2), px, 0.725, pz);
-          const mx = (x + x2) / 2, mz = (z + z2) / 2, gl = len - 0.25;
-          for (let i = 0; i < 5; i++) gate.geo(new THREE.BoxGeometry(0.05, 0.09, gl), mx, 0.3 + i * 0.22, mz, rot);
-          for (const s of [-1, 1]) gate.geo(new THREE.BoxGeometry(0.06, 1.0, 0.09), mx + Math.sin(rot) * s * gl / 2.1, 0.75, mz + Math.cos(rot) * s * gl / 2.1, rot);
-          gate.geo(new THREE.BoxGeometry(0.05, 0.08, Math.hypot(gl, 0.88)), mx, 0.74, mz, rot, Math.atan2(0.88, gl));
-        } else for (const y of [0.45, 0.92]) b.geo(new THREE.BoxGeometry(0.05, 0.11, len + 0.08), (x + x2) / 2, y, (z + z2) / 2, rot);
-        segs.push({ ax: x, az: z, bx: x2, bz: z2, r: 0.08 });
-      }
-    }
-    b.mesh(M.planks, { shoot: true, wood: true }); gate.mesh(M.planks, { shoot: true, wood: true });
+    fenceLines(cellChains(cells).filter(c => c.length >= 2).map(c => chaikin(c, 3)).filter(l => pathLen(l) >= 4), { snapTo: edges, gate: GATE });
   }
 
   // --- pond: smooth bank (solid), reeds along it; crops in their rows
@@ -338,13 +242,6 @@ export function buildEast() {
   }
 }
 
-// a round hay bale lying on its side (axis turned rot about the vertical)
-function roundBale(x, z, rot) {
-  const b = new Batch();
-  b.geo(new THREE.CylinderGeometry(0.62, 0.62, 1.15, 10), x, 0.62, z, rot, Math.PI / 2);
-  b.mesh(M.hay, { shoot: true });
-  circles.push({ cx: x, cz: z, r: 0.66 });
-}
 // a two-wheeled hay cart: bed on two wheels, shafts resting on the ground, a load of hay
 function hayCart(x, z, rot) {
   const c = Math.cos(rot), s = Math.sin(rot), P = (a, b) => [x + a * c + b * s, z - a * s + b * c];   // (across, along) -> world

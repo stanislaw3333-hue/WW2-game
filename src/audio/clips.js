@@ -18,6 +18,13 @@ import step_concrete_4 from './clips/footstep_concrete_4.mp3';
 import kar98Rechamber from './clips/kar98_rechamber.mp3';
 import mp40Shot from './clips/mp40_shot_near.mp3';
 import mp40Reload from './clips/mp40_reload.mp3';
+// StG 44, cut from audio/Weapons/stg44 firing and reload.mp3 (ffmpeg): one single shot without its echo (2.265-2.60 s, faded out
+// from 0.17 s), nine rounds of the full-auto fire cut on the round cycle (so the stretch chains with no hitch: about 545 rpm), and
+// the reload (8.13-10.40 s: magazine out and in, then the cocking handle; noise-gated so the gunfire echo between the clicks is
+// gone: opens above 0.3 until 8.69 s, where the echo still rings, 0.2 after, 90 ms hold). No echo after the last round (asked for).
+import stg44Shot from './clips/stg44_shot.mp3';
+import stg44Auto from './clips/stg44_auto.mp3';
+import stg44Reload from './clips/stg44_reload.mp3';
 import lugerShot from './clips/luger_shot.mp3';                  // audio/Weapons/luger shot.mp3
 import pistolReloadMag from './clips/pistol_reload_mag.mp3';     // audio/Weapons/pistol reload 1.mp3: magazine out and in
 import pistolReloadCock from './clips/pistol_reload_cock.mp3';   // audio/Weapons/pistol reload 2.mp3: toggle pulled up and let go
@@ -89,6 +96,11 @@ import planeFlyby from './clips/plane_flyby.mp3';   // small propeller plane fly
 import bomberFlyby from './clips/bomber_flyby.mp3'; // bomber flyby (courtyard-assets audio/Vehicles, kalsstockmedia-small-propeller-plane-flyby-3-341992)
 import flakGun from './clips/flak_gun.mp3';                 // audio/Weapons/flak gun.mp3 (mono 64k)
 import distantExplosion from './clips/distant_explosion.mp3'; // audio/background/distant explosion.mp3
+// audio/Weapons/Pick up ammo.mp3: its four parts, each cut to its own clip (mono 96k)
+import pickupAmmo_1 from './clips/pickup_ammo_1.mp3';
+import pickupAmmo_2 from './clips/pickup_ammo_2.mp3';
+import pickupAmmo_3 from './clips/pickup_ammo_3.mp3';
+import pickupAmmo_4 from './clips/pickup_ammo_4.mp3';
 import ambientDday from './clips/ambient_dday.mp3';         // audio/background/WWII 2 Flak & MG Sound Ambient Theme D Day.mp3 (mono 48k, 3 min loop)
 
 export const CLIPS = {
@@ -97,7 +109,8 @@ export const CLIPS = {
     dirt: [step_dirt_1, step_dirt_2, step_dirt_3, step_dirt_4],
     concrete: [step_concrete_1, step_concrete_2, step_concrete_3, step_concrete_4],
   },
-  kar98Shot, kar98Reload, kar98Rechamber, mp40Shot, mp40Reload, lugerShot, pistolReloadMag, pistolReloadCock, siren, radio, grenade, planeFlyby, bomberFlyby, flakGun, distantExplosion, ambientDday,
+  pickupAmmo: [pickupAmmo_1, pickupAmmo_2, pickupAmmo_3, pickupAmmo_4],
+  kar98Shot, kar98Reload, kar98Rechamber, mp40Shot, mp40Reload, stg44Shot, stg44Auto, stg44Reload, lugerShot, pistolReloadMag, pistolReloadCock, siren, radio, grenade, planeFlyby, bomberFlyby, flakGun, distantExplosion, ambientDday,
   shouts: [
     shout_01,
     shout_02,

@@ -1,22 +1,28 @@
 // Push-out collision for the player and soldiers against level blocks, pillars, blocked grid cells, other soldiers and the player,
 // and the walkable height under a point (raised floors and stairs).
 import { clamp } from '../core/util.js';
-import { player, enemies, boxes, circles, surfaces, blockGrid, segs } from '../core/state.js';
+import { player, enemies, boxes, circles, surfaces, blockGrid, segs, pits } from '../core/state.js';
 import { LEVEL } from '../levels/index.js';
+import { pointInPoly } from '../world/layout/curve.js';
 
 export const STEP = 0.55;   // m: the highest rise a body walks up onto without jumping (stair ramps rise less than this per step)
 const BODY_H = 1.6;         // m: a block whose bottom is above feet + this does not touch the body (upper-storey walls over a ground-floor body)
 
-// height of surface s at (x, z), or -1 if (x, z) is outside it
+// height of surface s at (x, z), or -Infinity if (x, z) is outside it (floors may lie below 0 over a pit)
 function surfH(s, x, z) {
-  if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) return -1;
+  if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) return -Infinity;
+  if (s.poly && (!pointInPoly(x, z, s.poly) || (s.holes && s.holes.some(h => pointInPoly(x, z, h))))) return -Infinity;
+  if (s.dir) {   // a ramp at any angle: from (from) along unit dir for len, half wide either side
+    const px = x - s.from[0], pz = z - s.from[1], t = px * s.dir[0] + pz * s.dir[1], a = -px * s.dir[1] + pz * s.dir[0];
+    return t < 0 || t > s.len || Math.abs(a) > s.half ? -Infinity : s.ya + (s.yb - s.ya) * t / s.len;
+  }
   if (s.y !== undefined) return s.y;
   const t = s.axis === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0);
   return s.ya + (s.yb - s.ya) * t;
 }
-// the floor under a body at (x, z) whose feet are at y: the highest surface not more than STEP above the feet (0 = the ground)
+// the floor under a body at (x, z) whose feet are at y: the highest surface not more than STEP above the feet (0 = the ground, unless in a pit)
 export function groundAt(x, z, y = 0) {
-  let g = 0;
+  let g = pits.length && pits.some(p => x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && pointInPoly(x, z, p.poly)) ? -1e4 : 0;   // no ground over a pit
   for (const s of surfaces) { const h = surfH(s, x, z); if (h > g && h <= y + STEP) g = h; }
   return g;
 }
@@ -56,11 +62,12 @@ function hashSegs() {
       }
   }
 }
-function pushSegs(p, Rr) {
+function pushSegs(p, Rr, py) {
   if (hashedN !== segs.length) hashSegs();
   const list = segHash.get(Math.floor(p.x / CELL) * 100003 + Math.floor(p.z / CELL));
   if (!list) return;
   for (const s of list) {
+    if (!touches(s, py)) continue;
     const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz;
     const t = l2 > 0 ? clamp(((p.x - s.ax) * dx + (p.z - s.az) * dz) / l2, 0, 1) : 0;
     const qx = s.ax + dx * t, qz = s.az + dz * t, ex = p.x - qx, ez = p.z - qz, d = Math.hypot(ex, ez), rr = Rr + s.r;
@@ -77,7 +84,7 @@ export function resolve(p, self) {
       const cx = Math.floor(p.x), cz = Math.floor(p.z);
       for (let j = cz - 1; j <= cz + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) if (cellBlocked(i, j)) pushBox(p, i, i + 1, j, j + 1, Rr);
     }
-    if (segs.length) pushSegs(p, Rr);
+    if (segs.length) pushSegs(p, Rr, py);
     for (const c of circles) {
       const dx = p.x - c.cx, dz = p.z - c.cz, d = Math.hypot(dx, dz), rr = c.r + Rr;
       if (d < rr) { if (d < 1e-5) { p.x += rr; } else { p.x = c.cx + dx / d * rr; p.z = c.cz + dz / d * rr; } }

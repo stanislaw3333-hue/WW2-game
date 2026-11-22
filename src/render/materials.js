@@ -5,9 +5,11 @@ import { upgradeTextures } from '../textures2.js';
 import { packTextures, derivedTextures } from '../packtex.js';
 import { soldierTextures } from '../textures3.js';
 import { mat } from './renderer.js';
+import { LIB } from './texlib.js';
 import { SOLDIER_TYPES, KIT_TINT } from '../enemies/uniforms.js';
 import k98Png from '../models/k98_tex.png';     // Kar98k albedo x AO, 1024 px (tools/bake_guns.py)
 import mp40Png from '../models/mp40_tex.png';   // MP40 base colour, 1024 px (tools/bake_guns.py)
+import stg44Png from '../models/stg44_tex.png';   // StG 44: its four texture sets in a 2x2 atlas, 1024 px each (tools/bake_guns.py)
 import nadePng from '../models/nade_tex.png';   // M24 Stielhandgranate base colour x AO, 1024 px (tools/bake_guns.py)
 import lugerPng from '../models/luger_tex.png'; // Luger P08 base colour, metallic darkened, 1024 px (tools/bake_guns.py)
 import lampPolePng from '../models/lamp_pole_tex.png';   // lamp post: dark iron + lit glass strip (tools/bake_lamps.py)
@@ -22,13 +24,15 @@ export const T = derivedTextures(soldierTextures(packTextures(upgradeTextures(ma
 T.truckPolish.magFilter = T.truckPolish.minFilter = THREE.LinearFilter;
 // the weapon models' own texture atlases (baked UVs), shared by the player's viewmodels and the enemies' guns
 const loadTex = src => { const t = new THREE.TextureLoader().load(src); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
-T.k98Gun = loadTex(k98Png); T.mp40Gun = loadTex(mp40Png); T.nadeGun = loadTex(nadePng); T.lugerGun = loadTex(lugerPng); T.lampPole = loadTex(lampPolePng); T.lampWall = loadTex(lampWallPng); T.sandbagModel = loadTex(sandbagPng);
+T.k98Gun = loadTex(k98Png); T.mp40Gun = loadTex(mp40Png); T.stg44Gun = loadTex(stg44Png); T.nadeGun = loadTex(nadePng); T.lugerGun = loadTex(lugerPng); T.lampPole = loadTex(lampPolePng); T.lampWall = loadTex(lampWallPng); T.sandbagModel = loadTex(sandbagPng);
 T.propCar = loadTex(carPng); T.propCar.wrapS = T.propCar.wrapT = THREE.RepeatWrapping;   // the car's UVs run from -1 to 1
 T.propBike = loadTex(bikePng); T.tracFrame = loadTex(tracFramePng); T.tracEngine = loadTex(tracEnginePng); T.tracWheels = loadTex(tracWheelsPng); T.tracDash = loadTex(tracDashPng); T.tracFront = loadTex(tracFrontPng);
 // aspect = the picture's width / height as it is laid on the world; worldUV uses it so the pictures are not stretched
 const withAspect = (m, aspect) => { m.userData.aspect = aspect; return m; };
 export const M = {
   ground: withAspect(mat(T.flagstone), 2), stone: mat(T.stone), stoneDark: mat(T.stoneDark), plaster: mat(T.plaster),
+  // stand-ins for the layout buildings' concrete until the texture library sets them (render/texlib.js, applied below)
+  concrete: mat(T.plaster, { tint: [0.62, 0.62, 0.6] }), concreteFloor: mat(T.plaster, { tint: [0.5, 0.5, 0.48] }),
   brick: withAspect(mat(T.brickRough), 0.5), facade: withAspect(mat(T.facadeBrick), 0.5), ivy: mat(T.ivy, { decal: true }),
   planks: mat(T.planks), crate: mat(T.crateA), crateB: mat(T.crateB), crateWide: mat(T.crateWide), ammo: mat(T.ammo), roof: mat(T.roof),
   // lit and unlit windows: the same pane texture, the lit one glows
@@ -54,7 +58,7 @@ export const M = {
   helmet: mat(T.helmet, { affine: 0, emis: 0.16, side: THREE.DoubleSide }), cap: mat(T.cap, { affine: 0, emis: 0.16, side: THREE.DoubleSide }),
   visor: mat(T.boot, { affine: 0, emis: 0.16, side: THREE.DoubleSide }),
   erifle: mat(T.gunwood, { affine: 0, tint: [0.8, 0.75, 0.7] }), emetal: mat(T.gunmetal, { affine: 0 }),
-  ek98: mat(T.k98Gun, { affine: 0, side: THREE.DoubleSide }), emp40: mat(T.mp40Gun, { affine: 0, side: THREE.DoubleSide, tint: [0.6, 0.6, 0.63] }),
+  ek98: mat(T.k98Gun, { affine: 0, side: THREE.DoubleSide }), emp40: mat(T.mp40Gun, { affine: 0, side: THREE.DoubleSide, tint: [0.6, 0.6, 0.63] }), estg44: mat(T.stg44Gun, { affine: 0, side: THREE.DoubleSide }),
   eluger: mat(T.lugerGun, { affine: 0, side: THREE.DoubleSide }),
   trim: mat(T.plaster, { tint: [0.74, 0.72, 0.7] }), shutter: mat(T.planks, { tint: [0.5, 0.68, 0.56] }),
   eflash: mat(T.flash, { additive: true, emis: 1, snap: false, side: THREE.DoubleSide }),
@@ -85,6 +89,14 @@ export const M = {
 // house furniture (src/models/furniture.json): one material per picture, keyed like the baked meshes; the pictures wrap
 const furnTex = [furn0, furn1, furn2, furn3, furn4, furn5, furn6, furn7, furn8, furn9].map(src => { const t = loadTex(src); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; });
 M.furn = Object.fromEntries(['old1', 'old2', 'psx_wood04', 'psx_wood05', 'psx_wood07', 'psx_wood09', 'psx_wood_wardrobe01', 'bed', 'aband_a', 'aband_b'].map((k, i) => [k, mat(furnTex[i], k === 'old2' ? { affine: 0, tint: [0.7, 0.68, 0.7] } : { affine: 0 })]));
+
+// texture library (render/texlib.js, generated from the /texlib/ page): a slot named like a material above gives it that picture
+// (everywhere it is used); a new name becomes a new material. userData.tile = metres per repeat, read by the layout builders.
+for (const [name, s] of Object.entries(LIB)) {
+  const t = loadTex(s.src); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (M[name] && M[name].uniforms) M[name].uniforms.map.value = t; else M[name] = mat(t);
+  M[name].userData.tile = s.tile; M[name].userData.aspect = s.aspect; M[name].userData.lib = true;
+}
 
 // soldier materials: two uniform colours cut from the same soldier sheet, four faces, shared kit
 export const SM = (() => {

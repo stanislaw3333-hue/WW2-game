@@ -1,5 +1,5 @@
 // Summarise the change tracker for /changes: prints only open items and their threads, so the raw JSON never has to be read.
-// Usage: node tools/tracker.mjs <out_dir>   (out_dir = where ArtifactData list saved items/ and comments/)
+// Usage: node tools/tracker.mjs <out_dir>   (out_dir = where ArtifactData saved items/ and comments/; /changes queries only not-done items and their comments)
 // Open = not hidden, and either not both ticks set or the thread's latest message is by "you".
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,4 +34,5 @@ for (const { it, th, unanswered } of open) {
   if (it.shots && it.shots.length) console.log(`shots: ${it.shots.length} (${it.shots.join(', ')})`);
   for (const m of th) console.log(`  ${m.at} ${m.by}: ${m.text}`);
 }
-console.log(`\n${open.length} open, ${waiting} waiting for the user, ${done} done, ${hidden} hidden`);
+// /changes queries only not-done items, so done is normally 0 here
+console.log(`\n${open.length} open, ${waiting} waiting for the user, ${hidden} hidden${done ? `, ${done} done` : ''}`);

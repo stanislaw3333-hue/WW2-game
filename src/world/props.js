@@ -1,4 +1,5 @@
 // Shared level helpers: the seeded RNG (call order is fixed: yard1, yard2, detail), crate shorthand.
+import * as THREE from 'three';
 import { rng } from '../textures.js';
 import { M } from '../render/materials.js';
 import { addBox } from './geo.js';
@@ -77,4 +78,12 @@ export function sandbagWall(pts) {
 // a sandbag wall through sketch cells [[x, z], ...] (each the 1 m square x..x+1, z..z+1): one smoothed wall per chain of cells
 export function sandbagLine(cells) {
   for (const l of cellChains(cells)) sandbagWall(l.length > 1 ? l : [[l[0][0] - 0.45, l[0][1]], [l[0][0] + 0.45, l[0][1]]]);
+}
+
+// a round hay bale lying on its side (axis turned rot about the vertical)
+export function roundBale(x, z, rot) {
+  const b = new Batch();
+  b.geo(new THREE.CylinderGeometry(0.62, 0.62, 1.15, 10), x, 0.62, z, rot, Math.PI / 2);
+  b.mesh(M.hay, { shoot: true });
+  circles.push({ cx: x, cz: z, r: 0.66 });
 }

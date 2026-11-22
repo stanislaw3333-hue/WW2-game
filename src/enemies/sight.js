@@ -1,10 +1,11 @@
 // What soldiers can see and walk: line of sight against the level's shootable meshes, and straight walkable lines
-// against the collision blocks and pillars. Shared by the AI, cover search and hearing.
+// on the pathfinding grid. Shared by the AI, cover search and hearing.
 import * as THREE from 'three';
 import { V3 } from '../core/util.js';
-import { boxes, circles, shootables } from '../core/state.js';
+import { shootables } from '../core/state.js';
 import { camera } from '../render/renderer.js';
 import { ENEMY_FIRE } from '../core/config.js';
+import { gridClear } from './path.js';
 
 const ray = new THREE.Raycaster(), a = new V3(), d = new V3();
 // true when nothing shootable lies between (ax, ay, az) and (bx, by, bz)
@@ -18,11 +19,10 @@ export function clearLine(ax, ay, az, bx, by, bz) {
 export const seesPlayerFrom = (x, z, h) => clearLine(x, h, z, camera.position.x, camera.position.y, camera.position.z);
 export const hasLOS = e => seesPlayerFrom(e.x, e.z, e.eye || 1.6);
 
-// does a soldier notice the player by sight: inside his view cone (ENEMY_FIRE.coneDeg wide; the caller has checked range) and more than
+// does a soldier notice the player by sight: inside his view cone (e.sk.cone degrees wide, from his AI rating; the caller has checked range) and more than
 // ENEMY_FIRE.minVisible of the player's body (ENEMY_FIRE.bodySamples points from feet to head) in clear line from his eye. facing = cos of the angle off his front.
-const CONE_COS = Math.cos(ENEMY_FIRE.coneDeg * Math.PI / 360);
 export function seesBody(e, facing) {
-  if (facing < CONE_COS) return false;
+  if (facing < e.sk.coneCos) return false;
   const n = ENEMY_FIRE.bodySamples, need = Math.floor(ENEMY_FIRE.minVisible * n) + 1, top = camera.position.y + 0.1, eye = e.eye || 1.6;
   let seen = 0;
   for (let i = 0; i < n; i++) {
@@ -49,9 +49,6 @@ export function segHitsCircle(ax, az, bx, bz, c, r = 0) {
   const t = Math.max(0, Math.min(1, ((c.cx - ax) * dx + (c.cz - az) * dz) / l2));
   return Math.hypot(ax + dx * t - c.cx, az + dz * t - c.cz) < c.r + r;
 }
-// true when a body of radius r can walk straight from (ax, az) to (bx, bz) without crossing a block or pillar
-export function walkable(ax, az, bx, bz, r = 0.3) {
-  for (const b of boxes) if (!(b.y0 > 1) && segHitsBox(ax, az, bx, bz, b, r)) return false;   // blocks high up (upper-storey walls) do not stop a soldier on the ground
-  for (const c of circles) if (segHitsCircle(ax, az, bx, bz, c, r)) return false;
-  return true;
-}
+// true when a soldier can walk straight from (ax, az) to (bx, bz): checked on the pathfinding grid (enemies/path.js), which holds
+// every obstacle at ground height (blocks, pillars, line walls such as building walls and fences, blocked cells, pits)
+export const walkable = (ax, az, bx, bz) => gridClear(ax, az, bx, bz);

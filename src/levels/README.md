@@ -2,7 +2,14 @@
 
 One folder per level. The systems (AI, audio, player, world update) never name a place: they read the current level's data through `LEVEL` from `levels/index.js`.
 
-## Add a level
+## Add a level drawn in the level editor (preferred)
+Draw it at http://localhost:8080/editor/ (**New…**, at least a Player start, Save: `<id>/layout.json`). That is all: every folder with a
+`layout.json` registers itself (`tools/levels.mjs` writes `layouts.js` before every build). The layout supplies spawn, enemies, bounds,
+labels, indoors and footsteps; everything else comes from `defaults.js`. Optional: `<id>/data.js` exporting only the fields to change,
+and `<id>/build.js` for hand-built set pieces after `buildLayout(LAYOUT)` (`testbed/` has both).
+Guide: `docs/level-editor.md`.
+
+## Add a hand-built level
 1. Copy `courtyard/data.js` to `<id>/data.js`. Change `id`, `name`, and every field (keep all keys; use `null` for `RADIO` / `searchlights` / `flak` to turn them off, `[]` for `indoors`).
 2. Write `<id>/build.js` exporting `build()`. Split big maps into area files (like `courtyard/yard1.js`) and call them from `build()`. Use the helpers in `world/geo.js` (`addBox`, `addCyl`, `wallQuad`, `win`, `addArch`, `addWallLamp`, `addLampPost`, …), `world/props.js` (`crate`), `world/vehicles.js` (`placeTruck`). Anything solid must push to `boxes` / `circles`, anything bullets hit to `shootables`, point lights to `lightDefs` (the helpers do this for you).
 3. Register it in `levels/index.js` `LEVELS` (two lines: import data and build, add the entry).

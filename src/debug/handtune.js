@@ -1,7 +1,7 @@
 // Hand tuning mode, loaded only with ?test in the URL (see game.js). Move and turn each arm on the weapon in your hands, look at the
 // weapon from fixed angles, then print the HAND_OFFSETS block to paste into core/config.js.
 //   H                    mode on / off (the panel shows the keys)
-//   Tab                  switch between the left and right arm
+//   Tab                  next arm: left, right, then the weapon's action hands (bolt, clip, cock fists), each drawn at its place
 //   arrows               move the arm: left / right, forward / back (as the player sees it)
 //   PgUp / PgDn          move the arm up / down
 //   I / K                turn the arm: nose up / down (pitch)
@@ -27,6 +27,9 @@ const VIEWS = [
 ];
 const fp = { fov: gunCam.fov };
 let on = false, side = 'left', view = 0, dumpText = '';
+// the arms to tune, in Tab order: the grip hands, then the action hands (weapons/guns.js) the weapon has
+const SIDES = ['left', 'right', 'boltHand', 'clipHand', 'cockHand'];
+const LABEL = { left: 'LEFT arm', right: 'RIGHT arm', boltHand: 'BOLT fist (right)', clipHand: 'CLIP fist (right)', cockHand: 'COCK fist (left)' };
 const panel = document.createElement('pre');
 panel.style.cssText = 'position:fixed;left:8px;top:8px;margin:0;padding:6px 8px;background:rgba(0,0,0,.7);color:#fff;font:12px monospace;z-index:9;display:none;white-space:pre';
 document.body.appendChild(panel);
@@ -49,7 +52,7 @@ function toAxisAngle(q) {
 
 function dump() {
   const one = (o, k) => o[k] ? k + ': { p: ' + fmt(o[k].p) + ', d: ' + fmt(o[k].d) + ', r: ' + fmt(o[k].r) + ((o[k].s || 1) !== 1 ? ', s: ' + +o[k].s.toFixed(4) : '') + ' }' : '';
-  dumpText = 'export const HAND_OFFSETS = [\n' + HAND_OFFSETS.map(o => '  { ' + [one(o, 'L'), one(o, 'R')].filter(Boolean).join(', ') + ' },').join('\n') + '\n];';
+  dumpText = 'export const HAND_OFFSETS = [\n' + HAND_OFFSETS.map(o => '  { ' + Object.keys(o).map(k => one(o, k)).filter(Boolean).join(', ') + ' },').join('\n') + '\n];';
   console.log(dumpText);
 }
 
@@ -59,16 +62,20 @@ function refresh() {
   const h = hand();
   const e = h && h.userData.e;
   panel.textContent =
-    'HAND TUNE  ' + WEAPONS[gun.w].name + '  ' + (side === 'left' ? 'LEFT' : 'RIGHT') + ' arm  view ' + (view + 1) + '/' + VIEWS.length + ': ' + VIEWS[view][0] + '\n' +
+    'HAND TUNE  ' + WEAPONS[gun.w].name + '  ' + LABEL[side] + '  view ' + (view + 1) + '/' + VIEWS.length + ': ' + VIEWS[view][0] + '\n' +
     (e ? 'position ' + fmt(e.d) + '\nrotation ' + fmt(e.r) + '\n' : 'this weapon has no ' + side + ' arm\n') +
     'arrows + PgUp/PgDn  move    I/K J/L U/O  turn    Shift  fine\nTab  other arm    V / B  next / previous view    P  print / hide    H  off' + (dumpText ? '\n\n' + dumpText : '');
 }
 
 window.addEventListener('keydown', ev => {
   const k = ev.code || ev.key;
-  if (k === 'KeyH' && !ev.repeat) { on = !on; if (!on) view = 0; applyView(); refresh(); return; }
+  if (k === 'KeyH' && !ev.repeat) { on = !on; if (!on) view = 0; S.handTune = on ? side : ''; applyView(); refresh(); return; }
   if (!on) return;
-  if (k === 'Tab') { ev.preventDefault(); side = side === 'left' ? 'right' : 'left'; dumpText = ''; refresh(); return; }
+  if (k === 'Tab') {
+    ev.preventDefault();
+    const m = WEAPONS[gun.w].m, have = SIDES.filter(n => m[n] && m[n].userData.e);
+    side = have[(have.indexOf(side) + 1) % have.length] || 'left'; S.handTune = side; dumpText = ''; refresh(); return;
+  }
   if (k === 'KeyV' || k === 'KeyB') { view = (view + (k === 'KeyV' ? 1 : VIEWS.length - 1)) % VIEWS.length; applyView(); refresh(); return; }
   if (k === 'KeyP') { if (dumpText) dumpText = ''; else dump(); refresh(); return; }   // P again hides the printed block
   const h = hand();

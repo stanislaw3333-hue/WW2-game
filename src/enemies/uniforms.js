@@ -2,7 +2,9 @@
 // A level spawn names its type (levels/<id>/data.js: `type: 'infantry'`); enemies/rig.js maps the sheet with LAYOUTS.
 //
 // SOLDIER_TYPES: name -> { sheet (T key, from packtex.js), tint ([r, g, b] multiplier), layout (key of LAYOUTS),
-//   weapons (guns this type may carry: 'k98', 'mp40', 'luger'; [] = none assigned yet; a spawn without its own weapon gets the first), kit (belt pouches, shovel and bayonet shown),
+//   skill (AI rating 1-10, ENEMY_SKILL in core/config.js; a spawn's own `skill` wins),
+//   weapons (guns this type may carry: 'k98', 'mp40', 'luger', 'stg44'; [] = none assigned yet; a spawn without its own weapon gets the first),
+//   weaponMix (optional: chance of each of `weapons` for a spawn without its own weapon, instead of always the first), kit (belt pouches, shovel and bayonet shown),
 //   hat ('helmet' = steel helmet, 'cap' = officer's peaked cap, 'none' = bare head), capModel ('cap' = the peaked cap, 'cap2' = the old-style cap, tools/bake_cap2.py; default 'cap'),
 //   capTint (optional cap colour multiplier; default none),
 //   helmetSteel (optional [r, g, b] tint: the helmet is the gunmetal-black steel picture times this, instead of the grey helmet picture),
@@ -12,29 +14,31 @@ export const KIT_TINT = [0.62, 0.56, 0.5];
 const PANZER_SMOCK = [600, 860, 560, 800];   // a plain stretch of camouflage on the Panzergrenadier sheet's tunic front
 const CAMO_COVER = [660, 1000, 20, 140];     // a plain stretch of camouflage on the camo sheets (the smock skirt, back)
 export const SOLDIER_TYPES = {
-  infantry:             { name: 'Infantry',                   sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['k98', 'mp40'], kit: true,  hat: 'helmet' },
-  infantryNoKit:        { name: 'Infantry (no kit)',          sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['k98', 'mp40'], kit: false, hat: 'helmet' },
+  infantry:             { name: 'Infantry',                   skill: 3, sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['k98', 'mp40'], kit: true,  hat: 'helmet' },
+  infantryNoKit:        { name: 'Infantry (no kit)',          skill: 3, sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['k98', 'mp40'], kit: false, hat: 'helmet' },
   // infantry officer: the Infantry uniform without the belt kit, the officer's peaked cap, the MP40
-  infantryOfficer:      { name: 'Infantry Officer',           sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['mp40'],        kit: false, hat: 'cap', capModel: 'cap2', capTint: [1.12, 1.12, 1.12] },
+  infantryOfficer:      { name: 'Infantry Officer',           skill: 4, sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['mp40'],        kit: false, hat: 'cap', capModel: 'cap2', capTint: [1.12, 1.12, 1.12] },
   // the same officer with the Luger P08 instead of the MP40
-  infantryOfficerLuger: { name: 'Infantry Officer (Luger)',   sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['luger'],       kit: false, hat: 'cap', capModel: 'cap2', capTint: [1.12, 1.12, 1.12] },
-  panzergrenadier:      { name: 'Panzergrenadier',            sheet: 'sheetPanzergrenadier', tint: [0.9, 0.9, 0.9],  layout: 'panzergrenadier', weapons: [], kit: true,  hat: 'helmet', helmetUv: PANZER_SMOCK },
-  panzergrenadierNoKit: { name: 'Panzergrenadier (no kit)',   sheet: 'sheetPanzergrenadier', tint: [0.9, 0.9, 0.9],  layout: 'panzergrenadier', weapons: [], kit: false, hat: 'helmet', helmetUv: PANZER_SMOCK },
-  ssOfficer:            { name: 'SS Officer',                 sheet: 'sheetSSOfficer',        tint: [0.9, 0.9, 0.9],  layout: 'officer',   weapons: [], kit: false, hat: 'cap' },
+  infantryOfficerLuger: { name: 'Infantry Officer (Luger)',   skill: 4, sheet: 'soldierSheet',         tint: [0.9, 0.98, 0.9], layout: 'infantry',        weapons: ['luger'],       kit: false, hat: 'cap', capModel: 'cap2', capTint: [1.12, 1.12, 1.12] },
+  // Panzergrenadiers: some carry the StG 44 (weaponMix: a spawn without its own weapon picks at random)
+  panzergrenadier:      { name: 'Panzergrenadier',            skill: 6, sheet: 'sheetPanzergrenadier', tint: [0.9, 0.9, 0.9],  layout: 'panzergrenadier', weapons: ['k98', 'stg44', 'mp40'], weaponMix: [0.5, 0.35, 0.15], kit: true,  hat: 'helmet', helmetUv: PANZER_SMOCK },
+  panzergrenadierNoKit: { name: 'Panzergrenadier (no kit)',   skill: 6, sheet: 'sheetPanzergrenadier', tint: [0.9, 0.9, 0.9],  layout: 'panzergrenadier', weapons: ['k98', 'stg44', 'mp40'], weaponMix: [0.5, 0.35, 0.15], kit: false, hat: 'helmet', helmetUv: PANZER_SMOCK },
+  // the SS and the Knight's Cross holders carry the StG 44
+  ssOfficer:            { name: 'SS Officer',                 skill: 9, sheet: 'sheetSSOfficer',        tint: [0.9, 0.9, 0.9],  layout: 'officer',   weapons: ['stg44', 'luger'], kit: false, hat: 'cap' },
   // SS soldier with a steel helmet instead of the cap: metallic black (the gunmetal gradient, lightened by helmetSteel)
-  ssHelmet:             { name: 'SS (helmet)',                sheet: 'sheetSSOfficer',        tint: [0.9, 0.9, 0.9],  layout: 'officer',   weapons: [], kit: false, hat: 'helmet', helmetSteel: [0.92, 0.92, 0.92] },
-  luftwaffeOfficer:     { name: 'Luftwaffe Officer',          sheet: 'sheetLuftwaffeOfficer', tint: [0.9, 0.9, 0.9],  layout: 'luftwaffe', weapons: ['luger'], kit: false, hat: 'cap' },
-  colonel:              { name: 'Colonel',                    sheet: 'sheetColonel',          tint: [0.9, 0.9, 0.9],  layout: 'colonel',   weapons: ['luger'], kit: false, hat: 'cap' },
+  ssHelmet:             { name: 'SS (helmet)',                skill: 8, sheet: 'sheetSSOfficer',        tint: [0.9, 0.9, 0.9],  layout: 'officer',   weapons: ['stg44', 'mp40'], kit: false, hat: 'helmet', helmetSteel: [0.92, 0.92, 0.92] },
+  luftwaffeOfficer:     { name: 'Luftwaffe Officer',          skill: 6, sheet: 'sheetLuftwaffeOfficer', tint: [0.9, 0.9, 0.9],  layout: 'luftwaffe', weapons: ['luger'], kit: false, hat: 'cap' },
+  colonel:              { name: 'Colonel',                    skill: 6, sheet: 'sheetColonel',          tint: [0.9, 0.9, 0.9],  layout: 'colonel',   weapons: ['luger'], kit: false, hat: 'cap' },
   // camouflage smock over field-grey trousers and the infantry's jackboots (two colourings of the same sheet layout), with and
   // without the belt kit; helmet in a camouflage cover
-  camoInfantry:         { name: 'Camo Infantry',              sheet: 'sheetCamo',             tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: true, hat: 'helmet', helmetUv: CAMO_COVER },
-  camoInfantry2:        { name: 'Camo Infantry 2',            sheet: 'sheetCamo2',            tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: true, hat: 'helmet', helmetUv: CAMO_COVER },
-  camoInfantryNoKit:    { name: 'Camo Infantry (no kit)',     sheet: 'sheetCamo',             tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: false, hat: 'helmet', helmetUv: CAMO_COVER },
-  camoInfantry2NoKit:   { name: 'Camo Infantry 2 (no kit)',   sheet: 'sheetCamo2',            tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: false, hat: 'helmet', helmetUv: CAMO_COVER },
+  camoInfantry:         { name: 'Camo Infantry',              skill: 6, sheet: 'sheetCamo',             tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: true, hat: 'helmet', helmetUv: CAMO_COVER },
+  camoInfantry2:        { name: 'Camo Infantry 2',            skill: 6, sheet: 'sheetCamo2',            tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: true, hat: 'helmet', helmetUv: CAMO_COVER },
+  camoInfantryNoKit:    { name: 'Camo Infantry (no kit)',     skill: 6, sheet: 'sheetCamo',             tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: false, hat: 'helmet', helmetUv: CAMO_COVER },
+  camoInfantry2NoKit:   { name: 'Camo Infantry 2 (no kit)',   skill: 6, sheet: 'sheetCamo2',            tint: [0.9, 0.9, 0.9],  layout: 'camo',      weapons: ['k98', 'mp40'], kit: false, hat: 'helmet', helmetUv: CAMO_COVER },
   // black-uniformed officer with the Knight's Cross at the collar
-  knightsCross:         { name: "Knight's Cross Holder",      sheet: 'sheetKnightsCross',     tint: [0.9, 0.9, 0.9],  layout: 'knightsCross', weapons: ['luger'], kit: false, hat: 'cap' },
+  knightsCross:         { name: "Knight's Cross Holder",      skill: 10, sheet: 'sheetKnightsCross',     tint: [0.9, 0.9, 0.9],  layout: 'knightsCross', weapons: ['stg44', 'luger'], kit: false, hat: 'cap' },
   // Luftwaffe pilot in his flying jacket
-  pilot:                { name: 'Pilot',                      sheet: 'sheetPilot',            tint: [0.9, 0.9, 0.9],  layout: 'pilot',     weapons: ['luger'], kit: false, hat: 'none' },
+  pilot:                { name: 'Pilot',                      skill: 2, sheet: 'sheetPilot',            tint: [0.9, 0.9, 0.9],  layout: 'pilot',     weapons: ['luger'], kit: false, hat: 'none' },
 };
 
 // LAYOUTS: where each body part's picture is on a sheet, in sheet PIXELS (1024 x 1024; x from the left, y from the TOP).

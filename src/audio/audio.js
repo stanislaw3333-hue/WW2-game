@@ -3,14 +3,15 @@
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { LEVEL } from '../levels/index.js';
-import { AMBIENT_DDAY_GAIN, FLAK, RADIO_RANGE, CHATTER_RADIUS, DEATH_GAIN, K98_RELOAD_SPLIT_T, K98_RELOAD_COCK_T, ENEMY_HANDLING_GAIN, RELOAD } from '../core/config.js';
+import { WEAPON_DEFS, FIRE, AMBIENT_DDAY_GAIN, FLAK, RADIO_RANGE, CHATTER_RADIUS, DEATH_GAIN, AMMO_PICKUP_SOUND, K98_RELOAD_SPLIT_T, K98_RELOAD_COCK_T, ENEMY_HANDLING_GAIN, RELOAD } from '../core/config.js';
 import { CLIPS } from './clips.js';
 
 let AC = null, master, echoIn, noiseBuf, radioPanner = null;
 // background bus: wind, siren, the D-Day ambience, distant flak and explosions, aircraft. setBackgroundLevel turns it down (the quiet forest approach)
 let bg = null, bgLevel = 1;
 // decoded sample buffers; null until loaded (every sound falls back to its procedural version)
-const BUF = { kar98Shot: null, kar98Reload: null, kar98Rechamber: null, mp40Shot: null, mp40Reload: null, siren: null, radio: null, grenade: null, footsteps: { wood: [], dirt: [], concrete: [] }, planeFlyby: null, bomberFlyby: null, flakGun: null, distantExplosion: null, ambientDday: null, shouts: [], convos: [], deaths: [] };
+let lastAmmoPickup = -99;   // S.time of the last ammo pickup sound (SFX.ammoPickup)
+const BUF = { kar98Shot: null, kar98Reload: null, kar98Rechamber: null, mp40Shot: null, mp40Reload: null, stg44Shot: null, stg44Auto: null, stg44Reload: null, siren: null, radio: null, grenade: null, roundIn: null, footsteps: { wood: [], dirt: [], concrete: [] }, planeFlyby: null, bomberFlyby: null, flakGun: null, distantExplosion: null, ambientDday: null, shouts: [], convos: [], deaths: [], pickupAmmo: [] };
 const STEP_GAIN = { dirt: 0.375, wood: 0.6, concrete: 0.6 };   // footstep level per surface (the clips are levelled to the same peak)
 const SIREN_GAIN = 0.375;   // background air siren level under the drone (raised 25% from 0.3)
 const RADIO_GAIN = 1.1;   // German radio set level at its reference distance
@@ -50,6 +51,7 @@ function loadClips() {
   load(CLIPS.kar98Reload).then(b => { BUF.kar98Reload = b; });
   load(CLIPS.mp40Shot).then(b => { BUF.mp40Shot = b; });
   load(CLIPS.mp40Reload).then(b => { BUF.mp40Reload = b; });
+  for (const k of ['stg44Shot', 'stg44Auto', 'stg44Reload']) load(CLIPS[k]).then(b => { BUF[k] = b; });
   load(CLIPS.lugerShot).then(b => { BUF.lugerShot = b; });
   load(CLIPS.pistolReloadMag).then(b => { BUF.pistolReloadMag = b; });
   load(CLIPS.pistolReloadCock).then(b => { BUF.pistolReloadCock = b; });
@@ -63,6 +65,8 @@ function loadClips() {
   load(CLIPS.flakGun).then(b => { BUF.flakGun = b; });
   load(CLIPS.distantExplosion).then(b => { BUF.distantExplosion = b; });
   load(CLIPS.ambientDday).then(b => { if (!b) return; BUF.ambientDday = b; startAmbientDday(); });
+  // (they load in any order; the first clip is also kept as BUF.roundIn, the Kar98's single-round click)
+  CLIPS.pickupAmmo.forEach((u, i) => load(u).then(b => { if (b) { BUF.pickupAmmo.push(b); if (i === 0) BUF.roundIn = b; } }));
   CLIPS.shouts.forEach(u => load(u).then(b => { if (b) BUF.shouts.push(b); }));
   CLIPS.convos.forEach(u => load(u).then(b => { if (b) BUF.convos.push(b); }));
   CLIPS.deaths.forEach(u => load(u).then(b => { if (b) BUF.deaths.push(b); }));
@@ -164,6 +168,8 @@ function playBuf(buf, gain, rate = 1) {
   return true;
 }
 // plays `len` seconds of a buffer from `from`, starting `delay` seconds from now
+// parts of a reload clip scheduled through the reload: each [s from now, from s in the clip, length] (RELOAD[id].sounds)
+function reloadParts(buf, parts, gain) { for (const [at, from, len] of parts) playSlice(buf, gain, from, len, at); }
 function playSlice(buf, gain, from, len, delay = 0) {
   if (!AC || !buf) return false;
   const s = AC.createBufferSource(), g = AC.createGain();
@@ -182,15 +188,24 @@ export function playConvoLine(dist) {
   return { node: s, length: buf.duration };
 }
 export function stopNodes(nodes) { if (!AC) return; nodes.forEach(s => { try { s.stop(); } catch { /* already finished */ } }); }
-// continuous automatic fire: the MP40 burst sample is chained back to back while the trigger is held,
-// and cuts off as soon as firing stops. Returns false when the sample is not loaded (caller falls back to per-shot sound).
-let fireBus = null, fireOn = false, fireNext = 0, fireNodes = [];
-export function autoFireReady() { return !!(AC && BUF.mp40Shot); }
-export function setAutoFire(on) {
-  if (!autoFireReady()) return;
-  const now = AC.currentTime;
+// continuous automatic fire: the gun's firing sample (AUTO_SOUND) is chained back to back while the trigger is held, and cuts off
+// as soon as firing stops. A gun with a `first` clip opens with that single shot (heard in full, so a single tap sounds like one
+// round) and its loop starts one round later. No echo after the last round: the fire stops dead.
+// Returns false when the sample is not loaded (caller falls back to per-shot sound).
+const AUTO_SOUND = { mp40: { loop: 'mp40Shot' }, stg44: { loop: 'stg44Auto', first: 'stg44Shot' } };
+const autoOf = id => AUTO_SOUND[id] || AUTO_SOUND.mp40;
+const roundGap = id => (WEAPON_DEFS.find(w => w.id === id) || {}).cooldown || FIRE.autoCooldown;   // s between the player's rounds
+let fireBus = null, fireOn = false, fireNext = 0, fireNodes = [], fireId = null;
+export function autoFireReady(id = 'mp40') { return !!(AC && BUF[autoOf(id).loop]); }
+export function setAutoFire(on, id = 'mp40') {
+  if (on && fireOn && id !== fireId) setAutoFire(false, fireId);   // another gun: end this one's loop first
+  if (!autoFireReady(on ? id : fireId || id)) return;
+  const now = AC.currentTime, A = autoOf(on ? id : fireId);
   if (!fireBus) { fireBus = AC.createGain(); fireBus.gain.value = 0; fireBus.connect(master); }
-  if (on && !fireOn) { fireOn = true; fireNext = now; fireBus.gain.cancelScheduledValues(now); fireBus.gain.setValueAtTime(1, now); }
+  if (on && !fireOn) {
+    fireOn = true; fireId = id; fireNext = now; fireBus.gain.cancelScheduledValues(now); fireBus.gain.setValueAtTime(1, now);
+    if (A.first && playBuf(BUF[A.first], 1)) fireNext = now + roundGap(id);   // the first round is the single shot; the loop takes over from the second
+  }
   if (!on && fireOn) {
     fireOn = false;
     fireBus.gain.cancelScheduledValues(now); fireBus.gain.setTargetAtTime(0, now, 0.02);
@@ -200,7 +215,7 @@ export function setAutoFire(on) {
   if (!on) return;
   fireNodes = fireNodes.filter(n => n.end > now);
   if (fireNext < now) fireNext = now + 0.01;   // never schedule a burst in the past: that would leave a gap
-  const fb = trimmedFire();
+  const fb = trimmedFire(BUF[A.loop]);
   while (fireNext < now + 0.25) {   // keep about a quarter second of bursts queued ahead
     const s = AC.createBufferSource(); s.buffer = fb;   // same rate for every burst, so the bursts join with no pitch step
     s.connect(fireBus); s.start(fireNext);
@@ -209,13 +224,12 @@ export function setAutoFire(on) {
     fireNext = s.end;
   }
 }
-// the MP40 burst with the decoder's silent padding cut from both ends (the mp3 adds a few ms of silence at each
-// end, which showed as a break between chained bursts). Built once from the decoded sample.
-let fireSrc = null, fireTrim = null;
-function trimmedFire() {
-  if (fireSrc === BUF.mp40Shot) return fireTrim;
-  fireSrc = BUF.mp40Shot;
-  const b = fireSrc, n = b.length, chans = [];
+// a firing sample with the decoder's silent padding cut from both ends (the mp3 adds a few ms of silence at each
+// end, which showed as a break between chained bursts). Built once per decoded sample.
+const trims = new Map();
+function trimmedFire(b) {
+  if (trims.has(b)) return trims.get(b);
+  const n = b.length, chans = [];
   for (let c = 0; c < b.numberOfChannels; c++) chans.push(b.getChannelData(c));
   const loud = i => chans.some(d => Math.abs(d[i]) > 0.002);
   const attack = i => chans.some(d => Math.abs(d[i]) > 0.2);
@@ -226,15 +240,17 @@ function trimmedFire() {
   while (z > a && !loud(z)) z--;
   const out = AC.createBuffer(chans.length, z - a + 1, b.sampleRate);
   chans.forEach((d, c) => out.copyToChannel(d.subarray(a, z + 1), c));
-  fireTrim = out;
+  trims.set(b, out);
   return out;
 }
-// enemy MP40 burst heard from `dist` metres: the trimmed burst sample chained 1-3 times (about 1 s each), quieter with distance.
-// Returns the burst's length in seconds (0 when the sample is not loaded, so the caller can fall back).
+// enemy burst from an automatic weapon (id 'mp40' or 'stg44') heard from `dist` metres: the trimmed firing sample chained 1-3 times
+// (about 1 s each), quieter with distance. Returns the burst's length in seconds (0 when the sample
+// is not loaded, so the caller can fall back).
 const distGain = dist => clamp(1.1 / (1 + dist * 0.09), 0.12, 0.8);   // level of an enemy weapon sound `dist` metres away
-export function enemyBurst(dist) {
-  if (!AC || !BUF.mp40Shot) return 0;
-  const fb = trimmedFire(), k = 1 + ((Math.random() * 3) | 0), t0 = AC.currentTime + 0.01;
+export function enemyBurst(dist, id = 'mp40') {
+  const A = autoOf(id);
+  if (!AC || !BUF[A.loop]) return 0;
+  const fb = trimmedFire(BUF[A.loop]), k = 1 + ((Math.random() * 3) | 0), t0 = AC.currentTime + 0.01;
   const g = AC.createGain(); g.gain.value = distGain(dist); g.connect(master);
   for (let i = 0; i < k; i++) { const s = AC.createBufferSource(); s.buffer = fb; s.connect(g); s.start(t0 + i * fb.duration); }
   return k * fb.duration;
@@ -296,9 +312,9 @@ export const SFX = {
     if (playBuf(BUF.kar98Shot, 0.9, 0.98 + Math.random() * 0.04)) return;
     sfxNoise({ f0: 5200, f1: 300, dur: 0.5, gain: 1.0, echo: 0.6 }); sfxNoise({ type: 'highpass', f0: 2500, dur: 0.07, gain: 0.5 }); sfxTone(170, 38, 0.24, 0.9);
   },
-  autoFire: on => setAutoFire(on),
-  eburst: dist => enemyBurst(dist),
-  autoFireReady: () => autoFireReady(),
+  autoFire: (on, id) => setAutoFire(on, id),
+  eburst: (dist, id) => enemyBurst(dist, id),
+  autoFireReady: id => autoFireReady(id),
   // Luger shot; the Kar98 shot's procedural fallback, lighter, if the clip is not loaded
   pistol() {
     if (playBuf(BUF.lugerShot, 0.9, 0.98 + Math.random() * 0.04)) return;
@@ -307,14 +323,17 @@ export const SFX = {
   // Luger reload, played by the reload animation (player/update.js, RELOAD.luger): the magazine out and in, then the toggle cocked
   pistolMag() { playBuf(BUF.pistolReloadMag, 0.9); },
   pistolCock() { playBuf(BUF.pistolReloadCock, 0.9); },
-  // reload sample for a weapon id ('k98' or 'mp40'; the Luger's are timed by its animation); the animation keeps its own timing for the ammo refill
-  reload(id) {
+  // reload sample for a weapon id ('k98', 'mp40' or 'stg44'; the Luger's are timed by its animation); the animation keeps its own timing for the ammo refill.
+  // cockT: Kar98 only, s into the reload when the bolt goes forward (later when the rounds go in one at a time: K98_SINGLE)
+  reload(id, cockT = K98_RELOAD_COCK_T) {
     if (id === 'luger') return;
+    if (id === 'stg44') { const b = BUF.stg44Reload; if (b) playSlice(b, 0.9, 0, b.duration, RELOAD.stg44.soundT); return; }   // starts RELOAD.stg44.soundT in
+    if (id === 'mp40') { reloadParts(BUF.mp40Reload, RELOAD.mp40.sounds, 0.9); return; }
     if (id === 'k98' && BUF.kar98Reload) {
       // first section as the bolt is pulled back; second section when it cocks back. The split is the quiet gap in the clip (K98_RELOAD_SPLIT_T).
       const b = BUF.kar98Reload, split = Math.min(K98_RELOAD_SPLIT_T, b.duration);
       playSlice(b, 0.9, 0, split);
-      playSlice(b, 0.9, split, b.duration - split, K98_RELOAD_COCK_T);
+      playSlice(b, 0.9, split, b.duration - split, cockT);
       return;
     }
     playBuf(id === 'k98' ? BUF.kar98Reload : BUF.mp40Reload, 0.9);
@@ -328,6 +347,10 @@ export const SFX = {
   clipIn() {
     if (!BUF.kar98Reload) return;
     playSlice(BUF.kar98Reload, 0.9, 0, Math.min(K98_RELOAD_SPLIT_T, BUF.kar98Reload.duration));
+  },
+  // one Kar98 round pressed into the magazine (single-round reload): the first click of the ammo pickup clip (0.035-0.125 s, a cartridge knock)
+  roundIn() {
+    if (!playSlice(BUF.roundIn, AMMO_PICKUP_SOUND.gain, 0.035, 0.09)) SFX.click(0, 2100);
   },
   // Kar98 bolt cycle after each shot: the rechamber sample covers the whole action; without it, the old four clicks play
   bolt() {
@@ -349,6 +372,12 @@ export const SFX = {
   },
   wood() { sfxNoise({ type: 'bandpass', f0: 520, q: 2.5, dur: 0.14, gain: 0.7, echo: 0.2 }); sfxTone(240, 110, 0.1, 0.3, 'triangle'); },
   stone() { sfxNoise({ type: 'bandpass', f0: 2400, q: 2, dur: 0.09, gain: 0.35, echo: 0.2 }); if (Math.random() < 0.4) sfxTone(2600 + Math.random() * 900, 900, 0.3, 0.07, 'sine', 0.02); },
+  // ammo taken from a body (player/pickup.js): one of the four parts of the pickup clip at random, faint, at most once every AMMO_PICKUP_SOUND.gap s
+  ammoPickup(now) {
+    if (now - lastAmmoPickup < AMMO_PICKUP_SOUND.gap || !BUF.pickupAmmo.length) return;
+    lastAmmoPickup = now;
+    playBuf(BUF.pickupAmmo[(Math.random() * BUF.pickupAmmo.length) | 0], AMMO_PICKUP_SOUND.gain, 0.97 + Math.random() * 0.06);
+  },
   pickup() { sfxTone(520, 520, 0.08, 0.2, 'square'); sfxTone(780, 780, 0.12, 0.2, 'square', 0.09); SFX.click(0.02, 1800); },
   rumble() { sfxNoise({ f0: 110, f1: 40, dur: 2.2, gain: 0.5, attack: 0.25 }); },
   // objective complete: a slow, low, dark sting instead of a bright fanfare
@@ -356,8 +385,8 @@ export const SFX = {
     [[55, 0.5], [41.2, 0.4], [36.7, 0.35]].forEach(([f, g], i) => { sfxTone(f, f * 0.96, 3.2, g * 0.35, 'triangle', i * 0.22); sfxTone(f * 0.5, f * 0.48, 3.8, g * 0.6, 'sine', i * 0.22); });
     sfxNoise({ f0: 140, f1: 40, dur: 3.0, gain: 0.35, attack: 0.3 });
   },
-  smg() {
-    if (playBuf(BUF.mp40Shot, 0.9, 0.98 + Math.random() * 0.04)) return;
+  smg(id = 'mp40') {
+    if (playBuf(id === 'stg44' ? BUF.stg44Shot : BUF.mp40Shot, 0.9, 0.98 + Math.random() * 0.04)) return;
     sfxNoise({ f0: 4200, f1: 480, dur: 0.17, gain: 0.72, echo: 0.3 }); sfxNoise({ type: 'highpass', f0: 3000, dur: 0.04, gain: 0.3 }); sfxTone(210, 70, 0.09, 0.5);
   },
   // enemy gunshot: the same samples the player's weapons use (Kar98 or MP40), quieter with distance; procedural fallback if not loaded
@@ -376,18 +405,26 @@ export const SFX = {
       playSlice(b, g, 0, split); playSlice(b, g, split, b.duration - split, K98_RELOAD_COCK_T);
       return;
     }
+    if (id === 'stg44') { const b = BUF.stg44Reload; if (b) playSlice(b, g, 0, b.duration, RELOAD.stg44.soundT); return; }
+    if (id === 'mp40') { reloadParts(BUF.mp40Reload, RELOAD.mp40.sounds, g); return; }
     playBuf(id === 'k98' ? BUF.kar98Reload : BUF.mp40Reload, g);
   },
   epistolCock(dist) { playBuf(BUF.pistolReloadCock, distGain(dist) * ENEMY_HANDLING_GAIN); },
   eshot(dist, weapon = 'k98') {
     const g = distGain(dist);
-    if (playBuf(weapon === 'mp40' ? BUF.mp40Shot : weapon === 'luger' ? BUF.lugerShot : BUF.kar98Shot, g, 0.98 + Math.random() * 0.04)) return;
+    if (playBuf(weapon === 'mp40' ? BUF.mp40Shot : weapon === 'stg44' ? BUF.stg44Shot : weapon === 'luger' ? BUF.lugerShot : BUF.kar98Shot, g, 0.98 + Math.random() * 0.04)) return;
     sfxNoise({ f0: 3600, f1: 260, dur: 0.4, gain: g, echo: 0.5 }); sfxTone(150, 40, 0.2, g * 0.7);
   },
   hit() { sfxNoise({ type: 'bandpass', f0: 700, q: 1.5, dur: 0.09, gain: 0.5 }); },
   hurt() { sfxNoise({ f0: 300, f1: 80, dur: 0.18, gain: 0.8 }); sfxTone(110, 50, 0.2, 0.5, 'triangle'); },
   whiz() { sfxTone(2400, 900, 0.12, 0.07, 'sawtooth'); },
+  ping() { sfxTone(3300, 2600, 0.22, 0.22, 'sine'); sfxTone(5100, 4300, 0.12, 0.08, 'sine'); sfxNoise({ type: 'bandpass', f0: 3800, q: 4, dur: 0.05, gain: 0.3 }); },   // a round glancing off a steel helmet
   thud(dist) { sfxNoise({ f0: 220, f1: 60, dur: 0.22, gain: clamp(0.7 / (1 + dist * 0.08), 0.08, 0.5) }); },
+  // a dropped gun hitting the ground: wood and steel knock, a short metallic rattle
+  clatter(dist, k = 1) {
+    const g = clamp(0.45 / (1 + dist * 0.1), 0.04, 0.35) * k;
+    sfxNoise({ f0: 900, f1: 250, dur: 0.1, gain: g }); sfxNoise({ type: 'bandpass', f0: 2600, f1: 1700, q: 3, dur: 0.14, gain: g * 0.5, delay: 0.02 });
+  },
   // arm swinging through: a short rising air whoosh
   grenadeThrow(level = 1) { sfxNoise({ type: 'bandpass', f0: 400, f1: 1600, q: 1.2, dur: 0.28, gain: 0.35 * level, attack: 0.05 }); },   // level < 1: an enemy's throw heard from a distance
   // detonation: the recorded blast when loaded, else a low noise crack with a falling body

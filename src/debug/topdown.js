@@ -1,5 +1,6 @@
 // ?test only: top-down map of the current level with a metre grid, for planning new areas.
-// __g.topdown({ ppm, pad, cut, labels }) → { aerial, plan, bounds } (PNG data URLs).
+// __g.topdown({ ppm, pad, cut, labels, bare }) → { aerial, plan, bounds } (PNG data URLs); bare: { aerial (render only, no
+// margins, grid or markers), bounds, ppm }.
 //   aerial: the level rendered straight down (roofs included), bright flat lighting, no fog, with grid and markers.
 //   plan:   white floor plan: collision blocks and pillars in grey on a grid, with markers (easy to draw on).
 //   ppm: pixels per metre (default 16). pad: metres of margin round the collision bounds. cut: if set, the aerial
@@ -145,6 +146,7 @@ export function topdown(opts = {}) {
     return c.toDataURL('image/png');
   };
   const air = renderAerial(B, ppm, opts.cut);
+  if (opts.bare) return { aerial: air.toDataURL('image/png'), bounds: B, ppm };   // the render alone (the level editor's backdrop)
   const aerial = page(g => g.drawImage(air, M, M), true);
   const plan = page(g => {
     const X = x => M + (x - B.x0) * ppm, Z = z => M + (z - B.z0) * ppm;

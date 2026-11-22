@@ -24,6 +24,7 @@ def main(src, dst):
         srcs = {s.get("id"): floats(s.find("c:float_array", NS)) for s in mesh.iterfind("c:source", NS)}
         vert = mesh.find("c:vertices", NS)
         vmap = {vert.get("id"): srcs[vert.find("c:input[@semantic='POSITION']", NS).get("source")[1:]]}
+        vuv = vert.find("c:input[@semantic='TEXCOORD']", NS)   # some exports keep the UVs inside <vertices> (indexed like the positions)
         faces = []
         for prim in list(mesh.iterfind("c:polylist", NS)) + list(mesh.iterfind("c:triangles", NS)):
             inputs = prim.findall("c:input", NS)
@@ -32,6 +33,7 @@ def main(src, dst):
             uv_in = next((i for i in inputs if i.get("semantic") == "TEXCOORD"), None)
             P = vmap[pos_in.get("source")[1:]]
             UV = srcs[uv_in.get("source")[1:]] if uv_in is not None else None
+            if uv_in is None and vuv is not None: uv_in, UV = pos_in, srcs[vuv.get("source")[1:]]
             uv_stride = 3 if UV and len(UV) % 3 == 0 and len(UV) // 3 == len(P) // 3 else 2
             idx = [int(x) for x in prim.find("c:p", NS).text.split()]
             vc = prim.find("c:vcount", NS)
@@ -75,6 +77,31 @@ def main(src, dst):
     for scene in root.iterfind(".//c:library_visual_scenes/c:visual_scene", NS):
         for n in scene.iterfind("c:node", NS):
             walk(n, ident)
+    # materials -> their picture (material -> effect -> sampler -> surface -> image file), written as an .mtl beside the OBJ
+    images = {i.get("id"): (i.findtext(".//c:init_from", "", NS) or "").strip() for i in root.iterfind(".//c:library_images/c:image", NS)}
+    effects = {}
+    for e in root.iterfind(".//c:library_effects/c:effect", NS):
+        params = {p.get("sid"): p for p in e.iterfind(".//c:newparam", NS)}
+        t = e.find(".//c:diffuse/c:texture", NS)
+        img = None
+        if t is not None:
+            ref = t.get("texture")
+            for _ in range(3):   # sampler -> surface -> image id (or the image id directly)
+                if ref in images: img = images[ref]; break
+                p = params.get(ref)
+                if p is None: break
+                ref = (p.findtext(".//c:source", "", NS) or p.findtext(".//c:init_from", "", NS) or "").strip()
+        effects[e.get("id")] = img
+    mtl = []
+    for m in root.iterfind(".//c:library_materials/c:material", NS):
+        ie = m.find("c:instance_effect", NS)
+        img = effects.get(ie.get("url", "")[1:]) if ie is not None else None
+        mtl.append("newmtl " + m.get("id")); mtl.append("Kd 0.8 0.8 0.8")
+        if img: mtl.append("map_Kd " + img.replace("file:///", "").replace("file://", ""))
+    if mtl:
+        base = dst.rsplit(".", 1)[0] + ".mtl"
+        with open(base, "w") as fh: fh.write("\n".join(mtl) + "\n")
+        out.insert(0, "mtllib " + base.replace("\\", "/").rsplit("/", 1)[-1])
     with open(dst, "w") as fh:
         fh.write("\n".join(out) + "\n")
     print("wrote", dst, sum(len(f) for f in geos.values()), "faces")

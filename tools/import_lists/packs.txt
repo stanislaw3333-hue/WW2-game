@@ -1,0 +1,13 @@
+# Packs and scenes split into one model per piece (node tools/import_batch.mjs tools/import_lists/packs.txt).
+# "split": every piece of the file becomes <name>_<piece> at the pack's one scale; copies count once; unnamed bits (Object034...)
+# and doors join the piece that holds them; building-sized pieces get wall collision. Preview: node tools/import_batch.mjs --pieces <file> [opts]
+models/Environment/saving-private-ryan-ramelle-bridge.zip | ramelle | split cat=ramelle drop=sky
+models/Environment/House/Chairs&Tables_PSX_Asset_Pack.zip | psx | split cat=furniture_house scale=0.5
+models/Environment/House/old-lowpoly-furniture.zip | old | split cat=furniture_house
+models/Environment/House/old-shelves-tv-stand-and-closets.zip | shelf | split cat=furniture_house
+models/Environment/House/BLEND_Wooden_assets.rar | wood | split cat=furniture_house
+models/Environment/House/chairs-cabinets-chair-wood-chairs-table.zip | chairset | split cat=furniture_house
+models/Environment/Army/small-ww2-scene.zip | kit | split cat=army
+models/Environment/Barracks/dormitory.zip | barracks | split cat=furniture_barracks
+# Not split yet: Army/ww2-city-scene.zip (breaks into ~990 tiny pieces: needs hand grouping), Ruins/abandoned-furniture.zip (one mesh)
+models/Environment/saving-private-ryan-ramelle-bridge.zip | ramelle_sky | keep=sky cat=sky collide=none

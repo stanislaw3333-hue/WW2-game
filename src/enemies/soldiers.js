@@ -1,23 +1,25 @@
 // Enemy soldiers: the rigged German soldier (enemies/rig.js) with his gun, hit boxes that ride on his bones, and poseEnemy,
 // which picks the stance (carry / aim blend, reload and grenade animations from enemies/poses.js) every frame.
 import * as THREE from 'three';
-import { V3, sstep, lerp, clamp } from '../core/util.js';
+import { V3, sstep, lerp } from '../core/util.js';
 import { enemies, enemyParts } from '../core/state.js';
 import { scene } from '../render/renderer.js';
 import { SM, M } from '../render/materials.js';
 import { addBaked } from '../render/baked.js';
-import { ENEMY, ENEMY_GRENADE, ENEMY_GRIPS } from '../core/config.js';
+import { ENEMY, ENEMY_GRENADE, ENEMY_GRIPS, ENEMY_EVADE } from '../core/config.js';
 import { LEVEL } from '../levels/index.js';
 import { resetWeapon, MAG_RAKE } from './weaponAnim.js';
-import { makeWorldFlash, K98_MODEL, MP40_MODEL, LUGER_MODEL, partsOf, k98Bolt, addNade, lugerToggleParts } from '../weapons/guns.js';
-import { makeRig, applyStance, resolveStance, blendStances, sampleAnim, handPoint, shiftStance } from './rig.js';
+import { makeWorldFlash, K98_MODEL, MP40_MODEL, LUGER_MODEL, STG44_MODEL, partsOf, k98Bolt, addNade, lugerToggleParts } from '../weapons/guns.js';
+import { makeRig, applyStance, resolveStance, blendStances, sampleAnim, handPoint, shiftStance, gunToBody } from './rig.js';
 import { SOLDIER_TYPES } from './uniforms.js';
-import { STANCES, ANIMS, NADE_TILT, WALK, TURN, KNEEL, HUNCH, LEAN, FLINCH, DEATH } from './poses.js';
+import { skillOf, skillStats } from './skill.js';
+import { STANCES, ANIMS, NADE_TILT, GAIT, KNEEL, HUNCH, LEAN, READY, FLINCH, DEATH, FLOOR, KICK } from './poses.js';
+import { resetGait, gaitLegs } from './gait.js';
 
 // hit boxes on the bones: part = damage class (head / body / arm / leg, ENEMY hit multipliers). size [x, y, z] and at
 // (centre, bone space) in metres; limb boxes with only `thick` run from the bone to its child bone.
 const HITBOXES = [
-  { bone: 'Head', part: 'head', size: [0.22, 0.27, 0.25], at: [0, 0.1, 0.01] },
+  { bone: 'Head', part: 'head', size: [0.18, 0.23, 0.21], at: [0, 0.1, 0.01] },   // a real head's size: the helmet brim beyond it is a miss
   { bone: 'Spine2', part: 'body', size: [0.42, 0.24, 0.26], at: [0, 0.1, 0] },
   { bone: 'Spine1', part: 'body', size: [0.38, 0.15, 0.24], at: [0, 0.07, 0] },
   { bone: 'Spine', part: 'body', size: [0.36, 0.13, 0.24], at: [0, 0.06, 0] },
@@ -49,20 +51,30 @@ export function refreshEnemyParts() { enemyParts.length = 0; for (const e of ene
 export function resetEnemy(e) {
   Object.assign(e, {
     x: e.home.x, z: e.home.z, yaw: e.home.yaw, hp: ENEMY.maxHp, alive: true, alert: false, los: false, losT: Math.random() * 0.3,
-    shootT: 1, walk: 0, mv: 0, aim: 0, fall: 0, fallV: 0, thud: false, flash: 0, grenades: e.home.grenades, gT: -1, nadeCd: ENEMY_GRENADE.firstDelay, throwPose: null, nadeReleased: false, burstLeft: 0, burstT: 0, burstMoving: false, stuckT: 0, sideT: 0, sideDir: 1, flinch: 0,
+    shootT: 1, walk: 0, mv: 0, aim: 0, fall: 0, fallV: 0, thud: false, flash: 0, grenades: e.home.grenades, gT: -1, nadeCd: ENEMY_GRENADE.firstDelay, throwPose: null, nadeReleased: false, burstLeft: 0, burstT: 0, burstMoving: false, stuckT: 0, sideT: 0, sideDir: 1, flinch: 0, path: null,
+    kickTry: false, kickTo: null, kickT: -1, kicked: false,   // kicking a grenade away (enemies/tactics.js evade)
+    drop: 0,   // ammo on his body once he is dead (player/pickup.js)
     pi: 0, waitT: Math.random() * 2, strafeT: 1 + Math.random() * 2, strafeDir: 0, posed: null,
-    range: rnd(e.weapon === 'mp40' ? ENEMY.rangeMP40 : e.weapon === 'luger' ? ENEMY.rangeLuger : ENEMY.rangeK98),
+    range: rnd(e.weapon === 'mp40' ? ENEMY.rangeMP40 : e.weapon === 'stg44' ? ENEMY.rangeSTG44 : e.weapon === 'luger' ? ENEMY.rangeLuger : ENEMY.rangeK98),
     // hearing (enemies/hearing.js): seconds left on watch, and where the noise came from
     awareT: 0, heardX: 0, heardZ: 0,
     // tactics (enemies/tactics.js): tac = 'none' | 'move' | 'cover' | 'open' | 'chase' | 'evade'; cover = the chosen cover point
     tac: 'none', cover: null, phase: 'hide', phaseT: 0, coverT: 0, stayT: 0, thinkT: Math.random() * 0.5, moveT: 0, noLosT: 0,
-    role: null, flankSide: 0, roleT: 0, supp: 0, evadeG: null, evadeT: 0, eye: 1.6,
-    kneel: 0, kneelV: 0, lean: 0, leanV: 0, turnV: 0, turnPh: 0,
-    // hit reaction and death
-    hitPart: null, hitSide: 0, limpT: 0, death: null, deathSide: 1, dieT: 0, kneelD: 0,
+    role: null, flankSide: 0, roleT: 0, supp: 0, evadeG: null, evadeT: 0, heardNade: null, eye: 1.6,
+    // where and when he last saw the player (suppressing fire, rushes), a rush's time left, a top-up reload wanted
+    seenX: e.home.x, seenZ: e.home.z, seenT: -99, rushT: 0, blindT: 0, wantReload: false,
+    kneel: 0, kneelV: 0, lean: 0, leanV: 0, ready: 0, readyV: 0, runTurn: false,
+    // hit reaction and death (enemies/death.js)
+    hitPart: null, hitSide: 0, limpT: 0, death: null, deathSide: 1, dieT: 0, kneelD: 0, fitY: 0, landT: 0,
   });
   e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0);
+  resetGait(e); holdGun(e);
   resetWeapon(e);
+}
+// puts his gun back in his hands (he drops it when he dies: enemies/death.js)
+export function holdGun(e) {
+  if (e.rifle.parent !== e.body) e.body.add(e.rifle);
+  e.gunLoose = null; e.rifle.visible = true;
 }
 
 // the rig look of a soldier type (enemies/uniforms.js): uniform sheet and layout, belt kit, helmet or cap; face = index of SM.faces
@@ -70,27 +82,41 @@ export function typeLook(type, face) {
   const t = SOLDIER_TYPES[type] || SOLDIER_TYPES.infantry;
   return { layout: t.layout, body: SM.types[type], face: SM.faces[face % SM.faces.length], kit: SM.kit, helmet: SM.helmets[type] || SM.helmet, helmetUv: t.helmetUv || null, cap: SM.caps[type], capModel: t.capModel || 'cap', showKit: !!t.kit, hat: t.hat || 'helmet' };
 }
+// the weapon a spawn of type t carries when the level gives none: one of t.weapons at random by t.weaponMix, else the first, else the Kar98
+function typeWeapon(t) {
+  const ws = t.weapons || [], mix = t.weaponMix;
+  if (mix && ws.length) {
+    let r = Math.random() * mix.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < ws.length; i++) if ((r -= mix[i] || 0) < 0) return ws[i];
+  }
+  return ws[0] || 'k98';
+}
+
 // type = a key of SOLDIER_TYPES (enemies/uniforms.js): uniform sheet and layout; officer = the level's officer flag (no look of its own)
-function addEnemy(x, z, yaw, patrol, officer, type = 'infantry', weapon, grenades = 0) {
+// skill: the spawn's AI rating (1-10; omitted = the type's, enemies/skill.js)
+function addEnemy(x, z, yaw, patrol, officer, type = 'infantry', weapon, grenades, skill) {
   const g = new THREE.Group(); scene.add(g);
   const body = new THREE.Group(); g.add(body);
   if (!SOLDIER_TYPES[type]) type = 'infantry';
-  weapon ||= SOLDIER_TYPES[type].weapons[0] || 'k98';   // the level's weapon, else the type's first, else the Kar98
+  weapon ||= typeWeapon(SOLDIER_TYPES[type]);   // the level's weapon, else one of the type's (enemies/uniforms.js), else the Kar98
   const e = { g, body, home: { x, z, yaw, grenades }, patrol: patrol || null, parts: [], officer, type };
+  e.skill = skillOf(skill, type); e.sk = skillStats(e.skill);   // AI rating and what it gives him (ENEMY_SKILL)
+  if (grenades == null) e.home.grenades = Math.floor(e.sk.nades + 1e-6);   // no count in the level data: his rating's (ENEMY_SKILL nades)
+  e.helmet = (SOLDIER_TYPES[type].hat || 'helmet') === 'helmet';   // steel helmet: head hits can glance off (ENEMY.helmetFrom)
   e.face = Math.floor(Math.random() * SM.faces.length);
   e.rig = makeRig(body, typeLook(type, e.face));
   for (const h of HITBOXES) { const m = hitBox(e.rig, h); if (m) { m.userData = { enemy: e, part: h.part, side: h.bone.startsWith('Left') ? 1 : h.bone.startsWith('Right') ? -1 : 0 }; e.parts.push(m); } }
   // the gun: the same baked model as the player's, turned to point +z, with the grip at the gun group's origin
   e.rifle = new THREE.Group(); e.rifle.rotation.order = 'YXZ'; body.add(e.rifle);
   const rifleM = new THREE.Group(); rifleM.rotation.y = Math.PI; rifleM.position.z = 0.08; e.rifle.add(rifleM);
-  e.weapon = weapon === 'mp40' || weapon === 'luger' ? weapon : 'k98';
-  const mp40 = e.weapon === 'mp40', luger = e.weapon === 'luger';
+  e.weapon = ['mp40', 'luger', 'stg44'].includes(weapon) ? weapon : 'k98';
+  const stg = e.weapon === 'stg44', mp40 = e.weapon === 'mp40' || stg, luger = e.weapon === 'luger';   // the StG 44 is built and moved as the MP40
   // hand points on this gun in gun-group space: the player's grip points, turned with rifleM (ENEMY_GRIPS in core/config.js)
   const G = ENEMY_GRIPS[e.weapon];
   e.grips = { R: [-G.R[0], G.R[1], -G.R[2] + 0.08], L: [-G.L[0], G.L[1], -G.L[2] + 0.08] };
   // the Kar98 model also carries the stripper clip (player reload only): the enemy rifle leaves it out
-  const gunModel = mp40 ? MP40_MODEL : luger ? LUGER_MODEL : { meshes: K98_MODEL.meshes.filter(m => m.mat !== 'clip') };
-  const gunParts = addBaked(gunModel, rifleM, mp40 ? { body: M.emp40, bolt: M.emp40, mag: M.emp40 }
+  const gunModel = stg ? STG44_MODEL : mp40 ? MP40_MODEL : luger ? LUGER_MODEL : { meshes: K98_MODEL.meshes.filter(m => m.mat !== 'clip') };
+  const gunParts = addBaked(gunModel, rifleM, stg ? { body: M.estg44, bolt: M.estg44, mag: M.estg44 } : mp40 ? { body: M.emp40, bolt: M.emp40, mag: M.emp40 }
     : luger ? { body: M.eluger, block: M.eluger, link: M.eluger, rear: M.eluger, mag: M.eluger } : { body: M.ek98, bolt: M.ek98 });
   if (luger) {
     // the toggle breaks up on each shot and cocks on reload; the magazine drops out of the grip and is replaced (weaponAnim.js)
@@ -104,13 +130,14 @@ function addEnemy(x, z, yaw, patrol, officer, type = 'infantry', weapon, grenade
     // the baked bolt turns and slides about its own axis (weaponAnim.js), as the player's does
     e.bolt = k98Bolt(rifleM, partsOf(gunModel, gunParts, 'bolt'));
   }
-  e.flashM = makeWorldFlash(e.rifle, mp40 ? 0.03 : luger ? 0 : 0.058, mp40 ? 0.55 : luger ? 0.21 : 0.86, luger ? 0.6 : 1);   // Luger: muzzle 0.13 m ahead of the model origin
+  e.gunBox = new THREE.Box3().setFromObject(rifleM);   // the gun's size in its own group's space (built at the origin): where it rests when dropped
+  e.flashM = makeWorldFlash(e.rifle,mp40 ? 0.03 : luger ? 0 : 0.058, stg ? 0.63 : mp40 ? 0.55 : luger ? 0.21 : 0.86, luger ? 0.6 : 1);   // Luger: muzzle 0.13 m ahead of the model origin; StG 44: 0.55
   // the grenade in his throwing hand (the baked Stielhandgranate), placed at the fist by poseEnemy; he grips the bottom of the handle
   e.nade = new THREE.Group(); e.nade.visible = false; body.add(e.nade);
   addNade(e.nade, M.grenade, 0.06);
   enemies.push(e); resetEnemy(e);
 }
-for (const d of LEVEL.enemies) addEnemy(d.x, d.z, d.yaw, d.patrol, d.officer, d.type, d.weapon, d.grenades);
+for (const d of LEVEL.enemies) addEnemy(d.x, d.z, d.yaw, d.patrol, d.officer, d.type, d.weapon, d.grenades, d.skill);
 refreshEnemyParts();
 
 // the stance this soldier shows right now, resolved and blended (also used by the pose editor through e.posed)
@@ -123,69 +150,109 @@ export function currentStance(e) {
   let st = e.throwPose ? sampleAnim(ANIMS.nade.throw, e.gT, get)
     : e.reloading ? sampleAnim(ANIMS[e.weapon].reload, e.rel, get)
     : blendStances(get('carry'), get('aim'), sstep(0.3, 0.85, e.aim));
+  // working the gun (enemies/weaponAnim.js): the right fist on the Kar98's bolt knob after a shot, the left fist on an MP40 / StG 44's
+  // cocking knob after a reload; the hand goes there from wherever the stance has it and closes into a fist (st is this call's own copy)
+  if (st.gun && !e.throwPose) {
+    if (e.workR > 0) workHand(st, 'R', e.workR, e.workRp);
+    if (e.workL > 0) workHand(st, 'L', e.workL, e.workLp);
+  }
   // kneeling (behind low cover, or a rifleman shooting at range), hunched down while he is not aiming
   if (e.kneelV > 0.01) {
     st = shiftStance(st, 0, KNEEL.drop * e.kneelV, KNEEL.bones, e.kneelV);
     const h = e.kneelV * (1 - sstep(0.3, 0.85, e.aim)); if (h > 0.01) st = shiftStance(st, 0, 0, HUNCH.bones, h);
   }
-  // leaning round high cover: + to his left, - to his right
-  if (Math.abs(e.leanV) > 0.01) st = shiftStance(st, LEAN.shift * e.leanV, 0, LEAN.bones, e.leanV);
+  // waiting behind high cover for his turn to lean out: knees bent, gun at the ready
+  if (e.readyV > 0.01) st = shiftStance(st, 0, READY.drop * e.readyV, READY.bones, e.readyV);
+  // leaning round high cover: + to his left, - to his right; the hips go that way too (poseEnemy), so the gun and hands go with them
+  if (Math.abs(e.leanV) > 0.01) st = shiftStance(st, (LEAN.shift + LEAN.hip) * e.leanV, LEAN.drop * Math.abs(e.leanV), LEAN.bones, e.leanV);
   if (e.death) st = deathStance(e, st);
   return st;
 }
-// the limp pose as he goes down, and the drop onto the knees for that fall (enemies/death.js moves the body group)
+// hand s of resolved stance st moved w (0..1) of the way to gun-group point p, its fingers and thumb closing into a fist
+const _wk = new V3();
+function workHand(st, s, w, p) {
+  st.hands = { ...st.hands, [s]: st.hands[s].clone().lerp(gunToBody(st.gun, p, _wk), w) };
+  st.curl = { ...st.curl, [s]: lerp(st.curl[s], 1, w) }; st.thumb = { ...st.thumb, [s]: lerp(st.thumb[s], 1, w) };
+}
+// a DEATH pose for deathSide m: +1 as written, -1 mirrored (left and right swapped, turns about y and z negated)
+const swapLR = n => n.startsWith('Left') ? 'Right' + n.slice(4) : n.startsWith('Right') ? 'Left' + n.slice(5) : n;
+const mirrorBones = (bones, m) => {
+  if (m > 0) return bones;
+  const out = {}; for (const n in bones) out[swapLR(n)] = [bones[n][0], -bones[n][1], -bones[n][2]];
+  return out;
+};
+const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+// the limp pose as he goes down (enemies/death.js turns the body group and lays the limbs on the floor): the knees buckle, the
+// hands let go of the gun and fly out toward where they will lie, the fingers open; the knees fall drops onto both knees first
 function deathStance(e, st) {
-  const D = DEATH[e.death], f = e.fall / (Math.PI / 2);
-  if (e.death === 'knees') {
-    st = shiftStance(st, 0, D.kneel.drop * e.kneelD, D.kneel.bones, e.kneelD);
+  const D = DEATH[e.death], f = Math.min(1, e.fall / (Math.PI / 2)), m = e.deathSide, knees = e.death === 'knees';
+  const kd = knees ? e.kneelD * (1 - sstep(0.3, 1, f)) : 0;
+  if (knees) {
+    // kneeling: hips down onto the heels; as he tips over the hips come back up along his body (the legs stretch out behind him)
+    st = shiftStance(st, 0, D.kneel.drop * kd, mirrorBones(D.kneel.bones, m), kd);
+    st = shiftStance(st, 0, 0, D.kneel.upper, e.kneelD * (1 - f));   // slumped while he kneels, straightening as he goes down
     // as he pitches forward about the knees the shins stay flat on the ground: the knees open by the fall angle
     st = shiftStance(st, 0, 0, { LeftLeg: [-1, 0, 0], RightLeg: [-1, 0, 0] }, e.fall);
   }
-  const side = { ...D.bones }; if (e.death === 'side') for (const k in side) side[k] = [side[k][0], side[k][1] * e.deathSide, side[k][2] * e.deathSide];
-  return shiftStance(st, 0, 0, side, Math.max(f, e.death === 'knees' ? e.kneelD * 0.5 : 0));
+  st = shiftStance(st, 0, (D.crumple || 0) * Math.sin(Math.PI * f), mirrorBones(D.bones, m), Math.max(f, knees ? e.kneelD * 0.5 : 0));
+  // the hands let go: straight toward where they will lie, or (on his knees) first dropping to hang loose by his sides
+  const H = knees && D.kneel.hands, k0 = H ? sstep(0, 0.35, e.dieT) : 0;
+  const k = H ? sstep(0.05, 0.95, f) : Math.max(0.35 * sstep(0, 0.25, e.dieT), sstep(0.05, 0.95, f)), kg = Math.max(k, k0);
+  const out = { ...st, gun: null, hands: {}, poles: {}, curl: {}, thumb: {}, twist: {}, wrist: {} };
+  for (const s of ['R', 'L']) {
+    const o = m > 0 ? s : s === 'R' ? 'L' : 'R', h = D.hands[o], p = D.elbows[o];   // mirrored: his right hand takes the pose's left
+    let hs = st.hands[s], ps = st.poles[s];
+    if (H) {   // hanging by his sides, down with his hips as he sinks onto his knees
+      const hh = H[o], hp = D.kneel.elbows[o], dy = D.kneel.drop * kd;
+      hs = hs.clone().lerp(_dv.set(hh[0] * m, hh[1] - dy, hh[2]), k0); ps = ps.clone().lerp(_dv.set(hp[0] * m, hp[1] - dy, hp[2]), k0);
+    }
+    out.hands[s] = hs.clone().lerp(_dv.set(h[0] * m, h[1], h[2] || 0), k);
+    out.poles[s] = ps.clone().lerp(_dv.set(p[0] * m, p[1], p[2]), k);
+    out.curl[s] = lerp(st.curl[s], FLOOR.grip, kg); out.thumb[s] = lerp(st.thumb[s], FLOOR.grip, kg);
+    out.twist[s] = lerp(st.twist[s], 0, kg); out.wrist[s] = lerp3(st.wrist[s], [0, 0, 0], kg);
+  }
+  return out;
 }
-const _hp = new V3();
-// 0 walking .. 1 running, from his speed (WALK.run)
-export const runBlend = e => (e.death ? 0 : sstep(WALK.run.from, WALK.run.to, e.mv));
+const _hp = new V3(), _dv = new V3();
+// 0 walking .. 1 running, from his speed (GAIT.run)
+export const runBlend = e => (e.death ? 0 : sstep(GAIT.run.from, GAIT.run.to, e.mv * 3));
+// poses soldier e for this frame (stance, hip turn, flinch, kick; legs onto his planted feet while he is up); returns the stance used
 export function poseEnemy(e) {
   let st = currentStance(e);
-  // walk / run cycle, turning shuffle and flinch on top of the stance
-  const extra = {}, R = WALK.run, run = runBlend(e), mv = e.mv;
+  const extra = {}, G = e.gait, gait = !!(G && G.on && !e.death), run = runBlend(e);
   const add = (n, v, m) => { const a = extra[n] || [0, 0, 0]; extra[n] = [a[0] + v[0] * m, a[1] + v[1] * m, a[2] + v[2] * m]; };
-  // the walk's swing grows with speed; the run's is fixed (R.hip, R.knee): faster steps, not wider ones
-  const amp = lerp(WALK.hip * mv, R.hip, run), knee = lerp(WALK.knee, R.knee, run);
-  for (let i = 0; i < 2; i++) {
-    const s = i ? 'Right' : 'Left', ph = e.walk + i * Math.PI;
-    extra[s + 'UpLeg'] = [-Math.sin(ph) * amp, 0, 0];
-    extra[s + 'Leg'] = [(WALK.kneeBase + Math.max(0, Math.cos(ph)) * knee) * mv, 0, 0];
-  }
-  if (mv > 0.01 && !e.death) {
-    // the body goes down as the legs spread (feet stay on the ground) and bounces at each footfall; hips turn and roll with the step
-    const spread = Math.abs(Math.sin(e.walk));
-    const bob = WALK.leg * (1 - Math.cos(amp * spread)) + lerp(WALK.bounce, R.bounce, run) * mv * spread;
-    st = shiftStance(st, 0, bob, {}, 0);
-    const tw = Math.sin(e.walk) * WALK.twist * mv, roll = Math.cos(e.walk) * WALK.sway * mv * (1 - run * 0.5);
-    add('Hips', [0, tw, roll], 1); add('Spine', [0, -tw * 0.8, -roll * 0.7], 1);
-    for (const n in R.lean) add(n, R.lean[n], run);
-  }
-  // turning on the spot: the feet step in turn
-  const turn = clamp((e.turnV - TURN.minRate) / (TURN.fullRate - TURN.minRate), 0, 1) * (1 - clamp(mv * 3, 0, 1)) * (1 - e.kneelV);
-  if (turn > 0 && !e.death) for (let i = 0; i < 2; i++) {
-    const s = i ? 'Right' : 'Left', l = Math.max(0, Math.sin(e.turnPh + i * Math.PI)) * turn;
-    add(s + 'UpLeg', [-TURN.hip, 0, 0], l); add(s + 'Leg', [TURN.knee, 0, 0], l);
+  if (gait) {
+    // the hips go down as far as the legs need to reach the planted feet (and the gun and hands with them)
+    st = shiftStance(st, 0, G.drop, {}, 0);
+    // the hips turn toward the way he is going; the spine turns back so his chest (and the gun) stay on his aim
+    if (Math.abs(G.hipYaw) > 0.002) { add('Hips', [0, G.hipYaw, 0], 1); add('Spine', [0, -0.45, 0], G.hipYaw); add('Spine1', [0, -0.35, 0], G.hipYaw); add('Spine2', [0, -0.2, 0], G.hipYaw); }
+    // the hips turn and roll with the steps, the shoulders back against them; leaning into a run
+    const mk = sstep(0.15, 1.2, G.spd);
+    if (mk > 0.01) {
+      const ph = G.ph * 2 * Math.PI, tw = -Math.sin(ph) * GAIT.hips.tw * mk, roll = Math.cos(ph) * GAIT.hips.sway * mk * (1 - run * 0.5);
+      add('Hips', [0, tw, roll], 1); add('Spine', [0, -tw * 0.8, -roll * 0.7], 1);
+      for (const n in GAIT.lean) add(n, GAIT.lean[n], run);
+    }
   }
   // flinch by where he was hit (FLINCH in poses.js): head snaps back, body doubles over, the hit shoulder twists back, the hit leg buckles
-  let drop = 0;
+  let drop = 0, wl = 1, wr = 1;
   if (e.flinch > 0 && e.hitPart) {
     const F = FLINCH[e.hitPart], k = Math.sin(Math.min(1, e.flinch) * Math.PI / 2);
     for (const n in F.bones || {}) add(n, F.bones[n], k);
     for (const n in F.sided || {}) add(n, F.sided[n], k * e.hitSide);
-    if (F.legBones) { const s = e.hitSide > 0 ? 'Left' : 'Right'; for (const n in F.legBones) add(s + n, F.legBones[n], k); }
+    if (F.legBones) {
+      const s = e.hitSide > 0 ? 'Left' : 'Right'; for (const n in F.legBones) add(s + n, F.legBones[n], k);
+      if (s === 'Left') wl = 1 - 0.8 * k; else wr = 1 - 0.8 * k;   // the hit leg gives way: its own turns, not the planted foot
+    }
     drop = (F.drop || 0) * k * (1 - e.kneelV);
   }
-  applyStance(e.rig, e.rifle, st, { bones: extra, drop });
+  // kicking a grenade away (KICK): the right leg swings up to the kick and back down
+  if (e.kickT >= 0 && !e.death) { const k = Math.sin(Math.min(1, e.kickT / ENEMY_EVADE.kickT) * Math.PI); for (const n in KICK.bones) add(n, KICK.bones[n], k); wr = Math.min(wr, 1 - k); }
+  applyStance(e.rig, e.gunLoose ? null : e.rifle, st, { bones: extra, drop, shiftX: e.death ? 0 : LEAN.hip * e.leanV });
+  if (gait) gaitLegs(e, wl, wr);
   // the grenade sits in the throwing fist until it is released
   const showNade = !!e.throwPose && !e.nadeReleased;
   e.nade.visible = showNade;
   if (showNade) { e.body.worldToLocal(handPoint(e.rig, 'R', _hp)); e.nade.position.copy(_hp); e.nade.rotation.set(NADE_TILT[e.throwPose] || 0, 0, 0); }
+  return st;
 }

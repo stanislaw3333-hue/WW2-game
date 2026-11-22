@@ -2,11 +2,13 @@
 import { PLAYER } from './config.js';
 // Arrays and objects are shared by reference: mutate them, never reassign the import.
 export const S = {
-  state: 'title',          // 'title' | 'play' | 'pause' | 'dead'
+  state: 'title',          // 'title' | 'play' | 'pause' | 'dead' | 'edit' (in-game edit mode, ?edit: debug/edit.js sets S.editFrame)
   time: 0,
   lastShotT: -99,          // S.time when the player last fired or threw a grenade (enemy grenades wait for a quiet spell)
   kills: 0,                // enemy soldiers down
   message: '', messageT: 0,
+  pickMsg: '', pickT: 0,   // small ammo pickup line above the ammo count (player/pickup.js), and the seconds it still shows
+  handTune: '',            // ?test hand tuning (debug/handtune.js): the viewmodel hand being tuned ('left', 'right', 'boltHand', ...); an action hand is then drawn at its place
   deadT: 0,
   hintT: -1,
   hideGunT: false,
@@ -17,6 +19,10 @@ export const S = {
   wantW: -1,               // requested weapon index, -1 = none
   god: false,              // godmode (pause menu toggle): hits still flash and sound but do no damage
   dmgT: -99, dmgDx: 0, dmgDz: 0,   // last hit: S.time and the offset from the player to where it came from (compass flash)
+  punchP: 0, punchY: 0, shake: 0,  // aim knocked by a hit (AIM_PUNCH): knock still to land (rad, pitch / yaw), wobble strength 0..1
+  recoilP: 0, recoilY: 0, settleP: 0, settleY: 0,   // recoil (RECOIL): kick still to land, and the part still to settle back (rad)
+  burstN: 0,               // full-auto rounds fired without a pause (RECOIL.burstGap): control drops as it grows
+  fatigue: 0,              // 0..1, built up by sprinting: the sights sway more (AIM_SWAY)
   courtyardReached: false, // the player has stepped into LEVEL.approach.courtyard this run (overhead flyovers start then)
   debugCam: null,         // ?test only: function(camera) that takes over the camera (debug/posetune.js)
 };
@@ -28,11 +34,15 @@ export const enemies = [];
 export const enemyParts = [];   // hit boxes of living soldiers (raycast targets)
 export const boxes = [];        // collision: axis-aligned blocks {x0,x1,z0,z1}, optionally only between heights y0..y1 (upper-storey walls, stair sides)
 // raised walkable floors (player/collide.js groundAt): flat {x0,x1,z0,z1, y} or a stair ramp {x0,x1,z0,z1, ya, yb, axis: 'x'|'z'}
-// rising from ya at the x0 / z0 end to yb at the x1 / z1 end. Ground level (y 0) is everywhere underneath.
+// rising from ya at the x0 / z0 end to yb at the x1 / z1 end. Ground level (y 0) is everywhere underneath, except in `pits`.
+// Optional: poly (+ holes) limits a flat floor to a polygon inside its box; a ramp at any angle is {x0..z1 box, ya, yb, from:[x,z], dir:[dx,dz], len, half}.
 export const surfaces = [];
+// pits: where the ground (y 0) is cut away, e.g. over a basement: {poly, x0, x1, z0, z1}; a body there stands on `surfaces` only
+export const pits = [];
 // big areas blocked cell by cell (1 m squares, e.g. the tree lines and fields of the east approach): cells[j * w + i] = 1 blocks x0 + i, z0 + j
 export const blockGrid = { x0: 0, z0: 0, w: 0, h: 0, cells: null };
-// thin walls along lines {ax, az, bx, bz, r} (r = half thickness): smoothed tree-line edges, fences, the pond bank. Both sides block.
+// thin walls along lines {ax, az, bx, bz, r} (r = half thickness): smoothed tree-line edges, fences, the pond bank, layout buildings. Both sides block.
+// Optional y0/y1: blocks only bodies at those heights, like a banded box (a stair's open side).
 export const segs = [];
 export const circles = [];      // collision: round pillars {cx,cz,r}
 export const shootables = [];   // meshes bullets can hit

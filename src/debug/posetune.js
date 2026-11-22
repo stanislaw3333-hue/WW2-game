@@ -14,11 +14,12 @@
 //   X            work light on / off (bright flat light so the pose is easy to see; on by default)
 // From the browser JS tool: __g.pose(i, set, name) shows soldier i frozen in a stance, __g.pose(i) releases him.
 import { S, enemies, player } from '../core/state.js';
-import * as THREE from 'three';
-import { STANCES, ANIMS, DEATH } from '../enemies/poses.js';
+import { STANCES, ANIMS } from '../enemies/poses.js';
 import { randomizeFlash } from '../weapons/guns.js';
 import { resolveStance, sampleAnim, setLook } from '../enemies/rig.js';
-import { typeLook } from '../enemies/soldiers.js';
+import { typeLook, holdGun } from '../enemies/soldiers.js';
+import { gaitPreview } from '../enemies/gait.js';
+import { deathPreview } from '../enemies/death.js';
 import { worldL } from '../render/renderer.js';
 
 // [name, angle round him from his front, camera height, distance, look-at height]
@@ -46,7 +47,8 @@ function pick(i, set, name) {
   setName = set || e.weapon; names = Object.keys(STANCES[setName]);
   si = Math.max(0, names.indexOf(name)); playing = false;
   for (const o of enemies) o.frozen = on || o === e;
-  e.alive = true; e.fall = 0; e.body.rotation.x = 0; e.body.position.y = 0; e.mv = 0; e.flinch = 0;
+  e.alive = true; e.death = null; e.fall = 0; e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); e.mv = 0; e.flinch = 0;
+  holdGun(e); e.gait.on = false;   // gun back in his hands, legs in the stance's own pose (no planted feet)
   e.posed = o => {
     const get = n => resolveStance(STANCES[setName][n], o.grips, parts(o));
     const anim = ANIMS[setName] && Object.values(ANIMS[setName])[0];
@@ -211,8 +213,8 @@ export function lineupApi(list, set = 'ref', name = 'tpose') {
     const saved = { i: it.i, pos: { x: e.x, z: e.z, yaw: e.yaw } };
     if (it.type || it.face != null) saved.look = setLook(e.rig, typeLook(it.type || e.type, it.face != null ? it.face : e.face));
     lineup.saved.push(saved);
-    Object.assign(e, { x: ROW.x, z: ROW.z0 + k * ROW.step, yaw: Math.PI / 2, alive: true, fall: 0, mv: 0, flinch: 0 });
-    e.body.rotation.x = 0; e.body.position.y = 0;
+    Object.assign(e, { x: ROW.x, z: ROW.z0 + k * ROW.step, yaw: Math.PI / 2, alive: true, death: null, fall: 0, mv: 0, flinch: 0 });
+    e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); holdGun(e); e.gait.on = false;
     const st = set === 'gun' ? e.weapon : set;
     e.posed = o => resolveStance(STANCES[st][name], o.grips, parts(o));
   });
@@ -225,31 +227,25 @@ export function lineupApi(list, set = 'ref', name = 'tpose') {
 // __g.act(k, action, { yaw, t }) puts the k-th soldier of the current line-up into a game state, posed by the real
 // poseEnemy path (stance blend, kneel, lean, walk cycle, reload / throw animations, deaths):
 //   'stand' | 'aim' | 'fire' (aim + muzzle flash) | 'walk' | 'run' | 'kneel' | 'kneelAim' | 'lean' | 'reload' | 'throw' |
-//   'dead' (opts.kind: 'back' | 'front' | 'side' | 'knees'). yaw: turn him (radians, + to his left) from facing the camera;
-//   t: time into the reload / throw animation (s) or walk phase. Frozen: one frame of the action, for pictures.
+//   'dead' (opts.kind: 'back' | 'front' | 'spun' | 'side' | 'knees', opts.side +1 / -1: the pose mirrored). yaw: turn him (radians, + to
+//   his left) from facing the camera; t: time into the reload / throw animation (s), or seconds walked / run before the picture
+//   (the feet where they are then). Frozen: one frame of the action, for pictures. 'dead' plays the fall and lays him out (gun dropped).
 export function actApi(k, action = 'stand', o = {}) {
   if (!lineup || !lineup.list[k]) return 'start a line-up first: __g.lineup([...])';
   const e = enemies[lineup.list[k].i];
-  Object.assign(e, { posed: null, aim: 0, kneelV: 0, leanV: 0, mv: 0, walk: 0, reloading: false, rel: 0, throwPose: null, gT: -1,
+  Object.assign(e, { posed: null, aim: 0, kneelV: 0, leanV: 0, readyV: 0, mv: 0, reloading: false, rel: 0, throwPose: null, gT: -1,
     nadeReleased: false, death: null, fall: 0, kneelD: 0, flinch: 0, boltBack: 0, magY: 0, yaw: Math.PI / 2 + (o.yaw || 0) });
-  e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); e.flashM.visible = false;
+  e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); e.flashM.visible = false; holdGun(e); e.gait.on = false;
+  e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.yaw; e.g.updateWorldMatrix(false, false);
   const t = o.t;
   if (action === 'aim' || action === 'fire' || action === 'lean' || action === 'kneelAim') e.aim = 1;
   if (action === 'fire') { e.flashM.visible = true; randomizeFlash(e.flashM); }
-  if (action === 'walk') { e.mv = 0.45; e.walk = t ?? 1.3; }
-  if (action === 'run') { e.mv = 1; e.walk = t ?? 1.3; }
+  if (action === 'walk') gaitPreview(e, 1.4, t ?? 1.3);
+  if (action === 'run') gaitPreview(e, 3, t ?? 1.3);
   if (action === 'kneel' || action === 'kneelAim') e.kneelV = 1;
   if (action === 'lean') e.leanV = 1;
   if (action === 'reload') { e.reloading = true; e.rel = t ?? 0.5; }
   if (action === 'throw') { e.throwPose = 'wind'; e.gT = t ?? 0.85; }
-  if (action === 'dead') {
-    const D = DEATH[e.death = o.kind || 'back'];
-    e.deathSide = o.side || 1; e.fall = Math.PI / 2; e.kneelD = 1; e.mv = e.death === 'knees' ? 0 : 0.3;
-    // tip the body group over about the fall's pivot, as enemies/death.js does when he lands
-    e.body.rotation.set(D.axis[0] * e.fall, 0, D.axis[1] * e.deathSide * e.fall);
-    const P = new THREE.Vector3(...D.pivot), Q = P.clone().applyEuler(e.body.rotation);
-    const lift = Array.isArray(D.lift) ? D.lift[e.deathSide > 0 ? 1 : 0] : D.lift;
-    e.body.position.set(P.x - Q.x, P.y - Q.y + lift, P.z - Q.z);
-  }
+  if (action === 'dead') deathPreview(e, o.kind || 'back', o.side || 1);
   return lineup.list[k].label + ': ' + action;
 }
