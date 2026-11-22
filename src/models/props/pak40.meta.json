@@ -1,0 +1,33 @@
+{
+ "name": "pak40",
+ "size": [
+  2.446,
+  1.198,
+  6.2
+ ],
+ "tris": 11998,
+ "ratio": 0.423,
+ "mats": {
+  "m0": {
+   "file": "pak40_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "pak40_chassis_BaseColor.png"
+  },
+  "m1": {
+   "file": "pak40_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "pak40_canon_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "pak40-75mm-canon-ww2.zip : source\\Pak40.fbx",
+ "options": {
+  "cat": "army",
+  "length": "6.2",
+  "tris": "12000"
+ },
+ "thumb": true
+}

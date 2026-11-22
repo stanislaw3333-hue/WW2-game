@@ -1,0 +1,36 @@
+{
+ "name": "ramelle_flats",
+ "size": [
+  10.537,
+  15.098,
+  13.845
+ ],
+ "tris": 4952,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_flats_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  },
+  "m1": {
+   "file": "ramelle_flats_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_flats.json",
+  "at": "10.562,-0.650,42.339"
+ },
+ "thumb": true
+}

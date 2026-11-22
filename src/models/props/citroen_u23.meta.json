@@ -1,0 +1,93 @@
+{
+ "name": "citroen_u23",
+ "size": [
+  6.0,
+  3.166,
+  2.42
+ ],
+ "tris": 29047,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "citroen_u23_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert11_BaseColor.jpeg"
+  },
+  "m1": {
+   "file": "citroen_u23_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert10_BaseColor.jpeg"
+  },
+  "m2": {
+   "file": "citroen_u23_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert12_BaseColor.jpeg"
+  },
+  "m3": {
+   "file": "citroen_u23_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert13_BaseColor.jpeg"
+  },
+  "m4": {
+   "file": "citroen_u23_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert2_BaseColor.jpeg"
+  },
+  "m5": {
+   "file": "citroen_u23_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert3_BaseColor.jpeg"
+  },
+  "m6": {
+   "file": "citroen_u23_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert4_BaseColor.jpeg"
+  },
+  "m7": {
+   "file": "citroen_u23_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert5_BaseColor.jpeg"
+  },
+  "m8": {
+   "file": "citroen_u23_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert6_BaseColor.jpeg"
+  },
+  "m9": {
+   "file": "citroen_u23_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert7_BaseColor.jpeg"
+  },
+  "m10": {
+   "file": "citroen_u23_m10.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert8_BaseColor.jpeg"
+  },
+  "m11": {
+   "file": "citroen_u23_m11.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "CitroenU23_lowpoly_lambert9_BaseColor.jpeg"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "citroen-u23-lowpoly-game-ready-model.zip : source\\Citroen U23 Skechfab.zip_x\\CitroenU23_lowpoly.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.0",
+  "tris": "12000"
+ },
+ "thumb": true
+}

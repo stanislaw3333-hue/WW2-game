@@ -1,0 +1,33 @@
+{
+ "name": "panzer_1",
+ "size": [
+  4.0,
+  1.664,
+  2.058
+ ],
+ "tris": 12630,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "panzer_1_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m1": {
+   "file": "panzer_1_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "low-poly-pzkpfw-i-ausf-a.zip : source\\Panzer 1.blend",
+ "options": {
+  "cat": "vehicles",
+  "length": "4.0",
+  "tris": "12000"
+ },
+ "thumb": true
+}

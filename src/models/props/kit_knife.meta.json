@@ -1,0 +1,29 @@
+{
+ "name": "kit_knife",
+ "size": [
+  0.068,
+  0.239,
+  0.02
+ ],
+ "tris": 168,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "kit_knife_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Map #9"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "small-ww2-scene.zip : source\\PropsScene.fbx",
+ "options": {
+  "cat": "army",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_kit_knife.json",
+  "at": "0.129,0.152,0.800"
+ },
+ "thumb": true
+}

@@ -1,0 +1,29 @@
+{
+ "name": "kit_barbed_wire",
+ "size": [
+  1.38,
+  0.692,
+  1.553
+ ],
+ "tris": 13228,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "kit_barbed_wire_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "Map #7"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "small-ww2-scene.zip : source\\PropsScene.fbx",
+ "options": {
+  "cat": "army",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_kit_barbed_wire.json",
+  "at": "0.463,0.001,0.412"
+ },
+ "thumb": true
+}

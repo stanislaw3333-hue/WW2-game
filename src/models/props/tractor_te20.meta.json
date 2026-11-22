@@ -1,0 +1,57 @@
+{
+ "name": "tractor_te20",
+ "size": [
+  2.9,
+  1.921,
+  1.579
+ ],
+ "tris": 65720,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "tractor_te20_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Frame1_albedo.jpeg"
+  },
+  "m1": {
+   "file": "tractor_te20_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Dash1_albedo.jpeg"
+  },
+  "m2": {
+   "file": "tractor_te20_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Front1_albedo.jpeg"
+  },
+  "m3": {
+   "file": "tractor_te20_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Engine1_albedo.jpeg"
+  },
+  "m4": {
+   "file": "tractor_te20_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Wheels1_albedo.jpeg"
+  },
+  "m5": {
+   "file": "tractor_te20_m5.png",
+   "px": 256,
+   "alpha": false,
+   "from": "Glass4_albedo.jpeg"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "old-tractor-ferguson-te20.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "vehicles",
+  "length": "2.9",
+  "tris": "12000"
+ },
+ "thumb": true
+}

@@ -1,0 +1,36 @@
+{
+ "name": "ramelle_barbwire",
+ "size": [
+  3.437,
+  1.228,
+  1.233
+ ],
+ "tris": 868,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_barbwire_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "wood_dark.tga"
+  },
+  "m1": {
+   "file": "ramelle_barbwire_m1.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_barbwire.json",
+  "at": "2.813,-0.518,28.425"
+ },
+ "thumb": true
+}

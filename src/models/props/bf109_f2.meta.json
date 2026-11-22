@@ -1,0 +1,40 @@
+{
+ "name": "bf109_f2",
+ "size": [
+  8.531,
+  4.388,
+  9.9
+ ],
+ "tris": 20606,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "bf109_f2_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "file1"
+  },
+  "m1": {
+   "file": "bf109_f2_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "BF_109_F2_Base_Color.tga.png"
+  },
+  "m2": {
+   "file": "bf109_f2_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "walls",
+ "cat": "vehicles",
+ "source": "bf-109-f-2-messerschmitt.zip : source\\BF-109_F2_Grounded.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "9.9",
+  "tris": "12000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

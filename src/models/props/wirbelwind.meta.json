@@ -1,0 +1,39 @@
+{
+ "name": "wirbelwind",
+ "size": [
+  5.9,
+  2.862,
+  2.838
+ ],
+ "tris": 11956,
+ "ratio": 0.674,
+ "mats": {
+  "m0": {
+   "file": "wirbelwind_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "wirbelwind.dds"
+  },
+  "m1": {
+   "file": "wirbelwind_m1.png",
+   "px": 512,
+   "alpha": true,
+   "from": "track_pz4.dds"
+  },
+  "m2": {
+   "file": "wirbelwind_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "flakpanzer-iv-wirbelwind.zip : source\\Welberwind tank.zip_x\\Welberwind tank.obj",
+ "options": {
+  "cat": "vehicles",
+  "length": "5.9",
+  "tris": "12000"
+ },
+ "thumb": true
+}

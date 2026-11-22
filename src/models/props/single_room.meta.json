@@ -1,0 +1,28 @@
+{
+ "name": "single_room",
+ "size": [
+  4.018,
+  4.0,
+  4.452
+ ],
+ "tris": 666,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "single_room_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "room.jpeg"
+  }
+ },
+ "collide": "walls",
+ "cat": "structures",
+ "source": "single-room-building-wwii.zip : source\\single_room_building.zip_x\\single_room_building.obj",
+ "options": {
+  "cat": "structures",
+  "height": "4.0",
+  "tris": "20000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

@@ -1,0 +1,29 @@
+{
+ "name": "wood_barrel_5",
+ "size": [
+  0.835,
+  0.837,
+  0.835
+ ],
+ "tris": 2044,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "wood_barrel_5_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "BLEND_Wooden_assets.rar : Wooden_assets.blend",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_wood_barrel_5.json",
+  "at": "-6.467,-0.001,1.840"
+ },
+ "thumb": true
+}

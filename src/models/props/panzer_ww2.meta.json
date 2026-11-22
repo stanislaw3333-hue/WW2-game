@@ -1,0 +1,28 @@
+{
+ "name": "panzer_ww2",
+ "size": [
+  7.0,
+  3.172,
+  2.962
+ ],
+ "tris": 11998,
+ "ratio": 0.827,
+ "mats": {
+  "m0": {
+   "file": "panzer_ww2_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "ww2-german-panzer.zip : source\\panzer.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "7.0",
+  "tris": "12000",
+  "drop": "floor"
+ },
+ "thumb": true
+}

@@ -1,0 +1,36 @@
+{
+ "name": "test_drum",
+ "size": [
+  1.5,
+  1.0,
+  0.5
+ ],
+ "tris": 94,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "test_drum_m0.png",
+   "px": 256,
+   "alpha": false,
+   "from": "drum"
+  },
+  "m1": {
+   "file": "test_drum_m1.png",
+   "px": 8,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "test_drum_m2.png",
+   "px": 128,
+   "alpha": true,
+   "from": "net"
+  }
+ },
+ "collide": "circles",
+ "source": "test_drum.glb",
+ "options": {
+  "height": "1.0"
+ },
+ "thumb": true
+}

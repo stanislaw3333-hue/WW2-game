@@ -1,0 +1,28 @@
+{
+ "name": "bf109_g",
+ "size": [
+  9.9,
+  2.898,
+  8.99
+ ],
+ "tris": 11962,
+ "ratio": 0.475,
+ "mats": {
+  "m0": {
+   "file": "bf109_g_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "walls",
+ "cat": "vehicles",
+ "source": "croatian-bf-109g.zip : source\\croat-bf109g.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "9.9",
+  "tris": "12000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

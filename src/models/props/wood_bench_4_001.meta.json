@@ -1,0 +1,29 @@
+{
+ "name": "wood_bench_4_001",
+ "size": [
+  1.567,
+  0.531,
+  0.41
+ ],
+ "tris": 224,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "wood_bench_4_001_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "BLEND_Wooden_assets.rar : Wooden_assets.blend",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_wood_bench_4_001.json",
+  "at": "5.774,-0.000,-1.942"
+ },
+ "thumb": true
+}

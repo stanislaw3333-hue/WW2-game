@@ -1,0 +1,29 @@
+{
+ "name": "old_old_bookcase",
+ "size": [
+  1.491,
+  2.149,
+  0.594
+ ],
+ "tris": 88,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "old_old_bookcase_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "OLD_FURNITURE _01_DIFF.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "old-lowpoly-furniture.zip : source\\OldForniture.fbx",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_old_old_bookcase.json",
+  "at": "-2.077,-0.000,-1.444"
+ },
+ "thumb": true
+}

@@ -1,0 +1,81 @@
+{
+ "name": "panther",
+ "size": [
+  3.138,
+  3.178,
+  8.7
+ ],
+ "tris": 134516,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "panther_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "shassi1_Material__25_BaseColor.png"
+  },
+  "m1": {
+   "file": "panther_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "shassi1_Material__26_BaseColor.png"
+  },
+  "m2": {
+   "file": "panther_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Material__27_albedo.jpg"
+  },
+  "m3": {
+   "file": "panther_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Material__28_albedo.jpg"
+  },
+  "m4": {
+   "file": "panther_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Material__29_albedo.jpg"
+  },
+  "m5": {
+   "file": "panther_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Material__30_albedo.jpg"
+  },
+  "m6": {
+   "file": "panther_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m7": {
+   "file": "panther_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "15_-_Default_albedo.jpg"
+  },
+  "m8": {
+   "file": "panther_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "16_-_Default_albedo.jpg"
+  },
+  "m9": {
+   "file": "panther_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "panzerkampfwagen-v-panther.zip : source\\model.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "8.7",
+  "tris": "12000"
+ },
+ "thumb": true
+}

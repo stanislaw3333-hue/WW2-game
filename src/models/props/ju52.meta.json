@@ -1,0 +1,46 @@
+{
+ "name": "ju52",
+ "size": [
+  19.259,
+  5.805,
+  29.2
+ ],
+ "tris": 8755,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ju52_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "ju52"
+  },
+  "m1": {
+   "file": "ju52_m1.png",
+   "px": 512,
+   "alpha": false,
+   "from": "detail1"
+  },
+  "m2": {
+   "file": "ju52_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "detail2"
+  },
+  "m3": {
+   "file": "ju52_m3.png",
+   "px": 32,
+   "alpha": false,
+   "from": "track_m26"
+  }
+ },
+ "collide": "walls",
+ "cat": "vehicles",
+ "source": "junkers-ju-52.zip : source\\ju52.glb",
+ "options": {
+  "cat": "vehicles",
+  "length": "29.2",
+  "tris": "12000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

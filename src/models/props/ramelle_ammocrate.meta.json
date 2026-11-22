@@ -1,0 +1,30 @@
+{
+ "name": "ramelle_ammocrate",
+ "size": [
+  0.468,
+  0.4,
+  0.404
+ ],
+ "tris": 304,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_ammocrate_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "ammocrate.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_ammocrate.json",
+  "at": "3.537,-0.189,4.335"
+ },
+ "thumb": true
+}

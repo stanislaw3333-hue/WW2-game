@@ -1,0 +1,27 @@
+{
+ "name": "guard_tower",
+ "size": [
+  2.562,
+  7.0,
+  2.617
+ ],
+ "tris": 910,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "guard_tower_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "guard_tower_D2.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "structures",
+ "source": "guard-tower-from-fps-creator-classic.zip : source\\guard_tower.zip_x\\guard_tower.fbx",
+ "options": {
+  "cat": "structures",
+  "height": "7.0",
+  "collide": "walls"
+ },
+ "thumb": true
+}

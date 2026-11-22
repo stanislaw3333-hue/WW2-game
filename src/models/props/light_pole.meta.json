@@ -1,0 +1,26 @@
+{
+ "name": "light_pole",
+ "size": [
+  0.94,
+  6.0,
+  0.675
+ ],
+ "tris": 1452,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "light_pole_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "street",
+ "source": "light-pole.zip : source\\Poste+material.zip_x\\poste_01.obj",
+ "options": {
+  "cat": "street",
+  "height": "6.0"
+ },
+ "thumb": true
+}

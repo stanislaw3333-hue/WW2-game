@@ -1,0 +1,39 @@
+{
+ "name": "sdkfz_250",
+ "size": [
+  4.6,
+  2.289,
+  1.995
+ ],
+ "tris": 11966,
+ "ratio": 0.713,
+ "mats": {
+  "m0": {
+   "file": "sdkfz_250_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "body"
+  },
+  "m1": {
+   "file": "sdkfz_250_m1.png",
+   "px": 128,
+   "alpha": true,
+   "from": "tracks"
+  },
+  "m2": {
+   "file": "sdkfz_250_m2.png",
+   "px": 512,
+   "alpha": false,
+   "from": "mg34"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "sdkfz-25011-with-spzb-41.zip : source\\goh_sdkfz250_11.zip_x\\goh_sdkfz250_11\\source\\goh_sdkfz250_11.glb",
+ "options": {
+  "cat": "vehicles",
+  "length": "4.6",
+  "tris": "12000"
+ },
+ "thumb": true
+}

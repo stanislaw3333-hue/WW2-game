@@ -1,0 +1,33 @@
+{
+ "name": "wall_lamp",
+ "size": [
+  0.583,
+  0.6,
+  0.818
+ ],
+ "tris": 3224,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "wall_lamp_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "streetWallLamp_low_notGlass_AlbedoTransparency.png"
+  },
+  "m1": {
+   "file": "wall_lamp_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "streetWallLamp_low_glass_AlbedoTransparency.png"
+  }
+ },
+ "collide": "none",
+ "cat": "street",
+ "source": "street-wall-lamp.zip : source\\streetWallLamp.rar_x\\tex2\\streetWallLamp_low.fbx",
+ "options": {
+  "cat": "street",
+  "height": "0.6",
+  "collide": "none"
+ },
+ "thumb": true
+}

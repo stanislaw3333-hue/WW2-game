@@ -1,0 +1,27 @@
+{
+ "name": "triumph_3hw",
+ "size": [
+  0.746,
+  1.024,
+  2.1
+ ],
+ "tris": 11875,
+ "ratio": 0.373,
+ "mats": {
+  "m0": {
+   "file": "triumph_3hw_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Same Mat_albedo.jpg"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "1942-triumph-3hw.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "vehicles",
+  "length": "2.1",
+  "tris": "12000"
+ },
+ "thumb": true
+}

@@ -1,0 +1,35 @@
+{
+ "name": "barracks_gurney_frame_closed",
+ "size": [
+  1.109,
+  0.703,
+  2.55
+ ],
+ "tris": 14132,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "barracks_gurney_frame_closed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "mat_gurney_mattress_Base_color.png"
+  },
+  "m1": {
+   "file": "barracks_gurney_frame_closed_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "mat_gurney_structure_Base_color.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_barracks",
+ "source": "dormitory.zip : source\\dorms.fbx",
+ "options": {
+  "cat": "furniture_barracks",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_barracks_gurney_frame_closed.json",
+  "at": "1.838,0.001,-0.229"
+ },
+ "thumb": true
+}

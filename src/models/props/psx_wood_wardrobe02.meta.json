@@ -1,0 +1,29 @@
+{
+ "name": "psx_wood_wardrobe02",
+ "size": [
+  0.5,
+  1.05,
+  0.9
+ ],
+ "tris": 60,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "psx_wood_wardrobe02_m0.png",
+   "px": 128,
+   "alpha": false,
+   "from": "wood_wardrobe02_128x128.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "Chairs&Tables_PSX_Asset_Pack.zip : chairs_tables_psx_asset_pack.blend",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "0.500000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_psx_wood_wardrobe02.json",
+  "at": "-2.000,0.000,-1.650"
+ },
+ "thumb": true
+}

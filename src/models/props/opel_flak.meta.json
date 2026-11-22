@@ -1,0 +1,117 @@
+{
+ "name": "opel_flak",
+ "size": [
+  2.136,
+  2.907,
+  6.0
+ ],
+ "tris": 19297,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "opel_flak_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Metal025_1K_Color.jpg.001"
+  },
+  "m1": {
+   "file": "opel_flak_m1.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "tyrediffusedirty.png"
+  },
+  "m2": {
+   "file": "opel_flak_m2.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Untitled"
+  },
+  "m3": {
+   "file": "opel_flak_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m4": {
+   "file": "opel_flak_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Fabric028_1K_Color1.jpg"
+  },
+  "m5": {
+   "file": "opel_flak_m5.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "opel_blitz_flak2.png"
+  },
+  "m6": {
+   "file": "opel_flak_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m7": {
+   "file": "opel_flak_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m8": {
+   "file": "opel_flak_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m9": {
+   "file": "opel_flak_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m10": {
+   "file": "opel_flak_m10.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Planks002_1K_Color2.jpg"
+  },
+  "m11": {
+   "file": "opel_flak_m11.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m12": {
+   "file": "opel_flak_m12.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "gauge_decals.png.001"
+  },
+  "m13": {
+   "file": "opel_flak_m13.png",
+   "px": 128,
+   "alpha": true,
+   "from": "dirty_glass.png"
+  },
+  "m14": {
+   "file": "opel_flak_m14.png",
+   "px": 128,
+   "alpha": true,
+   "from": "window_dusty2.png"
+  },
+  "m15": {
+   "file": "opel_flak_m15.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "ww2-flak-truck-based-on-opel-free.zip : source\\flak.blend",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.0",
+  "tris": "12000"
+ },
+ "thumb": true
+}

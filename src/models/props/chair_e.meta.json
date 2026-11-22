@@ -1,0 +1,26 @@
+{
+ "name": "chair_e",
+ "size": [
+  1.869,
+  0.95,
+  0.592
+ ],
+ "tris": 302,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "chair_e_m0.png",
+   "px": 512,
+   "alpha": true,
+   "from": "chair_e_D2.dds"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_mansion",
+ "source": "chair-e-from-fps-creator-classic.zip : source\\chair_e.zip_x\\chair_e.fbx",
+ "options": {
+  "cat": "furniture_mansion",
+  "height": "0.95"
+ },
+ "thumb": true
+}

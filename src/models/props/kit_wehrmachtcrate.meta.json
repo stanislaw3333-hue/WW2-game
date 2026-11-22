@@ -1,0 +1,29 @@
+{
+ "name": "kit_wehrmachtcrate",
+ "size": [
+  1.175,
+  0.202,
+  0.72
+ ],
+ "tris": 1732,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "kit_wehrmachtcrate_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Map #9"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "small-ww2-scene.zip : source\\PropsScene.fbx",
+ "options": {
+  "cat": "army",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_kit_wehrmachtcrate.json",
+  "at": "-0.156,0.004,0.615"
+ },
+ "thumb": true
+}

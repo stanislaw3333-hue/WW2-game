@@ -1,0 +1,54 @@
+{
+ "name": "ramelle_bridgehouse",
+ "size": [
+  7.274,
+  8.854,
+  11.355
+ ],
+ "tris": 1093,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_bridgehouse_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  },
+  "m1": {
+   "file": "ramelle_bridgehouse_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_grey.tga"
+  },
+  "m2": {
+   "file": "ramelle_bridgehouse_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "rubble_df.tga"
+  },
+  "m3": {
+   "file": "ramelle_bridgehouse_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_blue.tga"
+  },
+  "m4": {
+   "file": "ramelle_bridgehouse_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_white.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_bridgehouse.json",
+  "at": "-11.585,-0.219,28.195"
+ },
+ "thumb": true
+}

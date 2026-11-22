@@ -1,0 +1,27 @@
+{
+ "name": "destroyed_car",
+ "size": [
+  1.904,
+  1.69,
+  4.2
+ ],
+ "tris": 1250,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "destroyed_car_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "destoyed_car_D2.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "destroyed-car-from-fps-creator-classic.zip : source\\destroyed_car.zip_x\\destroyed_car.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "4.2",
+  "tris": "12000"
+ },
+ "thumb": true
+}

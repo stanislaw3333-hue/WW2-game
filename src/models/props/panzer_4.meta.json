@@ -1,0 +1,27 @@
+{
+ "name": "panzer_4",
+ "size": [
+  3.025,
+  2.743,
+  7.0
+ ],
+ "tris": 51038,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "panzer_4_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "DefaultMaterial_albedo.jpeg"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "pzkpfw-iv.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "vehicles",
+  "length": "7.0",
+  "tris": "12000"
+ },
+ "thumb": true
+}

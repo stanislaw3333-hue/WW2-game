@@ -1,0 +1,28 @@
+{
+ "name": "bombed_farm",
+ "size": [
+  11.815,
+  6.0,
+  15.577
+ ],
+ "tris": 1247,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "bombed_farm_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "bombed_farm_buildings_D2.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "structures",
+ "source": "bombed-farm-buildings-from-fps-creator-classic.zip : source\\bombed_farm_buildings.zip_x\\bombed_farm_buildings.fbx",
+ "options": {
+  "cat": "structures",
+  "height": "6.0",
+  "tris": "20000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

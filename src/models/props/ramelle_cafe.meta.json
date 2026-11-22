@@ -1,0 +1,60 @@
+{
+ "name": "ramelle_cafe",
+ "size": [
+  18.076,
+  16.479,
+  12.729
+ ],
+ "tris": 6021,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_cafe_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "BeigeStone.tga"
+  },
+  "m1": {
+   "file": "ramelle_cafe_m1.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  },
+  "m2": {
+   "file": "ramelle_cafe_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_brown.tga"
+  },
+  "m3": {
+   "file": "ramelle_cafe_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m4": {
+   "file": "ramelle_cafe_m4.png",
+   "px": 512,
+   "alpha": false,
+   "from": "sign_cafe.tga"
+  },
+  "m5": {
+   "file": "ramelle_cafe_m5.png",
+   "px": 256,
+   "alpha": false,
+   "from": "sign_cafe2.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_cafe.json",
+  "at": "12.150,-1.102,-11.812"
+ },
+ "thumb": true
+}

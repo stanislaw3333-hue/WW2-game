@@ -1,0 +1,32 @@
+{
+ "name": "ammo_box",
+ "size": [
+  0.7,
+  0.496,
+  0.368
+ ],
+ "tris": 4192,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ammo_box_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tIN_albedo.jpeg"
+  },
+  "m1": {
+   "file": "ammo_box_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Lid_albedo.jpeg"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "ammo-box.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "army",
+  "length": "0.7"
+ },
+ "thumb": true
+}

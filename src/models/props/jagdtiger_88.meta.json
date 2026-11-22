@@ -1,0 +1,75 @@
+{
+ "name": "jagdtiger_88",
+ "size": [
+  3.941,
+  4.581,
+  10.6
+ ],
+ "tris": 127325,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "jagdtiger_88_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "gun_metal_Base_Color.png"
+  },
+  "m1": {
+   "file": "jagdtiger_88_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "body_part_2_Base_Color.png"
+  },
+  "m2": {
+   "file": "jagdtiger_88_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "body_part_1_Base_Color.png"
+  },
+  "m3": {
+   "file": "jagdtiger_88_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "main_gun_Base_Color.png"
+  },
+  "m4": {
+   "file": "jagdtiger_88_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "main_turret_Base_Color.png"
+  },
+  "m5": {
+   "file": "jagdtiger_88_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "steel_parts_Base_Color.png"
+  },
+  "m6": {
+   "file": "jagdtiger_88_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "track_Base_Color.png"
+  },
+  "m7": {
+   "file": "jagdtiger_88_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "wheels_Base_Color.png"
+  },
+  "m8": {
+   "file": "jagdtiger_88_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "wood_Base_Color.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "jagdtiger-88-cm.zip : source\\Jgpanzer.zip_x\\Jgpanzer.obj",
+ "options": {
+  "cat": "vehicles",
+  "length": "10.6",
+  "tris": "12000"
+ },
+ "thumb": true
+}

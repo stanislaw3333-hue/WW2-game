@@ -1,0 +1,54 @@
+{
+ "name": "ramelle_hotel",
+ "size": [
+  12.273,
+  16.117,
+  13.916
+ ],
+ "tris": 2774,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_hotel_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_white.tga"
+  },
+  "m1": {
+   "file": "ramelle_hotel_m1.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  },
+  "m2": {
+   "file": "ramelle_hotel_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plater_beige.tga"
+  },
+  "m3": {
+   "file": "ramelle_hotel_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m4": {
+   "file": "ramelle_hotel_m4.png",
+   "px": 512,
+   "alpha": false,
+   "from": "sign_hotel.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_hotel.json",
+  "at": "-17.088,-0.940,-12.597"
+ },
+ "thumb": true
+}

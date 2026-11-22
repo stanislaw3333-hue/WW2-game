@@ -1,0 +1,57 @@
+{
+ "name": "panzer_2",
+ "size": [
+  4.8,
+  2.0,
+  2.259
+ ],
+ "tris": 107975,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "panzer_2_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Panzer II_Tracks_BaseColor.png"
+  },
+  "m1": {
+   "file": "panzer_2_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Panzer II_Body_BaseColor.png"
+  },
+  "m2": {
+   "file": "panzer_2_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Panzer II_Wheels_BaseColor.png.001"
+  },
+  "m3": {
+   "file": "panzer_2_m3.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Panzer II_Misc_BaseColor.png.001"
+  },
+  "m4": {
+   "file": "panzer_2_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Panzer II_Sandbags_BaseColor.png"
+  },
+  "m5": {
+   "file": "panzer_2_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Panzer II_Turret_n_Tools_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "panzer-ii-pzkpfw-ii.zip : source\\Panzer II.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "4.8",
+  "tris": "12000"
+ },
+ "thumb": true
+}

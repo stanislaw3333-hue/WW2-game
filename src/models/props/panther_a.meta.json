@@ -1,0 +1,69 @@
+{
+ "name": "panther_a",
+ "size": [
+  8.7,
+  3.72,
+  3.237
+ ],
+ "tris": 13952,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "panther_a_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "panther-a-mid-hull.bmp"
+  },
+  "m1": {
+   "file": "panther_a_m1.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "panther-a-mid-alpha.bmp"
+  },
+  "m2": {
+   "file": "panther_a_m2.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "german gear.bmp"
+  },
+  "m3": {
+   "file": "panther_a_m3.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "panther-a-mid-wheels.bmp"
+  },
+  "m4": {
+   "file": "panther_a_m4.png",
+   "px": 512,
+   "alpha": true,
+   "from": "panther-a-track.bmp"
+  },
+  "m5": {
+   "file": "panther_a_m5.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "panther-a-mid-interior.bmp"
+  },
+  "m6": {
+   "file": "panther_a_m6.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "panther-a-mid-turret.bmp"
+  },
+  "m7": {
+   "file": "panther_a_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "panther-a-mid-prod.zip : source\\panther-a.zip_x\\panther-a.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "8.7",
+  "tris": "12000"
+ },
+ "thumb": true
+}

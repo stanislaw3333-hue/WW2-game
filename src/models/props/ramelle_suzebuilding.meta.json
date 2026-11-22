@@ -1,0 +1,48 @@
+{
+ "name": "ramelle_suzebuilding",
+ "size": [
+  12.476,
+  12.899,
+  18.001
+ ],
+ "tris": 316,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_suzebuilding_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_grey.tga"
+  },
+  "m1": {
+   "file": "ramelle_suzebuilding_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "sign_suze.tga"
+  },
+  "m2": {
+   "file": "ramelle_suzebuilding_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plater_beige.tga"
+  },
+  "m3": {
+   "file": "ramelle_suzebuilding_m3.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_suzebuilding.json",
+  "at": "2.360,-0.803,-36.466"
+ },
+ "thumb": true
+}

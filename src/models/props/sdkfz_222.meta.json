@@ -1,0 +1,57 @@
+{
+ "name": "sdkfz_222",
+ "size": [
+  4.8,
+  2.352,
+  2.051
+ ],
+ "tris": 62408,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "sdkfz_222_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Sd.Kfz. 222_v3_body_BaseColor.png.002"
+  },
+  "m1": {
+   "file": "sdkfz_222_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Sd.Kfz. 222_v3_misc2_BaseColor.png.001"
+  },
+  "m2": {
+   "file": "sdkfz_222_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Sd.Kfz. 222_v3_turret-n-misc_BaseColor.png.001"
+  },
+  "m3": {
+   "file": "sdkfz_222_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Sd.Kfz. 222_v3_rim-n-susp_BaseColor.png.001"
+  },
+  "m4": {
+   "file": "sdkfz_222_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Sd.Kfz. 222_v3_wheel_BaseColor.png"
+  },
+  "m5": {
+   "file": "sdkfz_222_m5.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Sd.Kfz. 222_v3_grille_BaseColor.png.001"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "sdkfz-222.zip : source\\Sd_Kfz_ 222_FINAL.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "4.8",
+  "tris": "12000"
+ },
+ "thumb": true
+}

@@ -1,0 +1,28 @@
+{
+ "name": "burned_shed",
+ "size": [
+  2.855,
+  3.5,
+  2.887
+ ],
+ "tris": 503,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "burned_shed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "burned_out_shed_D2.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "structures",
+ "source": "burned-out-shed-from-fps-creator-classic.zip : source\\burned_out_shed.zip_x\\burned_out_shed.fbx",
+ "options": {
+  "cat": "structures",
+  "height": "3.5",
+  "tris": "20000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

@@ -1,0 +1,39 @@
+{
+ "name": "stug_3",
+ "size": [
+  6.8,
+  3.501,
+  2.895
+ ],
+ "tris": 7449,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "stug_3_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "865158A4.dds"
+  },
+  "m1": {
+   "file": "stug_3_m1.png",
+   "px": 512,
+   "alpha": true,
+   "from": "86510D24.dds"
+  },
+  "m2": {
+   "file": "stug_3_m2.png",
+   "px": 256,
+   "alpha": true,
+   "from": "8650BC24.dds"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "stug-iii-sturmi-finland.zip : source\\sturmi_finn.zip_x\\sturmi_finn.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.8",
+  "tris": "12000"
+ },
+ "thumb": true
+}

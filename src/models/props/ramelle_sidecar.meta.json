@@ -1,0 +1,30 @@
+{
+ "name": "ramelle_sidecar",
+ "size": [
+  1.893,
+  1.31,
+  1.412
+ ],
+ "tris": 4764,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_sidecar_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_sidecar.json",
+  "at": "2.039,0.036,18.512"
+ },
+ "thumb": true
+}

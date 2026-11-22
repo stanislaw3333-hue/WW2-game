@@ -1,0 +1,27 @@
+{
+ "name": "damaged_tank",
+ "size": [
+  2.57,
+  2.168,
+  6.5
+ ],
+ "tris": 690,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "damaged_tank_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "damaged_tank_D2.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "damaged-tank-from-fps-creator-classic.zip : source\\damaged_tank.zip_x\\damaged_tank.fbx",
+ "options": {
+  "cat": "army",
+  "length": "6.5",
+  "tris": "12000"
+ },
+ "thumb": true
+}

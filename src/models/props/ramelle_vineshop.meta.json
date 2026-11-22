@@ -1,0 +1,48 @@
+{
+ "name": "ramelle_vineshop",
+ "size": [
+  12.226,
+  15.931,
+  13.389
+ ],
+ "tris": 1111,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_vineshop_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  },
+  "m1": {
+   "file": "ramelle_vineshop_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_red.tga"
+  },
+  "m2": {
+   "file": "ramelle_vineshop_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_white.tga"
+  },
+  "m3": {
+   "file": "ramelle_vineshop_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plater_beige.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_vineshop.json",
+  "at": "-12.374,-0.858,-22.799"
+ },
+ "thumb": true
+}

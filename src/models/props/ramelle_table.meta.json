@@ -1,0 +1,30 @@
+{
+ "name": "ramelle_table",
+ "size": [
+  1.555,
+  0.766,
+  1.676
+ ],
+ "tris": 172,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_table_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "wood_dark.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_table.json",
+  "at": "5.704,-0.740,-11.588"
+ },
+ "thumb": true
+}

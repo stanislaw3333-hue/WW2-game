@@ -1,0 +1,51 @@
+{
+ "name": "tiger_2",
+ "size": [
+  3.581,
+  3.637,
+  10.3
+ ],
+ "tris": 87128,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "tiger_2_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tiger_II_Hull_BaseColor.png"
+  },
+  "m1": {
+   "file": "tiger_2_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tiger_II_Tower_BaseColor.png"
+  },
+  "m2": {
+   "file": "tiger_2_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tiger_II_Wheels_BaseColor.png"
+  },
+  "m3": {
+   "file": "tiger_2_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tiger_II_Machinegun_BaseColor.png"
+  },
+  "m4": {
+   "file": "tiger_2_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tiger_II_Tracks_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "tiger-ii-h-konigstiger.zip : source\\sketchfab.7z_x\\sketchfab\\tiger II.obj",
+ "options": {
+  "cat": "vehicles",
+  "length": "10.3",
+  "tris": "12000"
+ },
+ "thumb": true
+}

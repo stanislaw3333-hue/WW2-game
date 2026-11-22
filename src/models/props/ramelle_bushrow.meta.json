@@ -1,0 +1,30 @@
+{
+ "name": "ramelle_bushrow",
+ "size": [
+  26.728,
+  3.286,
+  13.115
+ ],
+ "tris": 768,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_bushrow_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "foliage.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_bushrow.json",
+  "at": "31.903,-0.214,18.376"
+ },
+ "thumb": true
+}

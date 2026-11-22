@@ -1,0 +1,29 @@
+{
+ "name": "barracks_bed5",
+ "size": [
+  1.351,
+  0.777,
+  2.319
+ ],
+ "tris": 4754,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "barracks_bed5_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "mat_bedframe_Base_color.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_barracks",
+ "source": "dormitory.zip : source\\dorms.fbx",
+ "options": {
+  "cat": "furniture_barracks",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_barracks_bed5.json",
+  "at": "-2.880,-0.003,-3.743"
+ },
+ "thumb": true
+}

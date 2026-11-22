@@ -1,0 +1,29 @@
+{
+ "name": "barracks_oildrum_large_3_open",
+ "size": [
+  0.685,
+  1.061,
+  0.685
+ ],
+ "tris": 2364,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "barracks_oildrum_large_3_open_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "mat_oildrums_Base_color.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_barracks",
+ "source": "dormitory.zip : source\\dorms.fbx",
+ "options": {
+  "cat": "furniture_barracks",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_barracks_oildrum_large_3_open.json",
+  "at": "-2.065,-0.008,-4.618"
+ },
+ "thumb": true
+}

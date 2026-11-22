@@ -1,0 +1,29 @@
+{
+ "name": "psx_wood_chair03",
+ "size": [
+  0.525,
+  1.0,
+  0.5
+ ],
+ "tris": 152,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "psx_wood_chair03_m0.png",
+   "px": 128,
+   "alpha": true,
+   "from": "wood09_tex_128x128.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "Chairs&Tables_PSX_Asset_Pack.zip : chairs_tables_psx_asset_pack.blend",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "0.500000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_psx_wood_chair03.json",
+  "at": "0.012,0.000,-2.000"
+ },
+ "thumb": true
+}

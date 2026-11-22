@@ -1,0 +1,30 @@
+{
+ "name": "ramelle_m1garand",
+ "size": [
+  0.085,
+  1.023,
+  0.503
+ ],
+ "tris": 3139,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_m1garand_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_m1garand.json",
+  "at": "3.784,-1.038,-10.361"
+ },
+ "thumb": true
+}

@@ -1,0 +1,30 @@
+{
+ "name": "ramelle_archhouse",
+ "size": [
+  9.173,
+  15.001,
+  11.562
+ ],
+ "tris": 1262,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_archhouse_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_archhouse.json",
+  "at": "-6.473,-0.858,50.876"
+ },
+ "thumb": true
+}

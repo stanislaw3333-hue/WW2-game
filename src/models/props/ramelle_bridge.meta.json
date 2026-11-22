@@ -1,0 +1,60 @@
+{
+ "name": "ramelle_bridge",
+ "size": [
+  175.012,
+  6.722,
+  155.798
+ ],
+ "tris": 4721,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_bridge_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  },
+  "m1": {
+   "file": "ramelle_bridge_m1.png",
+   "px": 512,
+   "alpha": false,
+   "from": "DarkBrick.tga"
+  },
+  "m2": {
+   "file": "ramelle_bridge_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "rubble_df.tga"
+  },
+  "m3": {
+   "file": "ramelle_bridge_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "ground_df.tga"
+  },
+  "m4": {
+   "file": "ramelle_bridge_m4.png",
+   "px": 512,
+   "alpha": false,
+   "from": "GreyBrick.tga"
+  },
+  "m5": {
+   "file": "ramelle_bridge_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_bridge.json",
+  "at": "-14.858,-3.187,-5.343"
+ },
+ "thumb": true
+}

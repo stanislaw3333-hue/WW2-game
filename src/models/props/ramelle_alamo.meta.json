@@ -1,0 +1,48 @@
+{
+ "name": "ramelle_alamo",
+ "size": [
+  6.059,
+  9.073,
+  5.338
+ ],
+ "tris": 511,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_alamo_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_white.tga"
+  },
+  "m1": {
+   "file": "ramelle_alamo_m1.png",
+   "px": 512,
+   "alpha": false,
+   "from": "wood_beige.tga"
+  },
+  "m2": {
+   "file": "ramelle_alamo_m2.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  },
+  "m3": {
+   "file": "ramelle_alamo_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_brown.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_alamo.json",
+  "at": "9.672,-3.807,23.594"
+ },
+ "thumb": true
+}

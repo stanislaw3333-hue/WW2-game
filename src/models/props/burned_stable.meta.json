@@ -1,0 +1,28 @@
+{
+ "name": "burned_stable",
+ "size": [
+  9.295,
+  5.0,
+  9.85
+ ],
+ "tris": 890,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "burned_stable_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "burned_out_stable_D2.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "structures",
+ "source": "burned-out-stable-from-fps-creator-classic.zip : source\\burned_out_stable.zip_x\\burned_out_stable.fbx",
+ "options": {
+  "cat": "structures",
+  "height": "5.0",
+  "tris": "20000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

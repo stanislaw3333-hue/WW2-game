@@ -1,0 +1,42 @@
+{
+ "name": "ramelle_bombedhouse",
+ "size": [
+  10.252,
+  12.669,
+  10.109
+ ],
+ "tris": 3385,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_bombedhouse_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  },
+  "m1": {
+   "file": "ramelle_bombedhouse_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plaster_grey.tga"
+  },
+  "m2": {
+   "file": "ramelle_bombedhouse_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_bombedhouse.json",
+  "at": "-10.093,-0.005,41.125"
+ },
+ "thumb": true
+}

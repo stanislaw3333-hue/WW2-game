@@ -1,0 +1,27 @@
+{
+ "name": "sandbag_wall",
+ "size": [
+  3.0,
+  0.466,
+  0.312
+ ],
+ "tris": 53294,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "sandbag_wall_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "sandbag-wall-24mb.zip : source\\03.fbx",
+ "options": {
+  "cat": "army",
+  "length": "3.0",
+  "tris": "8000"
+ },
+ "thumb": true
+}

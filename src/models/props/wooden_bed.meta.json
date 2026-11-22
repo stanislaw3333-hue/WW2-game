@@ -1,0 +1,26 @@
+{
+ "name": "wooden_bed",
+ "size": [
+  1.124,
+  0.689,
+  2.0
+ ],
+ "tris": 1168,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "wooden_bed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Map #2"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "wooden-bed.zip : source\\bed_finish.fbx",
+ "options": {
+  "cat": "furniture_house",
+  "length": "2.0"
+ },
+ "thumb": true
+}

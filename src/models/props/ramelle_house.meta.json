@@ -1,0 +1,42 @@
+{
+ "name": "ramelle_house",
+ "size": [
+  67.462,
+  16.748,
+  93.992
+ ],
+ "tris": 8063,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_house_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  },
+  "m1": {
+   "file": "ramelle_house_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "plater_beige.tga"
+  },
+  "m2": {
+   "file": "ramelle_house_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_house.json",
+  "at": "-2.636,-0.897,12.567"
+ },
+ "thumb": true
+}

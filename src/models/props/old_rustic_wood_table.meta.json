@@ -1,0 +1,29 @@
+{
+ "name": "old_rustic_wood_table",
+ "size": [
+  1.988,
+  0.904,
+  0.945
+ ],
+ "tris": 174,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "old_rustic_wood_table_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "OLD_FURNITURE _02_DIFF.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "old-lowpoly-furniture.zip : source\\OldForniture.fbx",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_old_rustic_wood_table.json",
+  "at": "-0.147,0.000,2.632"
+ },
+ "thumb": true
+}

@@ -1,0 +1,29 @@
+{
+ "name": "old_small_dresser",
+ "size": [
+  1.119,
+  1.143,
+  0.606
+ ],
+ "tris": 54,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "old_small_dresser_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "OLD_FURNITURE _02_DIFF.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "old-lowpoly-furniture.zip : source\\OldForniture.fbx",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_old_small_dresser.json",
+  "at": "-1.879,0.000,0.528"
+ },
+ "thumb": true
+}

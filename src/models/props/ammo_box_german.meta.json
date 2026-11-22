@@ -1,0 +1,26 @@
+{
+ "name": "ammo_box_german",
+ "size": [
+  0.57,
+  0.272,
+  0.75
+ ],
+ "tris": 3810,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ammo_box_german_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "german-ww-ii-ammo-box.zip : source\\Ammobox.fbx",
+ "options": {
+  "cat": "army",
+  "length": "0.75"
+ },
+ "thumb": true
+}

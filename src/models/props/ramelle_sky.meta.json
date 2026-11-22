@@ -1,0 +1,28 @@
+{
+ "name": "ramelle_sky",
+ "size": [
+  273.608,
+  134.4,
+  273.608
+ ],
+ "tris": 168,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_sky_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "sky.tga"
+  }
+ },
+ "collide": "none",
+ "cat": "sky",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "keep": "sky",
+  "cat": "sky",
+  "collide": "none",
+  "tex": "1024"
+ },
+ "thumb": true
+}

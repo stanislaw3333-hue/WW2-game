@@ -1,0 +1,29 @@
+{
+ "name": "wood_table_2",
+ "size": [
+  1.311,
+  0.801,
+  0.959
+ ],
+ "tris": 240,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "wood_table_2_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "BLEND_Wooden_assets.rar : Wooden_assets.blend",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_wood_table_2.json",
+  "at": "1.773,-0.001,1.803"
+ },
+ "thumb": true
+}

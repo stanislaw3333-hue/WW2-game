@@ -1,0 +1,29 @@
+{
+ "name": "kit_czech_hedgehog",
+ "size": [
+  0.675,
+  0.562,
+  0.611
+ ],
+ "tris": 650,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "kit_czech_hedgehog_m0.png",
+   "px": 512,
+   "alpha": true,
+   "from": "Map #8"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "small-ww2-scene.zip : source\\PropsScene.fbx",
+ "options": {
+  "cat": "army",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_kit_czech_hedgehog.json",
+  "at": "0.757,-0.435,-0.331"
+ },
+ "thumb": true
+}

@@ -1,0 +1,29 @@
+{
+ "name": "kit_mechanized",
+ "size": [
+  2.621,
+  0.846,
+  2.637
+ ],
+ "tris": 16896,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "kit_mechanized_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Map #5"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "small-ww2-scene.zip : source\\PropsScene.fbx",
+ "options": {
+  "cat": "army",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_kit_mechanized.json",
+  "at": "-0.056,-0.024,-1.041"
+ },
+ "thumb": true
+}

@@ -1,0 +1,30 @@
+{
+ "name": "ramelle_sandbag_short",
+ "size": [
+  3.865,
+  1.241,
+  1.165
+ ],
+ "tris": 3820,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_sandbag_short_m0.png",
+   "px": 64,
+   "alpha": false,
+   "from": "sandbags.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_sandbag_short.json",
+  "at": "-2.898,-0.227,3.872"
+ },
+ "thumb": true
+}

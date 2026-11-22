@@ -1,0 +1,27 @@
+{
+ "name": "polish_truck2",
+ "size": [
+  6.1,
+  2.661,
+  2.193
+ ],
+ "tris": 336112,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "polish_truck2_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Image_0"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "ww2-polish-truck.zip : source\\model.glb",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.1",
+  "tris": "12000"
+ },
+ "thumb": true
+}

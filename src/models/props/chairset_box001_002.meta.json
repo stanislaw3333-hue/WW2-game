@@ -1,0 +1,29 @@
+{
+ "name": "chairset_box001_002",
+ "size": [
+  0.39,
+  0.236,
+  0.009
+ ],
+ "tris": 104,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "chairset_box001_002_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Image_3"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "chairs-cabinets-chair-wood-chairs-table.zip : source\\untitled.glb",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_chairset_box001_002.json",
+  "at": "-0.002,0.459,0.156"
+ },
+ "thumb": true
+}

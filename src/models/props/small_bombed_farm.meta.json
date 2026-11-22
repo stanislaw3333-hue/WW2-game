@@ -1,0 +1,28 @@
+{
+ "name": "small_bombed_farm",
+ "size": [
+  6.957,
+  5.0,
+  5.299
+ ],
+ "tris": 1393,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "small_bombed_farm_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "small_bombed_farm_building_D2.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "structures",
+ "source": "small-bombed-farm-building.zip : source\\small_bombed_farm_building.zip_x\\small_bombed_farm_building.fbx",
+ "options": {
+  "cat": "structures",
+  "height": "5.0",
+  "tris": "20000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

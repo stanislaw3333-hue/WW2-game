@@ -1,0 +1,29 @@
+{
+ "name": "old_small_bookshelf",
+ "size": [
+  1.077,
+  0.74,
+  0.457
+ ],
+ "tris": 110,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "old_small_bookshelf_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "OLD_FURNITURE _02_DIFF.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "old-lowpoly-furniture.zip : source\\OldForniture.fbx",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_old_small_bookshelf.json",
+  "at": "-0.165,-0.001,0.581"
+ },
+ "thumb": true
+}

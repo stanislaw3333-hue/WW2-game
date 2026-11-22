@@ -1,0 +1,26 @@
+{
+ "name": "table_a",
+ "size": [
+  1.584,
+  0.78,
+  0.859
+ ],
+ "tris": 116,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "table_a_m0.png",
+   "px": 512,
+   "alpha": true,
+   "from": "table_a_d2.dds"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_mansion",
+ "source": "table-a-from-fps-creator-classic.zip : source\\table_a.zip_x\\table_a.fbx",
+ "options": {
+  "cat": "furniture_mansion",
+  "height": "0.78"
+ },
+ "thumb": true
+}

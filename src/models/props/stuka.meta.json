@@ -1,0 +1,196 @@
+{
+ "name": "stuka",
+ "size": [
+  13.8,
+  3.917,
+  10.398
+ ],
+ "tris": 23062,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "stuka_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m1": {
+   "file": "stuka_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "stuka_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m3": {
+   "file": "stuka_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Flaps_skin"
+  },
+  "m4": {
+   "file": "stuka_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Wings_splinter"
+  },
+  "m5": {
+   "file": "stuka_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m6": {
+   "file": "stuka_m6.png",
+   "px": 64,
+   "alpha": false,
+   "from": "Dark Green"
+  },
+  "m7": {
+   "file": "stuka_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m8": {
+   "file": "stuka_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m9": {
+   "file": "stuka_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Fusilage_II StG2"
+  },
+  "m10": {
+   "file": "stuka_m10.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m11": {
+   "file": "stuka_m11.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m12": {
+   "file": "stuka_m12.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Oleos_skin"
+  },
+  "m13": {
+   "file": "stuka_m13.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m14": {
+   "file": "stuka_m14.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m15": {
+   "file": "stuka_m15.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m16": {
+   "file": "stuka_m16.png",
+   "px": 64,
+   "alpha": false,
+   "from": "Light green"
+  },
+  "m17": {
+   "file": "stuka_m17.png",
+   "px": 64,
+   "alpha": false,
+   "from": "underblue"
+  },
+  "m18": {
+   "file": "stuka_m18.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "cube26_a"
+  },
+  "m19": {
+   "file": "stuka_m19.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m20": {
+   "file": "stuka_m20.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Cannon_a"
+  },
+  "m21": {
+   "file": "stuka_m21.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m22": {
+   "file": "stuka_m22.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m23": {
+   "file": "stuka_m23.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m24": {
+   "file": "stuka_m24.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m25": {
+   "file": "stuka_m25.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m26": {
+   "file": "stuka_m26.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m27": {
+   "file": "stuka_m27.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m28": {
+   "file": "stuka_m28.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "walls",
+ "cat": "vehicles",
+ "source": "junkers-ju87-stuka.zip : source\\stuka.zip_x\\source\\JunkerStuka.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "13.8",
+  "tris": "12000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

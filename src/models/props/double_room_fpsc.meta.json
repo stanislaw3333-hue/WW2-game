@@ -1,0 +1,28 @@
+{
+ "name": "double_room_fpsc",
+ "size": [
+  5.608,
+  4.5,
+  4.597
+ ],
+ "tris": 840,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "double_room_fpsc_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "double_room_building_D2.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "structures",
+ "source": "double-room-building-from-fps-creator-classic.zip : source\\double_room_building.zip_x\\double_room_building.fbx",
+ "options": {
+  "cat": "structures",
+  "height": "4.5",
+  "tris": "20000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

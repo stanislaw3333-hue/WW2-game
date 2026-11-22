@@ -1,0 +1,153 @@
+{
+ "name": "opel_kitchen",
+ "size": [
+  1.995,
+  2.656,
+  6.0
+ ],
+ "tris": 20030,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "opel_kitchen_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Untitled"
+  },
+  "m1": {
+   "file": "opel_kitchen_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Metal025_1K_Color.jpg.001"
+  },
+  "m2": {
+   "file": "opel_kitchen_m2.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "tyrediffusedirty.png"
+  },
+  "m3": {
+   "file": "opel_kitchen_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m4": {
+   "file": "opel_kitchen_m4.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "opel_blitz_flak2.png"
+  },
+  "m5": {
+   "file": "opel_kitchen_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m6": {
+   "file": "opel_kitchen_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Metal004_1K_Color.jpg.001"
+  },
+  "m7": {
+   "file": "opel_kitchen_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m8": {
+   "file": "opel_kitchen_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m9": {
+   "file": "opel_kitchen_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Fabric028_1K_Color1.jpg"
+  },
+  "m10": {
+   "file": "opel_kitchen_m10.png",
+   "px": 256,
+   "alpha": false,
+   "from": "Madeira_carroceria.jpg"
+  },
+  "m11": {
+   "file": "opel_kitchen_m11.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Wicker010B_2K_Color.jpg"
+  },
+  "m12": {
+   "file": "opel_kitchen_m12.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m13": {
+   "file": "opel_kitchen_m13.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m14": {
+   "file": "opel_kitchen_m14.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m15": {
+   "file": "opel_kitchen_m15.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m16": {
+   "file": "opel_kitchen_m16.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Fabric066_2K_Color.jpg"
+  },
+  "m17": {
+   "file": "opel_kitchen_m17.png",
+   "px": 128,
+   "alpha": true,
+   "from": "window_dusty2.png"
+  },
+  "m18": {
+   "file": "opel_kitchen_m18.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m19": {
+   "file": "opel_kitchen_m19.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "others_0006_color_4k.jpg"
+  },
+  "m20": {
+   "file": "opel_kitchen_m20.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "gauge_decals.png.001"
+  },
+  "m21": {
+   "file": "opel_kitchen_m21.png",
+   "px": 128,
+   "alpha": true,
+   "from": "dirty_glass.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "ww2-field-kitchen-truck-based-on-opel-free.zip : source\\field kitchen truck.blend",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.0",
+  "tris": "12000"
+ },
+ "thumb": true
+}

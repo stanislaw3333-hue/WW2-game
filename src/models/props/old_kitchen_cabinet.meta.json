@@ -1,0 +1,29 @@
+{
+ "name": "old_kitchen_cabinet",
+ "size": [
+  1.364,
+  2.006,
+  0.637
+ ],
+ "tris": 140,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "old_kitchen_cabinet_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "OLD_FURNITURE _02_DIFF.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "old-lowpoly-furniture.zip : source\\OldForniture.fbx",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_old_kitchen_cabinet.json",
+  "at": "-0.173,-0.002,-1.490"
+ },
+ "thumb": true
+}

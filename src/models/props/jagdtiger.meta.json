@@ -1,0 +1,45 @@
+{
+ "name": "jagdtiger",
+ "size": [
+  10.6,
+  2.91,
+  3.585
+ ],
+ "tris": 30222,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "jagdtiger_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tankAlfa01_Wheels_BaseColor.png"
+  },
+  "m1": {
+   "file": "jagdtiger_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tankAlfa01_Track_BaseColor.png"
+  },
+  "m2": {
+   "file": "jagdtiger_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tankAlfa01_Camo_BaseColor.png"
+  },
+  "m3": {
+   "file": "jagdtiger_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "tankAlfa01_Rust_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "jagdtiger-tank-destroyer.zip : source\\Jagdtiger.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "10.6",
+  "tris": "12000"
+ },
+ "thumb": true
+}

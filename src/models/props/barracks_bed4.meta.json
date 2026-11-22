@@ -1,0 +1,41 @@
+{
+ "name": "barracks_bed4",
+ "size": [
+  1.325,
+  0.777,
+  2.311
+ ],
+ "tris": 5792,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "barracks_bed4_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "mat_bedframe_Base_color.png"
+  },
+  "m1": {
+   "file": "barracks_bed4_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "mat_mattress_Base_color.png"
+  },
+  "m2": {
+   "file": "barracks_bed4_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "mat_bedsheets_Base_color.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_barracks",
+ "source": "dormitory.zip : source\\dorms.fbx",
+ "options": {
+  "cat": "furniture_barracks",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_barracks_bed4.json",
+  "at": "0.603,-0.003,-3.667"
+ },
+ "thumb": true
+}

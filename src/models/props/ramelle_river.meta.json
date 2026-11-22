@@ -1,0 +1,36 @@
+{
+ "name": "ramelle_river",
+ "size": [
+  206.763,
+  4.111,
+  100.297
+ ],
+ "tris": 653,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_river_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "DarkBrick.tga"
+  },
+  "m1": {
+   "file": "ramelle_river_m1.png",
+   "px": 512,
+   "alpha": false,
+   "from": "water_nm.tga"
+  }
+ },
+ "collide": "walls",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "walls",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_river.json",
+  "at": "-7.004,-3.678,-27.150"
+ },
+ "thumb": true
+}

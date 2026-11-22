@@ -1,0 +1,44 @@
+{
+ "name": "armchair",
+ "size": [
+  0.671,
+  1.0,
+  0.74
+ ],
+ "tris": 51907,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "armchair_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m1": {
+   "file": "armchair_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "armchair_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m3": {
+   "file": "armchair_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_mansion",
+ "source": "old-armchair-textures-comparison.zip : source\\Old Armchair_Textures.zip_x\\LR1.OBJ",
+ "options": {
+  "cat": "furniture_mansion",
+  "height": "1.0"
+ },
+ "thumb": true
+}

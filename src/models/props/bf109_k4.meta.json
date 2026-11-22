@@ -1,0 +1,34 @@
+{
+ "name": "bf109_k4",
+ "size": [
+  10.0,
+  3.635,
+  8.456
+ ],
+ "tris": 1816,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "bf109_k4_m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "Bf109K4.png"
+  },
+  "m1": {
+   "file": "bf109_k4_m1.png",
+   "px": 64,
+   "alpha": false,
+   "from": "prop.png"
+  }
+ },
+ "collide": "walls",
+ "cat": "vehicles",
+ "source": "messerschmitt-bf-109-k4-low-poly.zip : source\\Bf109K4.zip_x\\Bf109K4_dae.obj",
+ "options": {
+  "cat": "vehicles",
+  "length": "10.0",
+  "tris": "12000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

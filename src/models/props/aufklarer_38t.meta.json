@@ -1,0 +1,45 @@
+{
+ "name": "aufklarer_38t",
+ "size": [
+  4.6,
+  2.965,
+  2.507
+ ],
+ "tris": 89030,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "aufklarer_38t_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "hetzer_kwk_Interior_BaseColor.png"
+  },
+  "m1": {
+   "file": "aufklarer_38t_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "hetzer_kwk_Wheels_BaseColor.png"
+  },
+  "m2": {
+   "file": "aufklarer_38t_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "hetzer_kwk_Tracks_BaseColor.png"
+  },
+  "m3": {
+   "file": "aufklarer_38t_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "hetzer_kwk_Hull_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "aufklarungspanzer-38t-with-37mm-cannon.zip : source\\Aufkl\u00e4rungspanzer 38(t).zip_x\\Aufkl\u00e4rungspanzer 38(t)\\hetzer kwk.obj",
+ "options": {
+  "cat": "vehicles",
+  "length": "4.6",
+  "tris": "12000"
+ },
+ "thumb": true
+}

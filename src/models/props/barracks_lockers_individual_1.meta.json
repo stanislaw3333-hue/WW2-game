@@ -1,0 +1,29 @@
+{
+ "name": "barracks_lockers_individual_1",
+ "size": [
+  0.624,
+  1.761,
+  0.692
+ ],
+ "tris": 2322,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "barracks_lockers_individual_1_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_barracks",
+ "source": "dormitory.zip : source\\dorms.fbx",
+ "options": {
+  "cat": "furniture_barracks",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_barracks_lockers_individual_1.json",
+  "at": "-3.989,-0.004,-4.032"
+ },
+ "thumb": true
+}

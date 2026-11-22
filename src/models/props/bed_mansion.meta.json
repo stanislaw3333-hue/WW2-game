@@ -1,0 +1,51 @@
+{
+ "name": "bed_mansion",
+ "size": [
+  1.247,
+  0.837,
+  2.1
+ ],
+ "tris": 9060,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "bed_mansion_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Mattress_albedo.jpeg"
+  },
+  "m1": {
+   "file": "bed_mansion_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Duvet_albedo.jpeg"
+  },
+  "m2": {
+   "file": "bed_mansion_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "BedFrame1_albedo.jpeg"
+  },
+  "m3": {
+   "file": "bed_mansion_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "BedFrame2_albedo.jpeg"
+  },
+  "m4": {
+   "file": "bed_mansion_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Pillow_albedo.jpeg"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_mansion",
+ "source": "bed.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "furniture_mansion",
+  "length": "2.1",
+  "tris": "12000"
+ },
+ "thumb": true
+}

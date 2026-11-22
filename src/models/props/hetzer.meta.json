@@ -1,0 +1,45 @@
+{
+ "name": "hetzer",
+ "size": [
+  6.4,
+  2.762,
+  2.731
+ ],
+ "tris": 97957,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "hetzer_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "hetzer_Hull_BaseColor.png"
+  },
+  "m1": {
+   "file": "hetzer_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "hetzer_Tracks_BaseColor.png"
+  },
+  "m2": {
+   "file": "hetzer_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "hetzer_Wheels_BaseColor.png"
+  },
+  "m3": {
+   "file": "hetzer_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "hetzer_Machinegun_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "jagdpanzer-38t-hetzer.zip : source\\hetzer_hinterhalt_taurung.zip_x\\hetzer\\hetzer_rework.obj",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.4",
+  "tris": "12000"
+ },
+ "thumb": true
+}

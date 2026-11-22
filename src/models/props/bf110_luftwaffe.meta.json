@@ -1,0 +1,58 @@
+{
+ "name": "bf110_luftwaffe",
+ "size": [
+  16.3,
+  3.99,
+  11.955
+ ],
+ "tris": 14791,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "bf110_luftwaffe_m0.png",
+   "px": 256,
+   "alpha": true,
+   "from": "Image_3"
+  },
+  "m1": {
+   "file": "bf110_luftwaffe_m1.png",
+   "px": 256,
+   "alpha": true,
+   "from": "Image_0"
+  },
+  "m2": {
+   "file": "bf110_luftwaffe_m2.png",
+   "px": 256,
+   "alpha": true,
+   "from": "Image_4"
+  },
+  "m3": {
+   "file": "bf110_luftwaffe_m3.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Image_6"
+  },
+  "m4": {
+   "file": "bf110_luftwaffe_m4.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Image_5"
+  },
+  "m5": {
+   "file": "bf110_luftwaffe_m5.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Image_1"
+  }
+ },
+ "collide": "walls",
+ "cat": "vehicles",
+ "source": "bf-110-luftwaffe.zip : source\\bf_110.zip_x\\bf_110.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "16.3",
+  "tris": "12000",
+  "collide": "walls"
+ },
+ "thumb": true
+}

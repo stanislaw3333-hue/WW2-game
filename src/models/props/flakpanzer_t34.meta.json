@@ -1,0 +1,93 @@
+{
+ "name": "flakpanzer_t34",
+ "size": [
+  3.235,
+  2.792,
+  6.1
+ ],
+ "tris": 88695,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "flakpanzer_t34_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "file2"
+  },
+  "m1": {
+   "file": "flakpanzer_t34_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "flakpanzer_t34_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "file3"
+  },
+  "m3": {
+   "file": "flakpanzer_t34_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m4": {
+   "file": "flakpanzer_t34_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m5": {
+   "file": "flakpanzer_t34_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m6": {
+   "file": "flakpanzer_t34_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m7": {
+   "file": "flakpanzer_t34_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m8": {
+   "file": "flakpanzer_t34_m8.png",
+   "px": 128,
+   "alpha": false,
+   "from": "file1"
+  },
+  "m9": {
+   "file": "flakpanzer_t34_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m10": {
+   "file": "flakpanzer_t34_m10.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m11": {
+   "file": "flakpanzer_t34_m11.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "flakpanzer-t34r.zip : source\\T34_ZSU.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.1",
+  "tris": "12000"
+ },
+ "thumb": true
+}

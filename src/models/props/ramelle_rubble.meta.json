@@ -1,0 +1,36 @@
+{
+ "name": "ramelle_rubble",
+ "size": [
+  7.746,
+  1.529,
+  7.802
+ ],
+ "tris": 1212,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_rubble_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "rubble_df.tga"
+  },
+  "m1": {
+   "file": "ramelle_rubble_m1.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_rubble.json",
+  "at": "-10.970,-0.976,-16.160"
+ },
+ "thumb": true
+}

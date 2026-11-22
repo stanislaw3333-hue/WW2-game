@@ -1,0 +1,29 @@
+{
+ "name": "shelf_right_door_03",
+ "size": [
+  0.013,
+  0.038,
+  0.014
+ ],
+ "tris": 120,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "shelf_right_door_03_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Map #1"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "old-shelves-tv-stand-and-closets.zip : source\\old shelves, tv stand and closets.fbx",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_shelf_right_door_03.json",
+  "at": "-3.357,0.042,1.053"
+ },
+ "thumb": true
+}

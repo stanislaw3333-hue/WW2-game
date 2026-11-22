@@ -1,0 +1,30 @@
+{
+ "name": "ramelle_bike_1",
+ "size": [
+  2.55,
+  1.4,
+  1.39
+ ],
+ "tris": 12137,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "ramelle_bike_1_m0.png",
+   "px": 16,
+   "alpha": false,
+   "from": "palette.tga"
+  }
+ },
+ "collide": "circles",
+ "cat": "ramelle",
+ "source": "saving-private-ryan-ramelle-bridge.zip : source\\Unity.rar_x\\3dsmax3_fbx.obj",
+ "options": {
+  "cat": "ramelle",
+  "drop": "sky",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_ramelle_bike_1.json",
+  "at": "2.234,0.131,17.596"
+ },
+ "thumb": true
+}

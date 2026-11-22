@@ -1,0 +1,29 @@
+{
+ "name": "shelf_closet",
+ "size": [
+  0.038,
+  0.064,
+  0.019
+ ],
+ "tris": 94,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "shelf_closet_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Map #1"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "old-shelves-tv-stand-and-closets.zip : source\\old shelves, tv stand and closets.fbx",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_shelf_closet.json",
+  "at": "-1.636,-0.140,0.418"
+ },
+ "thumb": true
+}

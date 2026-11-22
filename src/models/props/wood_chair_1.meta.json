@@ -1,0 +1,29 @@
+{
+ "name": "wood_chair_1",
+ "size": [
+  0.391,
+  0.773,
+  0.391
+ ],
+ "tris": 308,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "wood_chair_1_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_house",
+ "source": "BLEND_Wooden_assets.rar : Wooden_assets.blend",
+ "options": {
+  "cat": "furniture_house",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_wood_chair_1.json",
+  "at": "3.496,-0.004,1.943"
+ },
+ "thumb": true
+}

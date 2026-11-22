@@ -1,0 +1,29 @@
+{
+ "name": "kit_helmet",
+ "size": [
+  0.238,
+  0.198,
+  0.208
+ ],
+ "tris": 690,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "kit_helmet_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Map #9"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "small-ww2-scene.zip : source\\PropsScene.fbx",
+ "options": {
+  "cat": "army",
+  "collide": "circles",
+  "scale": "1.000000",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_kit_helmet.json",
+  "at": "-0.521,0.123,0.486"
+ },
+ "thumb": true
+}
