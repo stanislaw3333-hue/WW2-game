@@ -4,7 +4,7 @@ import { S, player, enemies } from '../core/state.js';
 import { ENEMY, ENEMY_SKILL as SK, ENEMY_FIRE as F, ENEMY_SUPPRESS as SUP, ENEMY_TACTICS as TAC, ENEMY_GRENADE, AIM_PUNCH as AP, HEARING, VOICE_RADIUS, DEATH_CRY_CHANCE, DIFFICULTY } from '../core/config.js';
 import { startDeath } from './death.js';
 const rnd = ([a, b]) => a + Math.random() * (b - a);
-import { SFX, stopVoice } from '../audio/audio.js';
+import { SFX, stopVoice, stopBag } from '../audio/audio.js';
 import { gun, randomizeFlash } from '../weapons/guns.js';
 import { refreshEnemyParts } from './soldiers.js';
 import { stopConversation } from './chatter.js';
@@ -56,6 +56,7 @@ export function hitEnemy(e, part, dmg, side = 0, glance = false) {
   if (e.tac === 'cover' && e.phase === 'expose' && Math.random() < 0.5) e.phaseT = 0;   // hit while up: often ducks back down
   if (e.hp > 0) { shoutFrom(e, 'Getroffen!', 0.35); return; }
   if (e.voice) { stopVoice(e.voice); e.voice = null; }   // killed mid-line: the line cuts off
+  stopBag(e.snd);                                        // and his gun sounds (burst, shots, reload) stop with him
   if (Math.random() < DEATH_CRY_CHANCE) SFX.death();     // death cry (a death clip, not a regular callout), whether or not he was mid-line
   e.alive = false; e.flash = 0; e.flashM.visible = false; e.gT = -1; e.throwPose = null; S.kills++; refreshEnemyParts();
   e.drop = rollDrop(e.weapon);   // ammo left on the body for the player (player/pickup.js)
@@ -107,10 +108,10 @@ export function enemyShoot(e, dist, moving, blind = false) {
   const rof = e.sk.rof * (e.covering ? SK.coverFireGap : 1);   // a higher rating fires more often; covering a flanker, more often still
   if (e.weapon === 'mp40' || e.weapon === 'stg44') {
     // a long burst: the rounds are fired by tickBurst over the length of the burst sound, then a short pause (the StG 44: its own round gap and harder hits)
-    const stg = e.weapon === 'stg44', gap = stg ? F.stgBurstGap : BURST_GAP, len = SFX.eburst(dist, e.weapon);
+    const stg = e.weapon === 'stg44', gap = stg ? F.stgBurstGap : BURST_GAP, len = SFX.eburst(dist, e.weapon, e.snd);
     e.burstGap = gap; e.burstDmg = stg ? F.stgBurstDmg : F.burstDmg;
     e.burstLeft = len ? Math.max(6, Math.round(len / gap)) : 10; e.burstT = 0; e.burstMoving = moving;
-    if (!len) SFX.eshot(dist, e.weapon);
+    if (!len) SFX.eshot(dist, e.weapon, e.snd);
     e.shootT = e.burstLeft * gap + rnd(F.burstPause) * rof;
     return;
   }
@@ -118,7 +119,7 @@ export function enemyShoot(e, dist, moving, blind = false) {
   const pistol = e.weapon === 'luger';
   e.shootT = rnd(pistol ? F.pistolGap : F.rifleGap) * rof; roundFired(e);
   e.flash = 0.075; randomizeFlash(e.flashM);
-  SFX.eshot(dist, e.weapon);
+  SFX.eshot(dist, e.weapon, e.snd);
   if (blind) { if (nearSpot(e) && Math.random() < 0.6) nearMiss(); }
   else if (Math.random() < hitChance(e, dist, moving) * (pistol ? F.pistolHitMult : 1)) hurtPlayer(rnd(pistol ? F.pistolDmg : F.rifleDmg), e.x, e.z);
   else if (Math.random() < 0.6) nearMiss();

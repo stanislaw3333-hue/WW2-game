@@ -52,7 +52,7 @@ export function refreshEnemyParts() { enemyParts.length = 0; for (const e of ene
 export function resetEnemy(e) {
   Object.assign(e, {
     x: e.home.x, z: e.home.z, yaw: e.home.yaw, hp: ENEMY.maxHp, alive: true, alert: false, los: false, losT: Math.random() * 0.3,
-    shootT: 1, walk: 0, mv: 0, aim: 0, fall: 0, fallV: 0, thud: false, flash: 0, grenades: e.home.grenades, gT: -1, nadeCd: ENEMY_GRENADE.firstDelay, throwPose: null, nadeReleased: false, burstLeft: 0, burstT: 0, burstMoving: false, stuckT: 0, sideT: 0, sideDir: 1, flinch: 0, path: null,
+    shootT: 1, walk: 0, mv: 0, aim: 0, fall: 0, fallV: 0, thud: false, flash: 0, grenades: e.home.grenades, gT: -1, nadeCd: ENEMY_GRENADE.firstDelay, throwPose: null, nadeReleased: false, burstLeft: 0, burstT: 0, snd: [], burstMoving: false, stuckT: 0, sideT: 0, sideDir: 1, flinch: 0, path: null,
     kickTry: false, kickTo: null, kickT: -1, kicked: false, meleeT: -1, meleeCd: 0, meleeHit: false,   // kicking a grenade away (enemies/tactics.js evade)
     drop: 0,   // ammo on his body once he is dead (player/pickup.js)
     pi: 0, waitT: Math.random() * 2, posed: null,

@@ -184,21 +184,35 @@ export function setListener(camera) {
   }
 }
 // plays a decoded clip; returns false when the clip is not loaded so the caller can fall back
-function playBuf(buf, gain, rate = 1) {
+function playBuf(buf, gain, rate = 1, bag = null) {
   if (!AC || !buf) return false;
   const s = AC.createBufferSource(), g = AC.createGain();
   s.buffer = buf; s.playbackRate.value = rate; g.gain.value = gain;
   s.connect(g); g.connect(master); s.start();
+  track(bag, s, g);
   return true;
+}
+// A soldier's gun sounds (shots, bursts, bolt, reload) are kept in his `bag` (enemy.snd) while they play, so stopBag can cut
+// them off when he is killed (combat.js hitEnemy): a burst or reload scheduled ahead would otherwise play on after his death.
+function track(bag, s, g) {
+  if (!bag) return;
+  bag.push({ s, g });
+  s.onended = () => { const i = bag.findIndex(x => x.s === s); if (i >= 0) bag.splice(i, 1); };
+}
+export function stopBag(bag) {
+  if (!AC || !bag) return;
+  for (const { s, g } of bag) { try { g.gain.setTargetAtTime(0, AC.currentTime, 0.01); s.stop(AC.currentTime + 0.05); } catch { /* already finished */ } }
+  bag.length = 0;
 }
 // plays `len` seconds of a buffer from `from`, starting `delay` seconds from now
 // parts of a reload clip scheduled through the reload: each [s from now, from s in the clip, length] (RELOAD[id].sounds)
-function reloadParts(buf, parts, gain) { for (const [at, from, len] of parts) playSlice(buf, gain, from, len, at); }
-function playSlice(buf, gain, from, len, delay = 0) {
+function reloadParts(buf, parts, gain, bag = null) { for (const [at, from, len] of parts) playSlice(buf, gain, from, len, at, bag); }
+function playSlice(buf, gain, from, len, delay = 0, bag = null) {
   if (!AC || !buf) return false;
   const s = AC.createBufferSource(), g = AC.createGain();
   s.buffer = buf; g.gain.value = gain;
   s.connect(g); g.connect(master); s.start(AC.currentTime + delay, from, len);
+  track(bag, s, g);
   return true;
 }
 // one spoken line from a German soldier `dist` metres away: quiet when far, louder as he comes closer.
@@ -276,12 +290,12 @@ function trimmedFire(b) {
 // (about 1 s each), quieter with distance. Returns the burst's length in seconds (0 when the sample
 // is not loaded, so the caller can fall back).
 const distGain = dist => clamp(1.1 / (1 + dist * 0.09), 0.12, 0.8);   // level of an enemy weapon sound `dist` metres away
-export function enemyBurst(dist, id = 'mp40') {
+export function enemyBurst(dist, id = 'mp40', bag = null) {
   const A = autoOf(id);
   if (!AC || !BUF[A.loop]) return 0;
   const fb = trimmedFire(BUF[A.loop]), k = 1 + ((Math.random() * 3) | 0), t0 = AC.currentTime + 0.01;
   const g = AC.createGain(); g.gain.value = distGain(dist); g.connect(master);
-  for (let i = 0; i < k; i++) { const s = AC.createBufferSource(); s.buffer = fb; s.connect(g); s.start(t0 + i * fb.duration); }
+  for (let i = 0; i < k; i++) { const s = AC.createBufferSource(); s.buffer = fb; s.connect(g); s.start(t0 + i * fb.duration); track(bag, s, g); }
   return k * fb.duration;
 }
 // sinister ambient drone: detuned low voices with a dissonant minor second, a slowly swelling filter,
@@ -395,7 +409,7 @@ export const SFX = {
     sfxNoise({ f0: 5200, f1: 300, dur: 0.5, gain: 1.0, echo: 0.6 }); sfxNoise({ type: 'highpass', f0: 2500, dur: 0.07, gain: 0.5 }); sfxTone(170, 38, 0.24, 0.9);
   },
   autoFire: (on, id) => setAutoFire(on, id),
-  eburst: (dist, id) => enemyBurst(dist, id),
+  eburst: (dist, id, bag) => enemyBurst(dist, id, bag),
   autoFireReady: id => autoFireReady(id),
   // Luger shot; the Kar98 shot's procedural fallback, lighter, if the clip is not loaded
   pistol() {
@@ -477,27 +491,27 @@ export const SFX = {
   // enemy gunshot: the same samples the player's weapons use (Kar98 or MP40), quieter with distance; procedural fallback if not loaded
   // enemy bolt cycle, reload and clip sounds: the player's samples, quieter with distance
   // (the handling sounds are ENEMY_HANDLING_GAIN of the distance level: half as loud as the shots)
-  ebolt(dist) { playBuf(BUF.kar98Rechamber, distGain(dist) * ENEMY_HANDLING_GAIN); },
-  eclipIn(dist) { if (BUF.kar98Reload) playSlice(BUF.kar98Reload, distGain(dist) * ENEMY_HANDLING_GAIN, 0, Math.min(K98_RELOAD_SPLIT_T, BUF.kar98Reload.duration)); },
-  ereload(id, dist) {
+  ebolt(dist, bag) { playBuf(BUF.kar98Rechamber, distGain(dist) * ENEMY_HANDLING_GAIN, 1, bag); },
+  eclipIn(dist, bag) { if (BUF.kar98Reload) playSlice(BUF.kar98Reload, distGain(dist) * ENEMY_HANDLING_GAIN, 0, Math.min(K98_RELOAD_SPLIT_T, BUF.kar98Reload.duration), 0, bag); },
+  ereload(id, dist, bag) {
     const g = distGain(dist) * ENEMY_HANDLING_GAIN;
     if (id === 'luger') {   // the magazine clip, started RELOAD.luger.magT in as the player's is; the cocking clip comes from epistolCock
-      const b = BUF.pistolReloadMag; if (b) playSlice(b, g, 0, b.duration, RELOAD.luger.magT);
+      const b = BUF.pistolReloadMag; if (b) playSlice(b, g, 0, b.duration, RELOAD.luger.magT, bag);
       return;
     }
     if (id === 'k98' && BUF.kar98Reload) {
       const b = BUF.kar98Reload, split = Math.min(K98_RELOAD_SPLIT_T, b.duration);
-      playSlice(b, g, 0, split); playSlice(b, g, split, b.duration - split, K98_RELOAD_COCK_T);
+      playSlice(b, g, 0, split, 0, bag); playSlice(b, g, split, b.duration - split, K98_RELOAD_COCK_T, bag);
       return;
     }
-    if (id === 'stg44') { const b = BUF.stg44Reload; if (b) playSlice(b, g, 0, b.duration, RELOAD.stg44.soundT); return; }
-    if (id === 'mp40') { reloadParts(BUF.mp40Reload, RELOAD.mp40.sounds, g); return; }
-    playBuf(id === 'k98' ? BUF.kar98Reload : BUF.mp40Reload, g);
+    if (id === 'stg44') { const b = BUF.stg44Reload; if (b) playSlice(b, g, 0, b.duration, RELOAD.stg44.soundT, bag); return; }
+    if (id === 'mp40') { reloadParts(BUF.mp40Reload, RELOAD.mp40.sounds, g, bag); return; }
+    playBuf(id === 'k98' ? BUF.kar98Reload : BUF.mp40Reload, g, 1, bag);
   },
-  epistolCock(dist) { playBuf(BUF.pistolReloadCock, distGain(dist) * ENEMY_HANDLING_GAIN); },
-  eshot(dist, weapon = 'k98') {
+  epistolCock(dist, bag) { playBuf(BUF.pistolReloadCock, distGain(dist) * ENEMY_HANDLING_GAIN, 1, bag); },
+  eshot(dist, weapon = 'k98', bag = null) {
     const g = distGain(dist);
-    if (playBuf(weapon === 'mp40' ? BUF.mp40Shot : weapon === 'stg44' ? BUF.stg44Shot : weapon === 'luger' ? BUF.lugerShot : BUF.kar98Shot, g, 0.98 + Math.random() * 0.04)) return;
+    if (playBuf(weapon === 'mp40' ? BUF.mp40Shot : weapon === 'stg44' ? BUF.stg44Shot : weapon === 'luger' ? BUF.lugerShot : BUF.kar98Shot, g, 0.98 + Math.random() * 0.04, bag)) return;
     sfxNoise({ f0: 3600, f1: 260, dur: 0.4, gain: g, echo: 0.5 }); sfxTone(150, 40, 0.2, g * 0.7);
   },
   hit() { sfxNoise({ type: 'bandpass', f0: 700, q: 1.5, dur: 0.09, gain: 0.5 }); },

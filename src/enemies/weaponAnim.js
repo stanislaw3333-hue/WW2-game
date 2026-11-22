@@ -48,19 +48,19 @@ export function tickWeapon(e, dt, dist) {
   if (e.weapon === 'k98' && e.cyc >= 0) {
     const p = e.cyc; e.cyc += dt;
     const u = clamp((e.cyc - 0.3) / 0.85, 0, 1); [rot, back] = boltCycle(u);
-    if (p < 0.32 && e.cyc >= 0.32) SFX.ebolt(dist);
+    if (p < 0.32 && e.cyc >= 0.32) SFX.ebolt(dist, e.snd);
     // the right fist goes from the grip to the bolt knob (the player's timing), rides with it through the cycle and goes back
     e.workR = sstep(0.18, 0.3, e.cyc) - sstep(1.1, 1.19, e.cyc);
     if (e.cyc > 1.2) e.cyc = -1;
   } else if (e.rel < 0 && (e.ammo <= 0 || e.wantReload)) {
     // empty (or topping up behind cover: e.wantReload, enemies/tactics.js) and the bolt cycle is over: reload (an empty Luger's toggle is up)
-    e.rel = 0; e.burstLeft = 0; e.openRel = e.ammo <= 0; e.wantReload = false; SFX.ereload(e.weapon, dist);
+    e.rel = 0; e.burstLeft = 0; e.openRel = e.ammo <= 0; e.wantReload = false; SFX.ereload(e.weapon, dist, e.snd);
   }
   if (e.rel >= 0) {
     const p = e.rel, t = (e.rel += dt), W = ENEMY_WEAPON[e.weapon];
     if (e.weapon === 'k98') {
       rot = sstep(0.35, 0.5, t) - sstep(1.95, 2.1, t); back = sstep(0.5, 0.7, t) - sstep(1.75, 1.95, t);
-      if (p < K98_CLIP_IN_T && t >= K98_CLIP_IN_T) SFX.eclipIn(dist);
+      if (p < K98_CLIP_IN_T && t >= K98_CLIP_IN_T) SFX.eclipIn(dist, e.snd);
       if (p < 1.35 && t >= 1.35) e.ammo = W.mag;
     } else if (e.weapon === 'luger') {
       // the player's Luger timing (RELOAD.luger): magazine out on the clip's out click, the fresh one in on the in click, then the toggle cocked
@@ -68,7 +68,7 @@ export function tickWeapon(e, dt, dist) {
       magY = -0.2 * sstep(R.magT + 0.15, R.magT + 0.45, t) + (t >= R.magT + 0.5 ? 0.2 * sstep(R.magT + 0.6, R.refillT, t) : 0);
       magHide = t >= R.magT + 0.45 && t < R.magT + 0.5 ? 1 : 0;
       if (p < R.refillT && t >= R.refillT) e.ammo = W.mag;
-      if (p < R.cockT && t >= R.cockT) SFX.epistolCock(dist);
+      if (p < R.cockT && t >= R.cockT) SFX.epistolCock(dist, e.snd);
       cock = Math.max(t < R.cockT && e.openRel ? 1 : 0, sstep(R.cockT, R.cockT + 0.15, t) - sstep(R.cockT + 0.34, R.cockT + 0.42, t));
     } else {
       // the player's timing (RELOAD[weapon], on the reload sound): the old magazine drops out, the fresh one rises into the well, then
