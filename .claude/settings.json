@@ -2,12 +2,15 @@
   "permissions": {
     "deny": [
       "Read(./app/game.js)",
+      "Read(./app/assets/**)",
       "Read(./.check/**)",
       "Read(./.exe-build/**)",
       "Read(./outputs/**)",
       "Read(./node_modules/**)",
       "Read(./archive/**)",
       "Read(./src/models/*.json)",
+      "Read(./src/models/props/*.json)",
+      "Read(./src/pack/**)",
       "Read(./package-lock.json)",
       "Read(../courtyard-assets/**/*.zip)",
       "Read(../courtyard-assets/**/*.rar)",

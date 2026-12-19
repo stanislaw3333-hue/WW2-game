@@ -12,7 +12,7 @@
    "file": "panzer_ww2_m0.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "panzer_Albedo.tga.png"
   }
  },
  "collide": "circles",
@@ -22,7 +22,8 @@
   "cat": "vehicles",
   "length": "7.0",
   "tris": "12000",
-  "drop": "floor"
+  "drop": "floor",
+  "pic": "panzer_Albedo.tga.png"
  },
  "thumb": true
 }

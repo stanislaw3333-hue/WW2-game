@@ -96,7 +96,7 @@ export function tex(w, h, paint, o = {}) {
   paint(P);
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);
-  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.magFilter = t.minFilter = o.linear ? THREE.LinearFilter : THREE.NearestFilter;   // linear: smooth (light glare), else the PS1 look
   t.generateMipmaps = false;
   t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
   return t;
@@ -351,7 +351,7 @@ export function makeTextures() {
       return t < 0.35 ? [255, 255, 230, 255] : t < 0.7 ? [255, 220, 110, 255] : [255, 150, 40, 255];
     });
   }, { clamp: true });
-  T.glow = tex(32, 32, P => P.fill((x, y) => { const d = Math.hypot(x - 15.5, y - 15.5) / 15.5; const a = Math.max(0, 1 - d); return [255, 255, 255, a * a * 255]; }), { clamp: true });
+  T.glow = tex(128, 128, P => P.fill((x, y) => { const d = Math.hypot(x - 63.5, y - 63.5) / 63.5; const a = Math.max(0, 1 - d); return [255, 255, 255, a * a * 255]; }), { clamp: true, linear: true });   // smooth: a lamp's glare
   T.hole = tex(16, 16, P => {
     const rr = rng(33);
     P.fill((x, y) => { const d = Math.hypot(x - 7.5, y - 7.5) + rr() * 1.6; return d < 2.6 ? [8, 8, 8, 255] : d < 4.6 ? [60, 56, 50, 255] : [0, 0, 0, 0]; });

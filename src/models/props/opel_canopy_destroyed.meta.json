@@ -1,0 +1,132 @@
+{
+ "name": "opel_canopy_destroyed",
+ "size": [
+  1.957,
+  2.473,
+  6.0
+ ],
+ "tris": 15027,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "opel_canopy_destroyed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Untitled"
+  },
+  "m1": {
+   "file": "opel_canopy_destroyed_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Metal025_1K_Color.jpg.001"
+  },
+  "m2": {
+   "file": "opel_canopy_destroyed_m2.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "tyrediffusedirty.png"
+  },
+  "m3": {
+   "file": "opel_canopy_destroyed_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m4": {
+   "file": "opel_canopy_destroyed_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m5": {
+   "file": "opel_canopy_destroyed_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "opel_blitz_flak2.png"
+  },
+  "m6": {
+   "file": "opel_canopy_destroyed_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Fabric028_1K_Color1.jpg"
+  },
+  "m7": {
+   "file": "opel_canopy_destroyed_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m8": {
+   "file": "opel_canopy_destroyed_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Metal004_1K_Color.jpg.001"
+  },
+  "m9": {
+   "file": "opel_canopy_destroyed_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m10": {
+   "file": "opel_canopy_destroyed_m10.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m11": {
+   "file": "opel_canopy_destroyed_m11.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m12": {
+   "file": "opel_canopy_destroyed_m12.png",
+   "px": 128,
+   "alpha": true,
+   "from": "window_dusty2.png"
+  },
+  "m13": {
+   "file": "opel_canopy_destroyed_m13.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m14": {
+   "file": "opel_canopy_destroyed_m14.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m15": {
+   "file": "opel_canopy_destroyed_m15.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "gauge_decals.png.001"
+  },
+  "m16": {
+   "file": "opel_canopy_destroyed_m16.png",
+   "px": 128,
+   "alpha": true,
+   "from": "dirty_glass.png"
+  },
+  "m17": {
+   "file": "opel_canopy_destroyed_m17.png",
+   "px": 256,
+   "alpha": false,
+   "from": "Madeira_carroceria.jpg"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "free-ww2-canopy-truck-based-on-opel.zip : source\\canopytruck.blend",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.0",
+  "tris": "12000",
+  "burnt": "1",
+  "turret": "2",
+  "dropmat": "Lona_caminhao.jpg"
+ },
+ "thumb": true
+}

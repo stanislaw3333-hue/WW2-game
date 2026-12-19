@@ -1,0 +1,123 @@
+{
+ "name": "opel_flak_destroyed",
+ "size": [
+  2.137,
+  2.908,
+  6.0
+ ],
+ "tris": 16265,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "opel_flak_destroyed_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "tyrediffusedirty.png"
+  },
+  "m1": {
+   "file": "opel_flak_destroyed_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "opel_flak_destroyed_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Untitled"
+  },
+  "m3": {
+   "file": "opel_flak_destroyed_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Metal025_1K_Color.jpg.001"
+  },
+  "m4": {
+   "file": "opel_flak_destroyed_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m5": {
+   "file": "opel_flak_destroyed_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "opel_blitz_flak2.png"
+  },
+  "m6": {
+   "file": "opel_flak_destroyed_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m7": {
+   "file": "opel_flak_destroyed_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Fabric028_1K_Color1.jpg"
+  },
+  "m8": {
+   "file": "opel_flak_destroyed_m8.png",
+   "px": 128,
+   "alpha": true,
+   "from": "window_dusty2.png"
+  },
+  "m9": {
+   "file": "opel_flak_destroyed_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m10": {
+   "file": "opel_flak_destroyed_m10.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Planks002_1K_Color2.jpg"
+  },
+  "m11": {
+   "file": "opel_flak_destroyed_m11.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m12": {
+   "file": "opel_flak_destroyed_m12.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "gauge_decals.png.001"
+  },
+  "m13": {
+   "file": "opel_flak_destroyed_m13.png",
+   "px": 128,
+   "alpha": true,
+   "from": "dirty_glass.png"
+  },
+  "m14": {
+   "file": "opel_flak_destroyed_m14.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "ww2-flak-truck-based-on-opel-free.zip : source\\flak.blend",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.0",
+  "tris": "12000",
+  "pic.Metal004_1K_Color.jpg.001": "Metal025_1K_Color.jpg",
+  "col.Metal_painted": "0.221,0.236,0.211",
+  "dust.Metal_painted": "0.353,0.322,0.275,0.13",
+  "burnt": "1",
+  "char": "0.45",
+  "pieces": "1",
+  "droop": "30",
+  "gone": "0.15",
+  "loose": "0.25",
+  "bend": "28",
+  "settle": "1",
+  "slump": "1"
+ },
+ "thumb": true
+}

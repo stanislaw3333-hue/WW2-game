@@ -1,0 +1,88 @@
+{
+ "name": "flak37_destroyed",
+ "size": [
+  1.992,
+  1.856,
+  4.5
+ ],
+ "tris": 15751,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "flak37_destroyed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "file3"
+  },
+  "m1": {
+   "file": "flak37_destroyed_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "flak37_destroyed_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m3": {
+   "file": "flak37_destroyed_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m4": {
+   "file": "flak37_destroyed_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "file1"
+  },
+  "m5": {
+   "file": "flak37_destroyed_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "file2"
+  },
+  "m6": {
+   "file": "flak37_destroyed_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m7": {
+   "file": "flak37_destroyed_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m8": {
+   "file": "flak37_destroyed_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m9": {
+   "file": "flak37_destroyed_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "flak37-aa-gun-mit-sdah52.zip : source\\Flak37.fbx",
+ "options": {
+  "cat": "army",
+  "length": "4.5",
+  "tris": "12000",
+  "burnt": "1",
+  "char": "0.45",
+  "pieces": "1",
+  "droop": "30",
+  "gone": "0.15",
+  "loose": "0.25",
+  "bend": "28"
+ },
+ "thumb": true
+}

@@ -12,7 +12,7 @@
    "file": "bf109_g_m0.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "Dirty.jpg"
   }
  },
  "collide": "walls",
@@ -22,7 +22,8 @@
   "cat": "vehicles",
   "length": "9.9",
   "tris": "12000",
-  "collide": "walls"
+  "collide": "walls",
+  "pic": "Dirty.jpg"
  },
  "thumb": true
 }

@@ -4,6 +4,20 @@ const E = Math.PI / 2;
 
 export const id = 'courtyard';
 export const name = 'Night Raid';
+// typed on the top right of the screen 2 s after the mission starts (ui/typewriter.js, TYPEWRITER in core/config.js); \n = a new line. Omit for none.
+export const location = 'Poznań–Krzesiny\nOccupied Poland\nMay 29, 1944';
+// the briefing shown before the mission (ui/briefing.js BRIEFINGS: picture and narration); omit to start straight in
+export const briefing = 'nightRaid';
+
+// mission objectives (objectives.js): on the left of the screen at the start and whenever they change, and on the left of the pause menu
+// (no sound). `after` = hidden until that one is done; `enter: {x0, x1, z0, z1}` = done when the player steps into the area; `kills: 'all'` =
+// done when every soldier is down; neither = done only from game code (completeObjective(id)). The mission's objectives are now the
+// layout's level logic (docs/logic.md: the level editor's Logic tab), so none here.
+export const objectives = [];
+
+// what the player carries at the start (weapons/guns.js applyLoadout): { weapon id: magazines } (first loaded, the rest spare; the first
+// listed in hand). Only the Luger, one loaded magazine and one spare; other weapons are picked up from fallen soldiers (player/pickup.js).
+export const loadout = { luger: 2 };
 
 // player start: at the east end of the forest track, by the barbed wire where it meets the main road (east.js), facing west down the track.
 // The way in: west along the track, past the farmhouse, across the field and through the stable passage into the manor yard.
@@ -24,21 +38,25 @@ export const light = {
 export const searchlights = { aim: [-30, 45, 0] };
 
 // distant flak guns (effects/flak.js): ground sites [x, z] beyond the walls, on the searchlight side; null = none
-export const flak = { sites: [[-62, 46], [-30, 54], [4, 48], [-90, 28]] };
+export const flak = { sites: [[-62, 46], [-30, 54], [4, 48], [-90, 28, false]] };   // third value false = no small searchlight at that gun
 
 // distant aircraft lanes are measured from this point [x, z] (GROUP_LANES / OUTER_LANES in core/config.js): the middle of the whole map, east approach included
 export const flyCenter = [55, -40];
 
+// hand-built gates the level logic opens and closes by name (docs/logic.md: open westGate / close westGate / opened westGate):
+// westGate = the big gate in the enemy yard's west wall (yard2.js); open = how it stands at the start (true: its leaves swung into the yard)
+export const gates = [{ name: 'westGate', open: false }];   // shut until the documents are taken (logic rule convoy opens it)
+
 // how far a body may go (player/collide.js clamps every move to this); the tree lines and blocked cells close the edges inside it
 export const bounds = { x0: -61.5, x1: 176, z0: -114, z1: 19.6 };
 
-// the way in from the east (world/update.js): background sound (wind, drone, siren, distant flak and explosions, aircraft) is turned
-// down to `quiet` at the start and rises steadily all the way in, from x = fadeX0 (the start) to fadeX1 (full from there west, the manor grounds); walking back lowers it again.
+// the way in from the east (world/update.js): the background sound's level now comes from the layout's sound focus area courtyardSound
+// (full in the yards, falling off over 128 m to 25% all round: SOUND_FOCUS); fadeX0 / fadeX1 / quiet below only count for a level without one.
 // The overhead flyovers (effects/flyover.js) wait until the player first steps into `courtyard`; their first pass then follows as configured.
 // null = no quiet approach: full background sound and flyovers from the start.
 export const approach = { quiet: 0.25, fadeX0: 148, fadeX1: 20, courtyard: { x1: 20 } };
 
-// footstep sounds (player/update.js stepSurface): the first entry that matches the player's spot wins. An entry is an area
+// footstep sounds (world/surface.js: the player's and the soldiers' steps): the first entry that matches the player's spot wins. An entry is an area
 // {x0, x1, z0, z1} (missing sides open) and/or minY (feet at least this high: upper floors, stairs); sound 'dirt' | 'wood' | 'concrete'.
 export const footsteps = [
   { minY: 0.1, sound: 'wood' },                                            // the farmhouse stairs and upper floor
@@ -47,12 +65,14 @@ export const footsteps = [
   { sound: 'dirt' },                                                       // the east approach: tracks, field, forest
 ];
 
-// building footprints in metres (x0..x1, z0..z1): the distant air siren fades out while the player is inside one
+// building footprints in metres (x0..x1, z0..z1): the distant air siren fades out while the player is inside one and outside sounds
+// come in muffled. doors: [{x, z, y}] its always-open doorways out (the opening's middle, y its sill, default 0): near one the outside
+// is heard as it is (INDOOR_MUFFLE.door). Layout buildings find their own doorways.
 export const indoors = [
   { x0: -20, x1: 20, z0: -26, z1: -20 },   // manor
-  { x0: 20, x1: 26, z0: -20, z1: 12 },     // stable (and the passage through it)
-  { x0: 51.5, x1: 64.5, z0: -35.5, z1: -26.5 },   // farmhouse on the east track
-  { x0: -63, x1: -31, z0: -16, z1: -10 },  // barracks in the enemy yard
+  { x0: 20, x1: 26, z0: -20, z1: 12, doors: [{ x: 20, z: -13 }, { x: 26, z: -13 }] },   // stable (and the passage through it, open both ends)
+  { x0: 51.5, x1: 64.5, z0: -35.5, z1: -26.5, doors: [{ x: 54.45, z: -26.5 }] },   // farmhouse on the east track (its front door stands open)
+  { x0: -63.5, x1: -30.5, z0: -20, z1: -9.5 },  // barracks in the enemy yard (the layout house s79 behind the yard2.js facade)
 ];
 
 // area names printed on the top-down planning map (debug/topdown.js, __g.topdown in ?test). [] = none.
@@ -91,16 +111,6 @@ export const sneakPoint = { x: -32, z: 10.5 };
 // enemy placement. yaw is radians (PI/2 = facing east); patrol = list of [x, z] points or null; type = SOLDIER_TYPES key (enemies/uniforms.js)
 // weapon: 'mp40' for a submachine gun, 'luger' for the pistol; omitted = the type's first weapon (SOLDIER_TYPES), else the Kar98k. grenades: n Stielhandgranaten he throws (ENEMY_GRENADE in core/config.js); omitted = his AI rating's (ENEMY_SKILL nades: none below 3, 1 at 3-4, 2 at 5-8, 3 at 9, 4 at 10).
 // skill: AI rating 1-10 (ENEMY_SKILL in core/config.js); omitted = his type's (infantry 3, infantryOfficer 4). Below 3 he throws no grenades.
-export const enemies = [
-  // two stand east of the radio (RADIO), facing it with their backs to the passage; two stand facing each other in conversation near the south wall; two patrol
-  { x: -45.4, z: 1.0,  yaw: -E, patrol: null, officer: false, type: 'infantry', grenades: 1 },
-  { x: -45.4, z: 3.2,  yaw: -E, patrol: null, officer: false, type: 'infantry' },
-  { x: -52.0, z: 13.5, yaw: 0.2, patrol: null, officer: false, type: 'infantry', grenades: 1, skill: 2 },   // the pair face each other along a line turned 0.2 rad off z, so the -z one looks away from the passage
-  { x: -51.6, z: 15.46, yaw: Math.PI + 0.2, patrol: null, officer: false, type: 'infantry', grenades: 1, skill: 2 },
-  // the two walkers take different, crossing routes so they never walk in step or in parallel.
-  // Sneak-in rule: at the start nobody may face the passage exit (x -32, z 9..12). Static soldiers' views sway +-0.5 rad round yaw
-  // and the view cone is ENEMY_FIRE.coneDeg wide, so keep every yaw (incl. that sway) and every patrol leg 55+ degrees off the exit, unless a wall or crate hides it.
-  // A walker stands at his spawn yaw for up to 2 s before he sets off, so spawn him facing along his first leg.
-  { x: -42.5, z: -0.5, yaw: Math.atan2(6.5, -3.5), patrol: [[-42.5, -0.5], [-36, -4]], officer: false, type: 'infantry', grenades: 1 },
-  { x: -46.4, z: -2.4, yaw: Math.atan2(-5.6, -3.6), patrol: [[-46.4, -2.4], [-52, -6], [-42, -9]], officer: true, weapon: 'mp40', type: 'infantryOfficer' },
-];
+// The second courtyard (enemy yard) is empty for now: the user places its soldiers in the layout (editor / layout tool).
+// Sneak-in rule when placing them: at the start nobody may face the passage exit (x -32, z 9..12), keep yaws and patrol legs 55+ degrees off it.
+export const enemies = [];

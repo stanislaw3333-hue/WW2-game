@@ -9,12 +9,12 @@ import * as THREE from 'three';
 import { S, player, shootables } from '../core/state.js';
 import { camera, scene } from '../render/renderer.js';
 import { LAYOUT, LEVEL } from '../levels/index.js';
-import { placeShape, removeShape, built } from '../world/layout/build.js';
+import { placeShape, removeShape, built, groundUnder } from '../world/layout/build.js';
 import { POINTS } from '../world/layout/kinds.js';
 import { MODEL_NAMES } from '../world/models.js';
 import { PROPS } from '../models/props/index.js';
 
-const PLACEABLE = ['crate', 'crate2', 'crate3', 'crate4', 'crateLong', 'crateAmmo', 'bale', 'lamp', 'crater', 'truck', 'truckCanopy', 'car', 'tractor', 'bike'];
+const PLACEABLE = ['crate', 'crate2', 'crate3', 'crate4', 'crateLong', 'crateAmmo', 'lamp', 'crater', 'truck', 'truckCanopy', 'car', 'tractor', 'bike'];
 const STACKS = new Set(['crate', 'crate2', 'crate3', 'crate4', 'crateLong', 'crateAmmo', 'model']);   // these can stand on things (their y is kept)
 const items = [...PLACEABLE.map(k => ({ kind: k, label: POINTS[k].label })), ...MODEL_NAMES.map(n => ({ kind: 'model', model: n, label: 'Model: ' + n }))];
 const SENS = 0.0023, SPEED = 6;
@@ -23,6 +23,7 @@ let doc = LAYOUT ? JSON.parse(JSON.stringify(LAYOUT)) : null, fresh = false;   /
 let item = 0, rot = 0, snap = false, yaw = 0, pitch = 0, ghost = null, ghostKey = '', moving = null, msg = '', msgT = 0;
 const undo = [];
 const ray = new THREE.Raycaster(), hit = { p: new THREE.Vector3(), up: false, ok: false };
+ray.layers.enableAll();   // fog-culled meshes too (world/cull.js)
 
 // ------------------------------------------------------------------ overlay (text and crosshair over the game)
 const box = document.createElement('div');
@@ -65,7 +66,7 @@ const r2 = v => Math.round(v * 100) / 100;
 // ------------------------------------------------------------------ the ghost: a copy of what would be placed, following the crosshair
 function makeGhost(shape) {
   dropGhost();
-  const t = placeShape({ ...shape, id: '_ghost', x: 0, z: 0, y: 0, rot: 0 });
+  const t = placeShape({ ...shape, id: '_ghost', x: 0, z: 0, y: -groundUnder(0, 0), rot: 0 });   // (at height 0 exactly: moved onto the ground below)
   removeShape('_ghost');   // keep the meshes, give back collision and shootables
   ghost = new THREE.Group();
   for (const o of t.objs) ghost.add(o);
@@ -89,7 +90,8 @@ const isGhost = o => { for (let p = o; p; p = p.parent) if (p === ghost) return 
 function spot(kind) {
   let x = hit.p.x, z = hit.p.z;
   if (snap) { x = Math.round(x * 2) / 2; z = Math.round(z * 2) / 2; }
-  return { x: r2(x), z: r2(z), y: STACKS.has(kind) && hit.up && hit.p.y > 0.05 ? r2(hit.p.y) : 0 };
+  const g = groundUnder(x, z);   // a point's y is its height above the ground drawn there (world/layout/build.js pointY)
+  return { x: r2(x), z: r2(z), y: STACKS.has(kind) && hit.up && hit.p.y - g > 0.05 ? r2(hit.p.y - g) : 0 };
 }
 
 // ------------------------------------------------------------------ changes (each one undoable)
@@ -153,7 +155,7 @@ S.editFrame = dt => {
   if (key !== ghostKey) { if (shape) { makeGhost(shape); ghostKey = key; } else dropGhost(); }
   if (ghost) {
     ghost.visible = hit.ok;
-    if (hit.ok) { const at = spot(shape.kind); ghost.position.set(at.x, at.y, at.z); ghost.rotation.y = rot; }
+    if (hit.ok) { const at = spot(shape.kind); ghost.position.set(at.x, at.y + groundUnder(at.x, at.z), at.z); ghost.rotation.y = rot; }
   }
   msgT -= dt; overlay();
 };

@@ -1,0 +1,34 @@
+{
+ "name": "time_bomb_box",
+ "size": [
+  0.45,
+  0.24,
+  0.21
+ ],
+ "tris": 5996,
+ "ratio": 0.849,
+ "mats": {
+  "m0": {
+   "file": "tex/716d7e085ba98909.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "lambert1_Base_color.jpg"
+  },
+  "m1": {
+   "file": "time_bomb_box_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "time-bomb.zip : source\\sss.zip_x\\sss.fbx",
+ "options": {
+  "cat": "army",
+  "length": "0.45",
+  "tris": "6000",
+  "box": "pCube12,pCube2*,pCube3*,pCylinder25,pCylinder28,pCylinder29,pCylinder30,pCylinder31,pCylinder34,pCylinder35,polySurface*"
+ },
+ "thumb": true
+}

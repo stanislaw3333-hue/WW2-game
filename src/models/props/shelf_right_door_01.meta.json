@@ -6,10 +6,10 @@
   0.008
  ],
  "tris": 120,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "shelf_right_door_01_m0.png",
+   "file": "tex/5a3a0d3c0c507da9.png",
    "px": 1024,
    "alpha": false,
    "from": "Map #1"

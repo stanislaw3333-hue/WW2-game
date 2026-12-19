@@ -1,0 +1,81 @@
+{
+ "name": "fg42",
+ "size": [
+  0.182,
+  0.217,
+  0.975
+ ],
+ "tris": 7989,
+ "ratio": 0.579,
+ "mats": {
+  "m0": {
+   "file": "fg42_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_Magazine_BaseColor.png"
+  },
+  "m1": {
+   "file": "fg42_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_EjectionPort_BaseColor.png"
+  },
+  "m2": {
+   "file": "fg42_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_Barrel_BaseColor.png"
+  },
+  "m3": {
+   "file": "fg42_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_Bipod_BaseColor.png"
+  },
+  "m4": {
+   "file": "fg42_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_Rear_sight_BaseColor.png"
+  },
+  "m5": {
+   "file": "fg42_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_Trigger_BaseColor.png"
+  },
+  "m6": {
+   "file": "fg42_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_Bolt_BaseColor.png"
+  },
+  "m7": {
+   "file": "fg42_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_Body_BaseColor.png"
+  },
+  "m8": {
+   "file": "fg42_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_Wood_BaseColor.png"
+  },
+  "m9": {
+   "file": "fg42_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_Grip_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "fg42.zip : source\\FG42.fbx",
+ "options": {
+  "cat": "weapons",
+  "length": "0.975",
+  "tris": "8000"
+ },
+ "thumb": true
+}

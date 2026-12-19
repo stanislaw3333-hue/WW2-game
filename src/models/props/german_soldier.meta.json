@@ -1,0 +1,28 @@
+{
+ "name": "german_soldier",
+ "size": [
+  1.658,
+  1.8,
+  0.28
+ ],
+ "tris": 4320,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "german_soldier_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "German_Black_3_fix.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "german-ww2-soldier.zip : source\\GermanSoldier.rar_x\\GermanWW2Soldier.fbx",
+ "options": {
+  "cat": "army",
+  "height": "1.8",
+  "tris": "8000",
+  "pic": "German_Black_3_fix.png"
+ },
+ "thumb": true
+}

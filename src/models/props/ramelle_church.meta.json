@@ -6,16 +6,16 @@
   13.45
  ],
  "tris": 3770,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "ramelle_church_m0.png",
+   "file": "tex/06a14e1eeb50edb4.png",
    "px": 512,
    "alpha": false,
    "from": "DarkBrick.tga"
   },
   "m1": {
-   "file": "ramelle_church_m1.png",
+   "file": "tex/e878103c54e09351.png",
    "px": 16,
    "alpha": false,
    "from": "palette.tga"

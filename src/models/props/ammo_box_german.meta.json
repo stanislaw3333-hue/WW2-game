@@ -12,7 +12,7 @@
    "file": "ammo_box_german_m0.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "Ammo_low_Material.010_BaseColor.png"
   }
  },
  "collide": "circles",
@@ -20,7 +20,8 @@
  "source": "german-ww-ii-ammo-box.zip : source\\Ammobox.fbx",
  "options": {
   "cat": "army",
-  "length": "0.75"
+  "length": "0.75",
+  "pic": "Ammo_low_Material.010_BaseColor.png"
  },
  "thumb": true
 }

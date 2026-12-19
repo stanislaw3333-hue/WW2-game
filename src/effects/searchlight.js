@@ -61,7 +61,8 @@ export function buildSmallSearchlights({ sites }) {
   // a big beam is half the distance from its base to the aim area: the typical length, then a third of that
   let typical = 0; for (const b of beams) typical += 0.5 * b.base.distanceTo(AIM_C) / beams.length;
   const len = typical * SMALL_SCALE;
-  sites.forEach(([x, z], i) => {
+  sites.forEach(([x, z, beam = true], i) => {
+    if (!beam) return;
     const g = new THREE.CylinderGeometry(BEAM_R * SMALL_SCALE, 0.4 * SMALL_SCALE, len, 12, 1, true);
     const m = new THREE.Mesh(g, beamMat); m.frustumCulled = false; scene.add(m);
     smalls.push({ base: new THREE.Vector3(x + 4, 0, z - 3), len, mesh: m, phase: i * 1.7, speed: 0.12 + i * 0.02 });   // the same pace as the main beams

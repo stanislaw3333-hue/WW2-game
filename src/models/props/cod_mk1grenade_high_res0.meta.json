@@ -1,0 +1,36 @@
+{
+ "name": "cod_mk1grenade_high_res0",
+ "size": [
+  0.083,
+  0.095,
+  0.059
+ ],
+ "tris": 656,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "cod_mk1grenade_high_res0_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "british_grenade_c_4X.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "explosives-and-r-launchers-call-of-duty-2-hd.zip : source\\cod_weapons_explosives.fbx",
+ "options": {
+  "cat": "weapons",
+  "pic.pscolor.dds": "pscolor_c_4X.png",
+  "pic.panzerfaust.dds": "panzerfaust_c_4X.png",
+  "pic.sticky_bomb_color.dds": "sticky_bomb_c_4X.png",
+  "pic.mkfrag.dds": "mkfrag_upscayl_c_4X.png",
+  "pic.brit_smoke_grenade_color.dds": "brit_smoke_grenade_c_4X.png",
+  "pic.stielhandgranate_color.dds": "stielhandgranate_c_4X.png",
+  "pic.british_grenade.dds": "british_grenade_c_4X.png",
+  "collide": "circles",
+  "scale": "0.009500",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_cod_mk1grenade_high_res0.json",
+  "at": "0.757,-0.095,0.001"
+ },
+ "thumb": true
+}

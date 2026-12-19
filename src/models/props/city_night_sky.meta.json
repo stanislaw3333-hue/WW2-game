@@ -1,0 +1,26 @@
+{
+ "name": "city_night_sky",
+ "size": [
+  60.0,
+  60.0,
+  60.0
+ ],
+ "tris": 960,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "city_night_sky_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "City Rooftop Night.hdr"
+  }
+ },
+ "collide": "none",
+ "cat": "sky",
+ "source": "city-rooftop-night-skybox.zip : source\\City Rooftop Night Sphere.fbx",
+ "options": {
+  "cat": "sky",
+  "collide": "none"
+ },
+ "thumb": true
+}

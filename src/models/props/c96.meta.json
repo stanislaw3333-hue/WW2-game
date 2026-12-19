@@ -1,0 +1,27 @@
+{
+ "name": "c96",
+ "size": [
+  0.031,
+  0.164,
+  0.31
+ ],
+ "tris": 4406,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "c96_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "DefaultMaterial_albedo.jpeg"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "c96-pistol.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "weapons",
+  "length": "0.31",
+  "tris": "6000"
+ },
+ "thumb": true
+}

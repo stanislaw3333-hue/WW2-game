@@ -6,10 +6,10 @@
   13.389
  ],
  "tris": 1111,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "ramelle_vineshop_m0.png",
+   "file": "tex/e878103c54e09351.png",
    "px": 16,
    "alpha": false,
    "from": "palette.tga"
@@ -21,13 +21,13 @@
    "from": "plaster_red.tga"
   },
   "m2": {
-   "file": "ramelle_vineshop_m2.png",
+   "file": "tex/daea8932abd053db.png",
    "px": 1024,
    "alpha": false,
    "from": "plaster_white.tga"
   },
   "m3": {
-   "file": "ramelle_vineshop_m3.png",
+   "file": "tex/c3924bdb058dcde6.png",
    "px": 1024,
    "alpha": false,
    "from": "plater_beige.tga"

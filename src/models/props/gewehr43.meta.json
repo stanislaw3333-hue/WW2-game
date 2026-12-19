@@ -1,0 +1,27 @@
+{
+ "name": "gewehr43",
+ "size": [
+  0.042,
+  0.191,
+  1.13
+ ],
+ "tris": 5571,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "gewehr43_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Gewehr43_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "gewehr-43.zip : source\\Gewehr43.fbx",
+ "options": {
+  "cat": "weapons",
+  "length": "1.13",
+  "tris": "8000"
+ },
+ "thumb": true
+}

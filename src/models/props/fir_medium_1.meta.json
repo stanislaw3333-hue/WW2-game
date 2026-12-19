@@ -1,0 +1,35 @@
+{
+ "name": "fir_medium_1",
+ "size": [
+  5.043,
+  7.092,
+  4.948
+ ],
+ "tris": 3856,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "tex/a94be5d988ffe580.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "BarkAlbedo.png"
+  },
+  "m1": {
+   "file": "tex/56559f7a6f890c34.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "BrunchesAlbedo.png"
+  }
+ },
+ "collide": "trunk",
+ "cat": "trees",
+ "source": "realistic-fir-trees-pack-lods-gameready.zip : source\\Christmass trees pack.fbx",
+ "options": {
+  "keep": "Christmas_tree_4_LOD1",
+  "scale": "1.6",
+  "cutout": "1",
+  "cat": "trees",
+  "collide": "trunk"
+ },
+ "thumb": true
+}

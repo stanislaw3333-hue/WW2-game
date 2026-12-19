@@ -1,0 +1,33 @@
+{
+ "name": "desk_victorian",
+ "size": [
+  0.75,
+  0.736,
+  1.5
+ ],
+ "tris": 29994,
+ "ratio": 0.696,
+ "mats": {
+  "m0": {
+   "file": "desk_victorian_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Drawers_albedo.jpeg"
+  },
+  "m1": {
+   "file": "desk_victorian_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Table_albedo.jpeg"
+  }
+ },
+ "collide": "none",
+ "cat": "furniture_house",
+ "source": "victorian-style-tabledesk.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "length": "1.5",
+  "collide": "none",
+  "cat": "furniture_house"
+ },
+ "thumb": true
+}

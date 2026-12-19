@@ -1,28 +1,31 @@
 # Texture library
 
-A page for browsing your MOH texture folder, tagging and starring pictures, and giving game materials ("slots") a picture.
+A page for browsing your MOH texture folder and tagging and starring pictures (the level editor's texture picker searches the tags).
 Open it with `/texlib`, or run `npm run serve` and go to http://localhost:8080/texlib/.
 
 ## Using it
-- **Left:** every folder of `courtyard-assets/MOH sorted` with its count, plus *Starred*, *Tagged* and *In slots*.
+- **Left:** every folder of `courtyard-assets/MOH sorted` with its count, plus *Starred* and *Tagged*.
 - **Middle:** the pictures, 120 per page, numbered. The search box matches file names and tags. *Size* hides small pictures.
 - **Right:** the picked picture, with a 3 × 3 tiled preview and a seam check ("repeats cleanly", "faint seam" or "visible seam").
-  - Add **tags** (Enter); click a tag to remove it, or a suggested tag to add it.
+  - Add **tags** (Enter); click a tag to remove it, or a suggested tag to add it. The level editor's texture picker searches them.
   - Star a picture with the button or **S**. Use ← → to step through pictures.
-  - **Use in the game:** pick a slot and set *Metres per repeat* (how much of the world one copy of the picture covers), then click *Use for this slot*.
-- **Slots** (right, below the picture): every slot the game knows, grouped as wall / floor / roof / ground / other.
-  - A slot with a picture shows it; click it to jump to that picture. × puts the built-in picture back. The number is metres per repeat.
-  - **New slot…** makes your own slot (e.g. `wallpaperRed`, group *wall*) from the picked picture. It then appears in the level editor's
-    building *Walls* / *Floor* / *Roof cover* menus as "(library)"; a *ground* slot appears in the *Texture* menu of areas and
-    roads/tracks/paths and in the level's *Ground*.
-- **Save** (Ctrl+S): writes `src/render/texlib.json`, copies each slot's picture into the game, and rebuilds it. A game open with `?live` reloads.
+  - **Copy ID** copies its texture ID.
+- **Save** (Ctrl+S): writes `src/render/texlib.json` (tags and stars) and rebuilds the game.
 
-## What a slot does
-- **Named like a built-in material** (`plaster`, `stone`, `cobble`, `roof`…): that material gets your picture **everywhere**, including the
-  courtyard level. The notes beside each slot say where it is used.
-- **New names** (`concrete`, `concreteFloor`, or your own) become new materials. Layout buildings use `concrete` (bunker walls and roofs)
-  and `concreteFloor` (bunker floors); until you give them a picture they use a grey stand-in.
-- Metres per repeat is read by the layout builders (roads, areas, buildings). Hand-built courtyard geometry keeps its own scale.
+## Giving a surface a picture
+In the level editor, click **🖼** beside a texture box and pick the picture (docs/level-editor.md, Buildings: *Textures*). The box then
+holds the picture's **texture ID**: its file name without `.png` (e.g. `tex1_128x128_01156a09c7b752b1_14`, `door_07`); `@3` after it
+= 3 m per repeat (default 2.5); `~r1` turns it a quarter turn to the right (`r2`, `r3`), `~m` mirrors it, both: `~r1m` (the pickers' ⟲ ⟳ ⇋ buttons write it). Save the level: the build copies the picture into the game by itself (`tools/texlib.mjs`, run before
+every build) and drops pictures no layout names any more. Duplicated and pasted shapes keep their textures, and *Paste style* /
+*Paste on every …* gives many shapes the same pictures at once.
+
+**Slots** (giving a built-in material such as `plaster` a picture everywhere) are no longer made: pick pictures per surface instead.
+Slots made before stay in `texlib.json` and keep working (today: `concrete`, the bunker walls); the page lists them on the right, and
+× drops one (Save).
+
+**Door pictures:** `MOH sorted/Doors whole` holds 85 whole doors made from the MOH door pieces (`tools/doors_whole.ps1`). The built-in
+door materials take two of them (DOOR_PICTURES in `src/world/layout/kinds.js`: plain shut doors `door_01`, the courtyard's hand-built
+doors `door_03`).
 
 ## Files
 | File | What |

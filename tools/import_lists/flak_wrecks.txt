@@ -1,0 +1,15 @@
+# pieces=1 droop=30 gone=0.15 loose=0.25 bend=28: broken up (one-mesh downloads too), the gun knocked further askew, its barrel bent down, more parts gone or loose.
+# flakpanzer_t34_destroyed: gone=0 loose=0 turret_only=1 (only the turret knocked askew, the rear deck stays, and the barrel bent; too much was
+# missing). opel_flak_destroyed: settle=1 slump=1 (the gun sunk onto the bed, not lifted off it), col.Metal_painted (the gun was near-black paint, as opel_flak)
+# (its gun's lost picture Metal004 is Metal025; its paint Metal_painted is near black in the file: the flak18 gun's grey-green with its tan dust).
+# char=0.45: about half of each picture burnt black, the paint showing (faded, sooty, rusty) between the burns, so the damage reads.
+# Burnt-out wrecks of every model with "flak" in its name (the 88 is the one whose picture was missed: pic= as in fix_textures.txt), and
+# the Spitfire (sky aircraft and the meadow's shot-down fighter: effects/aircraft.js, effects/shootdown.js). The Spitfire's download is
+# banked and diving in its file: up= / front= stand it level (directions measured from its plain import: the fin and canopy up, the propeller front).
+models/Environment/Army/anti-aircraft-gun-88-cm-flak-18.zip | flak18_destroyed | cat=army length=7.0 tris=12000 pic=TX_Flack18Gun_Dusty_BM.png burnt=1 char=0.45 pieces=1 droop=30 gone=0.15 loose=0.25 bend=28
+models/Environment/Army/flak37-aa-gun-mit-sdah52.zip | flak37_destroyed | cat=army length=4.5 tris=12000 burnt=1 char=0.45 pieces=1 droop=30 gone=0.15 loose=0.25 bend=28
+models/Environment/Army/flak-88.zip | flak88_destroyed | cat=army length=7.0 tris=12000 pic=DefaultMaterial_Base_Color.png burnt=1 char=0.45 pieces=1 droop=30 gone=0.15 loose=0.25 bend=28 settle=1 slump=1
+models/Vehicles/flakpanzer-t34r.zip | flakpanzer_t34_destroyed | cat=vehicles length=6.1 tris=12000 burnt=1 char=0.45 pieces=1 droop=30 gone=0 loose=0 turret_only=1 bend=28
+models/Vehicles/ww2-flak-truck-based-on-opel-free.zip | opel_flak_destroyed | cat=vehicles length=6.0 tris=12000 pic.Metal004_1K_Color.jpg.001=Metal025_1K_Color.jpg col.Metal_painted=0.221,0.236,0.211 dust.Metal_painted=0.353,0.322,0.275,0.13 burnt=1 char=0.45 pieces=1 droop=30 gone=0.15 loose=0.25 bend=28 settle=1 slump=1
+models/Vehicles/supermarine-spitfire.zip | spitfire | cat=vehicles length=11.2 tris=12000 collide=walls up=-0.518,0.817,-0.253 front=-0.499,-0.048,0.865
+models/Vehicles/supermarine-spitfire.zip | spitfire_destroyed | cat=vehicles length=11.2 tris=12000 collide=walls up=-0.518,0.817,-0.253 front=-0.499,-0.048,0.865 burnt=1 turret=2

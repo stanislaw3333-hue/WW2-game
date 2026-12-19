@@ -16,7 +16,9 @@
 //   curl / thumb { R, L }: 0 open .. 1 closed fist.   twist { R, L }: forearm roll, radians.   wrist { R, L }: hand turn [x, y, z].
 // Keys missing from a stance take the defaults above, so a stance only lists what it changes.
 
-const k98Carry = { gun: { pos: [0, 1.07, 0.2], rot: [0.45, 0.65, 0] }, bones: { Head: [0.02, 0, 0] } };
+// (the support hand on the forend where the aim holds it, 14 cm back, and the rifle 8 cm higher: on the far grip point the left arm
+// locked straight 10 cm short of it)
+const k98Carry = { gun: { pos: [0.04, 1.15, 0.2], rot: [0.45, 0.65, 0] }, hands: { L: { gun: [0.034, -0.057, 0.16] } }, bones: { Head: [0.02, 0, 0] } };
 const k98Aim = {
   gun: { pos: [-0.085, 1.5, 0.25], rot: [0, 0.05, 0] },
   poles: { R: [-0.45, 0.85, -0.3], L: [0.5, 0.85, 0.1] },   // trigger elbow low and back, support elbow low and out
@@ -33,29 +35,35 @@ const NADE_GUN = {
 export const STANCES = {
   k98: {
     carry: k98Carry,
-    // the support hand holds the forend 9 cm behind the player's grip point (the soldier's arms are shorter), palm rolled under it
-    aim: { ...k98Aim, hands: { L: { gun: [0.034, -0.057, 0.21] } }, twist: { L: 0.8 } },
-    // reload: rifle tipped up across the chest, right hand on the bolt knob (follows the bolt back and forward)
-    reload: { gun: { pos: [0.02, 1.12, 0.3], rot: [0.15, 0.45, -0.35] }, hands: { R: { bolt: [-0.052, -0.009, 0.125] } }, bones: { Head: [0.35, 0.1, 0] } },
+    // the rifle held out with the butt in the shoulder: shoulders bladed (turned to his right, the right shoulder back), the head turned
+    // back to look down the sights; the support hand holds the forend 14 cm behind the player's grip point (the soldier's arms are
+    // shorter), palm rolled under it
+    aim: { ...k98Aim, gun: { pos: [-0.085, 1.5, 0.36], rot: [0, 0.05, 0] }, bones: { Spine1: [0.04, -0.45, 0], Head: [0.1, 0.45, -0.1] },
+      hands: { L: { gun: [0.034, -0.057, 0.16] } }, twist: { L: 0.8 } },
+    // reload: butt at his right hip, muzzle tipped up and to his left, rolled so the bolt faces him; he looks down at it; right hand on
+    // the bolt knob (follows the bolt back and forward). (Level at the belt, as it was, it read as the carry: nothing seemed to happen)
+    reload: { gun: { pos: [-0.06, 1.05, 0.26], rot: [-0.6, 0.35, -0.6] }, hands: { R: { bolt: [-0.052, -0.009, 0.125] } }, bones: { Spine1: [0.08, 0.1, 0], Head: [0.45, 0.15, 0] } },
     // stripper clip: right hand pushes down on the top of the open receiver
-    reloadClip: { gun: { pos: [0.02, 1.12, 0.3], rot: [0.15, 0.45, -0.35] }, hands: { R: { gun: [0, 0.07, 0.1] } }, curl: { R: 0.4 }, bones: { Head: [0.35, 0.1, 0] } },
+    reloadClip: { gun: { pos: [-0.06, 1.05, 0.26], rot: [-0.6, 0.35, -0.6] }, hands: { R: { gun: [0, 0.07, 0.1] } }, curl: { R: 0.4 }, bones: { Spine1: [0.08, 0.1, 0], Head: [0.45, 0.15, 0] } },
   },
   mp40: {
     // the MP40 has no stock in the shoulder: held out in front of the chest (carry and aim), not against it
-    carry: { gun: { pos: [0, 1.05, 0.3], rot: [0.45, 0.65, 0] }, bones: { Head: [0.02, 0, 0] } },
-    aim: { ...k98Aim, gun: { pos: [-0.085, 1.43, 0.31], rot: [0, 0.05, 0] } },
-    // reload: gun held up and turned so he can see the magazine well; left hand on the magazine (drops and rises with it)
-    reload: { gun: { pos: [0.02, 1.15, 0.3], rot: [0.1, 0.4, -0.3] }, hands: { L: { mag: [0, -0.24, 0.237] } }, bones: { Head: [0.35, 0.1, 0] } },
+    // (carried high and close: lower and further out the left hand fell 14 cm short of the magazine housing, the arm locked straight)
+    carry: { gun: { pos: [0.04, 1.18, 0.22], rot: [0.45, 0.65, 0] }, bones: { Head: [0.02, 0, 0] } },
+    aim: { ...k98Aim, gun: { pos: [-0.045, 1.43, 0.24], rot: [0, 0.05, 0] } },   // (closer in: further out the left arm locked straight short of the grip, worse leaning out)
+    // reload: gun held up, muzzle tipped up to his left and turned so he can see the magazine well, head down over it; left hand on the
+    // magazine (drops and rises with it)
+    reload: { gun: { pos: [0.0, 1.12, 0.3], rot: [-0.5, 0.45, -0.45] }, hands: { L: { mag: [0, -0.24, 0.237] } }, bones: { Spine1: [0.06, 0.08, 0], Head: [0.45, 0.12, 0] } },
     // cocking after the reload: the gun drawn 6 cm nearer, so his left fist reaches the cocking knob (weaponAnim.js e.workL puts it there)
-    cock: { gun: { pos: [0.02, 1.15, 0.24], rot: [0.1, 0.4, -0.3] }, bones: { Head: [0.35, 0.1, 0] } },
+    cock: { gun: { pos: [0.0, 1.12, 0.24], rot: [-0.5, 0.45, -0.45] }, bones: { Spine1: [0.06, 0.08, 0], Head: [0.45, 0.12, 0] } },
   },
   // StG 44: a stock in the shoulder, so aimed as the Kar98 (cheek on the stock, the gun a little lower: its sights sit higher
   // above the barrel); carried and reloaded as the MP40, the left hand on the magazine (drops and rises with it)
   stg44: {
-    carry: { gun: { pos: [0, 1.05, 0.28], rot: [0.45, 0.65, 0] }, bones: { Head: [0.02, 0, 0] } },
-    aim: { ...k98Aim, gun: { pos: [-0.085, 1.47, 0.32], rot: [0, 0.05, 0] } },
-    reload: { gun: { pos: [0.02, 1.15, 0.3], rot: [0.1, 0.4, -0.3] }, hands: { L: { mag: [0, -0.24, 0.22] } }, bones: { Head: [0.35, 0.1, 0] } },
-    cock: { gun: { pos: [0.02, 1.15, 0.24], rot: [0.1, 0.4, -0.3] }, bones: { Head: [0.35, 0.1, 0] } },
+    carry: { gun: { pos: [0.04, 1.18, 0.22], rot: [0.45, 0.65, 0] }, bones: { Head: [0.02, 0, 0] } },
+    aim: { ...k98Aim, gun: { pos: [-0.06, 1.47, 0.29], rot: [0, 0.05, 0] } },   // (3 cm in: the left hand reaches the grip leaning out to his right too)
+    reload: { gun: { pos: [0.0, 1.12, 0.3], rot: [-0.5, 0.45, -0.45] }, hands: { L: { mag: [0, -0.24, 0.22] } }, bones: { Spine1: [0.06, 0.08, 0], Head: [0.45, 0.12, 0] } },
+    cock: { gun: { pos: [0.0, 1.12, 0.24], rot: [-0.5, 0.45, -0.45] }, bones: { Spine1: [0.06, 0.08, 0], Head: [0.45, 0.12, 0] } },
   },
   luger: {
     // an officer's pistol, right hand only: carried low by the right thigh, muzzle down; the left hand hangs at his side. Both
@@ -75,7 +83,7 @@ export const STANCES = {
       bones: { Spine1: [0, 0.12, 0], Head: [0.06, -0.06, 0] },
     },
     // reload: pistol up in front of the chest, grip turned toward him; the left hand holds the magazine bottom (drops and rises with it)
-    reload: { gun: { pos: [-0.04, 1.16, 0.3], rot: [0.15, 0.45, 0] }, hands: { L: { mag: [0.03, -0.15, 0.0] } }, wrist: { R: [0, 0, -1.4] }, curl: { R: 1 }, bones: { Head: [0.35, 0.1, 0] } },
+    reload: { gun: { pos: [-0.04, 1.14, 0.3], rot: [-0.3, 0.45, 0] }, hands: { L: { mag: [0.03, -0.15, 0.0] } }, wrist: { R: [0, 0, -1.4] }, curl: { R: 1 }, bones: { Head: [0.45, 0.1, 0] } },
   },
   nade: {
     // Stielhandgranate throw: R = the throwing hand (holds the grenade); L keeps hold of his gun by its fore grip, low at his
@@ -98,8 +106,12 @@ STANCES.ref = {
 export const NADE_TILT = { hold: 0, wind: -0.9, throw: 0.6 };
 
 // Animations: keys are [seconds, stance name] in the soldier's own stance set (k98 / mp40 / stg44 / luger / nade); the body blends
-// smoothly from one key to the next. Times line up with the gun-part timings in enemies/weaponAnim.js and ENEMY_WEAPON
+// smoothly from one key to the next (enemies/rig.js animAt): it eases out of a held stance (two keys in a row with the same one) and
+// into the next, and goes straight on through a key it does not stop at. While a stance is held it drifts ANIM_DRIFT of the way toward
+// the next one, so he never freezes. The reload and the throw are blended in from his carry / aim stance and back out to it over
+// ANIM_BLEND s (enemies/soldiers.js currentStance), so neither starts nor ends with a jump. Times line up with the gun-part timings in enemies/weaponAnim.js and ENEMY_WEAPON
 // (reloads) and ENEMY_GRENADE holdT / windT / throwT (the throw, which releases at holdT + windT = 0.9 s).
+export const ANIM_DRIFT = 0.08, ANIM_BLEND = 0.2;
 export const ANIMS = {
   k98: {
     reload: { keys: [[0, 'carry'], [0.35, 'reload'], [0.7, 'reload'], [0.8, 'reloadClip'], [1.3, 'reloadClip'], [1.45, 'reload'], [2.15, 'reload'], [2.65, 'carry']] },
@@ -120,6 +132,9 @@ export const ANIMS = {
     throw: { keys: [[0, 'hold'], [0.45, 'hold'], [0.8, 'wind'], [0.9, 'wind'], [1.0, 'throw'], [1.25, 'throw']] },
   },
 };
+// the MG 42 and MG 34 are held, aimed and reloaded as the StG 44 (their own grips: ENEMY_GRIPS)
+STANCES.mg42 = STANCES.mg34 = STANCES.stg44;
+ANIMS.mg42 = ANIMS.mg34 = ANIMS.stg44;
 
 // walking, running, side-stepping, backing off and turning on the spot (enemies/gait.js): each foot stays planted where it was put
 // down until its turn to step, then swings in an arc to where it should land, so the steps always match his real speed and
@@ -143,21 +158,38 @@ export const ANIMS = {
 //   stand: standing, a foot steps when it is `dist` m off its spot or `turn` rad off his facing (turning on the spot), the step taking
 //     stepT s and lifting `lift` m. aim: standing and aiming, the left foot goes fwd m forward and the right back m back, both turned
 //     yaw rad (negative: toward his right, a rifleman's stance)
-//   hips: while moving the hips turn (tw, rad) and roll (sway) with the steps, the shoulders back against them; lean: bones leaned forward running
+//   hips: while moving the hips turn (tw, rad) and roll (sway) with the steps, the shoulders back against them; lean: bones leaned forward running;
+//   dropRate: see below
 export const GAIT = {
-  cadence: [[0, 1.7], [0.7, 1.9], [1.5, 2.3], [3, 3.0], [4.5, 3.3]],
-  swing: { walk: 0.45, run: 0.6 }, run: { from: 1.7, to: 2.8 }, ahead: 0.38,
-  lift: { walk: 0.04, run: 0.09, peak: { walk: 0.5, run: 0.45 } },
+  cadence: [[0, 1.87], [0.7, 2.09], [1.5, 2.53], [3, 2.9], [4.5, 3.25]],   // (x1.1 with ahead 0.5: shorter steps, hip bob 5-6 cm; running slower steps: at 3.3 / 3.63 a run looked like a quick walk)
+  swing: { walk: 0.45, run: 0.6 }, run: { from: 1.7, to: 2.8 }, ahead: 0.5,   // (0.38 left the planted foot so far behind that the leg could not reach it: it slid up to 5 cm a frame)
+ 
+  lift: { walk: 0.04, run: 0.17, peak: { walk: 0.5, run: 0.4 } },   // (run 0.09: the feet stayed low, a shuffle)
   width: { stand: 0.15, move: 0.11 }, minGap: 0.06, toeOut: 0.1, toe: { walk: 0.4, run: 0.6 },
-  reach: 0.997, crouch: { walk: 0, run: 0.01 }, heel: 0.06, toeOff: 0.1,
+  reach: 0.997, crouch: { walk: 0, run: 0.035 }, heel: 0.06, toeOff: 0.1,
   lateGap: 0.5,   // a foot left behind steps out of turn only once the other foot is this far through its own step (else both swung together: a hop)
   side: { cadence: 1.8, swing: 0.5, out: 0.24 },
   twist: { free: 1.0, aim: 0.4, backAt: 1.9 },
-  stand: { dist: 0.17, turn: 0.5, stepT: 0.3, lift: 0.035 },
+  stand: { dist: 0.17, turn: 0.35, stepT: 0.3, lift: 0.035 },
   aim: { fwd: 0.09, back: 0.07, yaw: -0.3 },
   hips: { tw: 0.08, sway: 0.03 },
-  lean: { Spine: [0.07, 0, 0], Spine1: [0.03, 0, 0], Head: [-0.07, 0, 0] },
+  kneelW: [0.03, 0.5],
+  floor: { ankle: 0.06, toe: 0.01, min: 0.005 },   // gait.js floorFeet: the lowest an ankle / toe may be over his floor (m), and the least dip it corrects   // kneeling (kneelV) over which the planted, solved legs hand over to the kneel's own leg turns (gait.js G.w)
+  dropRate: 1.2,   // m/s the hips may go down when a planted leg needs it (no more than this a frame: they used to drop up to 5 cm at once)
+  lean: { Spine: [0.15, 0, 0], Spine1: [0.06, 0, 0], Head: [-0.15, 0, 0] },
+  // stairs (gait.js, soldiers.js poseEnemy): a foot going up a tread lifts lift.up x the rise higher (the knee comes up), going down
+  // only lift.down x the drop (the treads ahead are lower: lifting it as high swung the legs round in big circles) and it comes down
+  // over downT (share of the swing), so it reaches forward and down at once; going up he leans into the climb (up: bone turns at a
+  // full flight's slope), going down he sits back a little and looks down at his feet (down); climbEase: 1/s the slope is followed with
+  // step / maxCadence: on a flight his steps quicken toward step m each (about one tread), at most maxCadence steps a second
+  stair: { lift: { up: 0.3, down: 0.06 }, downT: [0.15, 0.85], step: 0.3, maxCadence: 3.6, climbEase: 6, up: { Spine: [0.14, 0, 0], Spine1: [0.06, 0, 0], Head: [-0.12, 0, 0] }, down: { Spine: [-0.05, 0, 0], Spine1: [0.02, 0, 0], Head: [0.12, 0, 0] } },
 };
+
+// how quickly his turn, aim and the pose modifiers below follow what the AI wants (enemies/ai.js, gait.js, death.js): critically damped
+// springs, 1/s; about 90% of the way in 3.9 / value s. A move starts gently and a change of mind never jerks him (they used to start
+// at full speed: rates 7 turn, 8 aim, 7 kneel, 11 / 7 lean out / back, 6 ready, 6 hip turn)
+// yawAcc / yawMax: his turn gathers and loses speed at no more than yawAcc rad/s², and turns no faster than yawMax rad/s (ai.js)
+export const EASE = { yaw: 12.6, yawAcc: 45, yawMax: 8, aim: 14.4, kneel: 12.6, crouch: 12.6, duck: 10.8, leanOut: 19.8, leanBack: 12.6, ready: 10.8, blind: 12.6, hipYaw: 10.8, hipUp: 20, dead: 14 };   // hipUp: the hips coming back up (gait.js; they go down at GAIT.dropRate)
 
 // ---- modifiers laid over whatever stance he is in (carry, aim, reload, throw), by enemies/soldiers.js currentStance.
 // drop: metres the hips (and the gun and hands with them) go down. bones: turns as in a stance, scaled by how far in he is.
@@ -166,20 +198,53 @@ export const GAIT = {
 // kneeling on the right knee: right thigh straight down, shin flat behind; left thigh forward, shin upright
 export const KNEEL = {
   drop: 0.42,
-  bones: { LeftUpLeg: [-1.42, 0, 0], LeftLeg: [1.42, 0, 0], RightUpLeg: [-0.12, 0, 0], RightLeg: [1.62, 0, 0], RightFoot: [-0.7, 0, 0], Spine: [0.06, 0, 0] },
+  // (left thigh just above level so the front foot stands on the floor, not 4.5 cm in it; the back foot lies flat on its top: at -0.7
+  // its toes went 11 cm into the ground)
+  bones: { LeftUpLeg: [-1.52, 0, 0], LeftLeg: [1.52, 0, 0], RightUpLeg: [-0.12, 0, 0], RightLeg: [1.62, 0, 0], RightFoot: [-1.6, 0, 0], Spine: [0.06, 0, 0] },
 };
 // ducked down in cover (on top of KNEEL, scaled by how far he is from aiming): hunched forward, head down
 export const HUNCH = { bones: { Spine: [0.3, 0, 0], Spine1: [0.22, 0, 0], Head: [-0.15, 0, 0] } };
+// ducked right down behind low cover (enemies/tactics.js inCover; on top of KNEEL and HUNCH): he sits back onto his right heel (the
+// right thigh swings forward, the knee folds; the left knee comes up), hips drop m lower, and he folds further over his knees. His head
+// comes down to about 0.8 m and forward: ENEMY_TACTICS.hideKneel is what must be hidden, duckBack how far he sits back for it
+export const DUCK = {
+  drop: 0.16,
+  bones: { LeftUpLeg: [-0.33, 0, 0], LeftLeg: [0.33, 0, 0], RightUpLeg: [-0.75, 0, 0], RightLeg: [0.75, 0, 0], Spine: [0.2, 0, 0], Spine1: [0.12, 0, 0], Spine2: [0.06, 0, 0] },
+};
+// half-crouched, shooting over cover too tall to kneel behind and see over (tactics.js: cover aim 'crouch'; eye ENEMY_TACTICS.eyes.crouch):
+// hips down drop m (the knees bend to the planted feet: gait.js), leaning into the gun, head kept level on the sights
+export const CROUCH = { drop: 0.2, bones: { Spine: [0.14, 0, 0], Spine1: [0.06, 0, 0], Head: [-0.12, 0, 0] } };
+// standing on a machine gun mounted at about his waist (enemies/mgman.js: a vehicle's gun): hips down drop m, hunched forward over it so it sits
+// at his chest, head tipped back up along the sights (his hands go to its grips: soldiers.js); not while kneeling behind a low one
+// seated (enemies/flakcrew.js: the crew on a firing flak gun's seat; on top of everything): hips down drop m, thighs straight forward and
+// shins down (his hip joints seat m over the floor his feet rest on: FLAK_GUN.seat is where they go), leaning a little forward, both
+// hands held out in front of him, elbows a little bent (hands: body points after the drop; poles: where the elbows point; curl: grip).
+// His gun is put away while he sits. (Rig: hip joints 0.93 m over his floor standing, thigh 0.43 m, shin 0.42 m, ankle 0.085 m)
+export const SIT = { drop: 0.43, seat: 0.5,
+  bones: { LeftUpLeg: [-1.5, 0, 0], LeftLeg: [1.5, 0, 0], RightUpLeg: [-1.5, 0, 0], RightLeg: [1.5, 0, 0], Spine: [0.1, 0, 0], Spine1: [0.05, 0, 0], Head: [-0.12, 0, 0] },
+  hands: { R: [-0.2, 0.85, 0.45], L: [0.2, 0.85, 0.45] }, poles: { R: [-0.55, 0.55, 0.05], L: [0.55, 0.55, 0.05] }, curl: 0.55 };
+export const MG_HUNCH = { drop: 0.06, bones: { Spine: [0.3, 0, 0], Spine1: [0.2, 0, 0], Spine2: [0.08, 0, 0], Neck: [-0.12, 0, 0], Head: [-0.28, 0, 0] } };
 // leaning out to his LEFT round cover (negated for a lean to the right): upper body rolls over, gun and hands follow by `shift` m;
-// his weight goes onto that leg: the hips move `hip` m that way and down `drop` m (its knee bends, the feet stay put). out / back:
-// how fast he leans out and back (1/s)
-export const LEAN = { shift: 0.26, hip: 0.07, drop: 0.02, out: 11, back: 7, bones: { Spine: [0, 0, -0.3], Spine1: [0, 0, -0.22], Head: [0, 0, 0.26] } };
+// his weight goes onto that leg: the hips move `hip` m that way and down `drop` m (its knee bends, the feet stay put). How fast he
+// leans out and back: EASE.leanOut / leanBack
+// turn: bone turns by how far he leans either way (not mirrored): the chest turns into the gun, so the support hand still reaches its
+// grip with the gun out to his right
+export const LEAN = { shift: 0.26, hip: 0.07, drop: 0.02, turn: { Spine1: [0, -0.25, 0] }, bones: { Spine: [0, 0, -0.3], Spine1: [0, 0, -0.22], Head: [0, 0, 0.26] } };
+// blind fire over low cover (enemies/tactics.js: pinned down, he fires without looking): ducked (KNEEL + DUCK), he holds his gun up over the top,
+// his head ducked below the cover. The gun's grip goes up to height y and z forward (body space, m) whatever the gun (each one's aim
+// holds it differently), centre of the way in to his middle, turned by rot (rad; -x tips the muzzle up); the hands on it go with it
+// (within reach at these numbers: check hand-to-grip distances if you change them). bones: the duck, on top of the kneel.
+// The muzzle ends up about 1.37 m high: ENEMY_TACTICS.blindH is the height the cover must clear
+export const BLIND = { y: 1.34, z: 0.2, centre: 0.6, rot: [0, 0, 0], bones: { Spine: [0.2, 0, 0], Spine1: [0.12, 0, 0], Neck: [0.25, 0, 0], Head: [0.3, 0, 0] } };
+// blind fire round high cover (tactics.js, rated ENEMY_SKILL.from.blindSide), round its right-hand edge (he holds the gun on his right):
+// leaned out lean of the way, the gun pushed out to that side (out m), down (up m) to his chest and forward (fwd m) at arm's length,
+// canted cant rad, held in the right hand only: the left lets go and braces against the cover at body point free (x mirrored to the
+// other side). The chest leans away from the edge and the head turns away from it (bones), so only the gun and arm go out
+export const BLIND_SIDE = { lean: 0.6, out: 0.1, up: -0.25, fwd: -0.08, cant: 0.25, free: [0.12, 1.2, 0.32], freeCurl: 0.35, bones: { Spine1: [0, 0, -0.1], Spine2: [0, 0, -0.06], Neck: [0.12, 0.25, 0], Head: [0.18, 0.4, 0] } };
 // waiting behind high cover for his turn to lean out (enemies/tactics.js inCover): knees bent (drop m), shoulders a little
 // hunched, chin down, gun held at the ready
 export const READY = { drop: 0.045, bones: { Spine: [0.1, 0, 0], Spine1: [0.06, 0, 0], Head: [-0.06, 0, 0] } };
 
-// flinch when hit, by hit box class, at full strength (fades out over about a third of a second). side = +1 hit on his left, -1 right:
-// the arm and leg turns are multiplied by it. drop: hips sag (a leg hit).
 // kicking a grenade away (enemies/tactics.js): the right leg swings forward and the body leans back, weighted 0 -> 1 -> 0 over
 // ENEMY_EVADE.kickT s (peak about when the grenade leaves the boot). Bone turns in radians, added on top of the stance
 // a melee blow (enemies/melee.js, meleePhase): bone turns at full wind-up (the chest turned to his left, the gun drawn back) and at the
@@ -190,11 +255,20 @@ export const MELEE_SWING = {
 };
 export const KICK = { bones: { RightUpLeg: [-1.15, 0, 0], RightLeg: [0.25, 0, 0], RightFoot: [-0.3, 0, 0], Spine: [-0.12, 0, 0], Spine1: [-0.06, 0, 0] } };
 
+// hit reactions (enemies/soldiers.js tickHits, poseEnemy), by hit box class. Each hit plays two curves that ease in and die away,
+// so nothing snaps; hits close together add up (capped).
+//   impact: the jolt along the shot, at its fullest `impact` s after the hit (gone in about four times that). push: bone turns
+//     [forward, to his right] (rad) for a shot travelling straight along his facing / toward his right: a shot from the front throws
+//     the head and chest back, one from his left throws them to his right. tilt: his whole body leans the same way (rad).
+//     sided: turns x the hit side (+1 hit on his left, -1 his right: the hit box's bone side)
+//   pain: the hurt reaction whichever way the shot came, at its fullest `pain` s after the hit: bones; rock: his whole body tipped
+//     back (-: forward, doubling over); legBones: the hit leg buckles; drop: the hips sag (m)
 export const FLINCH = {
-  head: { bones: { Head: [-0.7, 0, 0], Neck: [-0.3, 0, 0], Spine2: [-0.12, 0, 0] }, rock: 0.25 },
-  body: { bones: { Spine: [0.32, 0, 0], Spine1: [0.25, 0, 0], Head: [0.2, 0, 0] }, rock: -0.1 },
-  arm: { sided: { Spine1: [0, 0.45, 0], Spine2: [0, 0.3, 0.12], Head: [0, -0.2, 0] }, rock: 0.05 },
-  leg: { sided: { Spine: [0, 0, 0.16] }, legBones: { UpLeg: [-0.45, 0, 0], Leg: [1.0, 0, 0] }, drop: 0.14, rock: 0 },
+  impact: 0.07, pain: 0.13,
+  head: { push: { Head: [0.6, 0.35], Neck: [0.25, 0.15], Spine2: [0.1, 0.05] }, tilt: 0.07, bones: { Head: [0.15, 0, 0] }, rock: 0.05 },
+  body: { push: { Spine: [0.14, 0.1], Spine1: [0.1, 0.08], Head: [0.1, 0.05] }, tilt: 0.08, bones: { Spine: [0.32, 0, 0], Spine1: [0.25, 0, 0], Head: [0.2, 0, 0] }, rock: -0.1 },
+  arm: { push: { Spine2: [0.05, 0.1] }, tilt: 0.03, sided: { Spine1: [0, 0.45, 0], Spine2: [0, 0.3, 0.12], Head: [0, -0.2, 0] }, rock: 0.05 },
+  leg: { push: {}, tilt: 0.02, sided: { Spine: [0, 0, 0.16] }, legBones: { UpLeg: [-0.45, 0, 0], Leg: [1.0, 0, 0] }, drop: 0.14, rock: 0 },
 };
 
 // deaths (enemies/death.js). He goes from standing to lying in one turn about `pivot` (body space, m), faster as he falls:

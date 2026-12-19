@@ -3,7 +3,7 @@
  "size": [
   2.136,
   2.907,
-  6.0
+  6
  ],
  "tris": 19297,
  "ratio": 0.35,
@@ -15,7 +15,7 @@
    "from": "Metal025_1K_Color.jpg.001"
   },
   "m1": {
-   "file": "opel_flak_m1.png",
+   "file": "tex/22750c8a2e3407af.png",
    "px": 1024,
    "alpha": true,
    "from": "tyrediffusedirty.png"
@@ -23,7 +23,7 @@
   "m2": {
    "file": "opel_flak_m2.png",
    "px": 1024,
-   "alpha": true,
+   "alpha": false,
    "from": "Untitled"
   },
   "m3": {
@@ -33,7 +33,7 @@
    "from": "flat colour"
   },
   "m4": {
-   "file": "opel_flak_m4.png",
+   "file": "tex/d9b1265bbe66bc86.png",
    "px": 1024,
    "alpha": false,
    "from": "Fabric028_1K_Color1.jpg"
@@ -41,7 +41,7 @@
   "m5": {
    "file": "opel_flak_m5.png",
    "px": 1024,
-   "alpha": true,
+   "alpha": false,
    "from": "opel_blitz_flak2.png"
   },
   "m6": {
@@ -66,40 +66,34 @@
    "file": "opel_flak_m9.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "Planks002_1K_Color2.jpg"
   },
   "m10": {
    "file": "opel_flak_m10.png",
    "px": 1024,
    "alpha": false,
-   "from": "Planks002_1K_Color2.jpg"
-  },
-  "m11": {
-   "file": "opel_flak_m11.png",
-   "px": 1024,
-   "alpha": false,
    "from": "flat colour"
   },
-  "m12": {
-   "file": "opel_flak_m12.png",
+  "m11": {
+   "file": "tex/d6fda1c12bc5c23c.png",
    "px": 1024,
    "alpha": false,
    "from": "gauge_decals.png.001"
   },
-  "m13": {
-   "file": "opel_flak_m13.png",
+  "m12": {
+   "file": "tex/9045e80f305d1f0e.png",
    "px": 128,
    "alpha": true,
    "from": "dirty_glass.png"
   },
-  "m14": {
-   "file": "opel_flak_m14.png",
+  "m13": {
+   "file": "tex/38c76d53ea1006cd.png",
    "px": 128,
    "alpha": true,
    "from": "window_dusty2.png"
   },
-  "m15": {
-   "file": "opel_flak_m15.png",
+  "m14": {
+   "file": "opel_flak_m14.png",
    "px": 1024,
    "alpha": false,
    "from": "flat colour"
@@ -111,7 +105,10 @@
  "options": {
   "cat": "vehicles",
   "length": "6.0",
-  "tris": "12000"
+  "tris": "12000",
+  "pic.Metal004_1K_Color.jpg.001": "Metal025_1K_Color.jpg",
+  "col.Metal_painted": "0.221,0.236,0.211",
+  "dust.Metal_painted": "0.353,0.322,0.275,0.13"
  },
  "thumb": true
 }

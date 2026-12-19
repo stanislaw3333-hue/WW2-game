@@ -1,0 +1,26 @@
+{
+ "name": "equipment_c",
+ "size": [
+  1.429,
+  1.288,
+  1.712
+ ],
+ "tris": 116,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "equipment_c_m0.png",
+   "px": 256,
+   "alpha": true,
+   "from": "equipment_c_D2.dds"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "equipment-c-from-fps-creator-classic.zip : source\\equipment_c.zip_x\\equipment_c.fbx",
+ "options": {
+  "cat": "army",
+  "scale": "1"
+ },
+ "thumb": true
+}

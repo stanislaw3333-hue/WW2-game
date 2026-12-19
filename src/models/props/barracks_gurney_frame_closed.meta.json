@@ -26,6 +26,7 @@
  "source": "dormitory.zip : source\\dorms.fbx",
  "options": {
   "cat": "furniture_barracks",
+  "pic.file5": "lockers_Base_color.png",
   "collide": "circles",
   "scale": "1.000000",
   "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_barracks_gurney_frame_closed.json",

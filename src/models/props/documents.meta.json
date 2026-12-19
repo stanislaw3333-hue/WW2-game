@@ -1,0 +1,27 @@
+{
+ "name": "documents",
+ "size": [
+  0.328,
+  0.012,
+  0.251
+ ],
+ "tris": 8,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "documents_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "lambert1_albedo.jpg"
+  }
+ },
+ "collide": "none",
+ "cat": "misc",
+ "source": "documents.obj",
+ "options": {
+  "scale": "1",
+  "cat": "misc",
+  "collide": "none"
+ },
+ "thumb": true
+}

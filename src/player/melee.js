@@ -27,13 +27,22 @@ function strike() {
     const dx = e.x - player.x, dz = e.z - player.z, d = Math.hypot(dx, dz);
     if (d > MELEE.reach || d >= bd) continue;
     if (Math.abs(wrap(Math.atan2(dx, dz) - Math.atan2(fx, fz))) > MELEE.cone) continue;
-    if (!clearLine(player.x, eye, player.z, e.x, 1.2, e.z)) continue;
+    if (Math.abs((e.y || 0) - player.y) > 1 || !clearLine(player.x, eye, player.z, e.x, (e.y || 0) + 1.2, e.z, 0.05)) continue;   // (not through a floor, nor a wall or shut door he stands against)
     best = e; bd = d;
   }
   if (!best) return;
   SFX.meleeHit(); gun.camKick = Math.max(gun.camKick, 0.45);
-  hitEnemy(best, 'body', ENEMY.maxHp * MELEE.dmgFrac / ENEMY.bodyMult, 0);
+  hitEnemy(best, 'body', sneakBlow(best) ? ENEMY.maxHp * 10 : ENEMY.maxHp * MELEE.dmgFrac / ENEMY.bodyMult, 0);
   S.lastShotT = S.time;
+}
+// a blow on a low-rated soldier caught unawares from behind, or in his surprised moment, kills him (MELEE.sneak)
+function sneakBlow(e) {
+  const K = MELEE.sneak;
+  if (player.crouch < K.crouch || e.sk.skill > K.maxSkill) return false;
+  const since = S.time - e.surpriseT, open = K.surpriseT * (K.maxSkill - e.sk.skill) / (K.maxSkill - 1);   // (surpriseT s at rating 1 .. 0 at maxSkill)
+  if (since >= 0 && since < open) return true;
+  if (e.alert || e.awareT > 0) return false;
+  return Math.abs(wrap(Math.atan2(player.x - e.x, player.z - e.z) - e.yaw)) > K.behind;
 }
 // the viewmodel during a swing (gun.t s in): drawn back to the left, then swung across to the right, muzzle turning right
 export function swingPose(root) {

@@ -6,10 +6,10 @@
   0.208
  ],
  "tris": 690,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "kit_helmet_m0.png",
+   "file": "tex/48b1a22ac9b424df.png",
    "px": 1024,
    "alpha": false,
    "from": "Map #9"

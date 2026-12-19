@@ -1,0 +1,11 @@
+# Models first imported with flat colours although their download has the pictures (the link was lost or named differently): baked
+# again with pic= / pic.<missing name>= (tools/import_model.py). node tools/import_batch.mjs tools/import_lists/fix_textures.txt
+models/Environment/Barracks/german-ww-ii-ammo-box.zip | ammo_box_german | cat=army length=0.75 pic=Ammo_low_Material.010_BaseColor.png !
+models/Vehicles/croatian-bf-109g.zip | bf109_g | cat=vehicles length=9.9 tris=12000 collide=walls pic=Dirty.jpg !
+models/Environment/Army/anti-aircraft-gun-88-cm-flak-18.zip | flak18 | cat=army length=7.0 tris=12000 pic=TX_Flack18Gun_Dusty_BM.png !
+models/Environment/Army/flak-88.zip | flak88 | cat=army length=7.0 tris=12000 pic=DefaultMaterial_Base_Color.png !
+models/Vehicles/ww2-german-panzer.zip | panzer_ww2 | cat=vehicles length=7.0 tris=12000 drop=floor pic=panzer_Albedo.tga.png !
+models/Environment/Street/light-pole.zip | light_pole | cat=street height=6.0 pic=Poste_teste01.png !
+models/Environment/Ruins/french-house-ww2.zip | french_house | cat=structures height=9.0 tris=20000 collide=walls pic.house_house_PBR_Diffuse=house_PBR_Diffuse.jpg pic.beams_house_PBR_Diffuse=beams_PBR_Diffuse.jpg pic.ceiling_house_PBR_Diffuse=ceiling_PBR_Diffuse.jpg pic.first_floor_house_PBR_Diffuse=first_floor_PBR_Diffuse.jpg pic.pavement_house_PBR_Diffuse=pavement_PBR_Diffuse.jpg pic.planks_house_PBR_Diffuse=planks_PBR_Diffuse.jpg pic.roof_house_PBR_Diffuse=roof_PBR_Diffuse.jpg pic.stones_house_PBR_Diffuse=stones_PBR_Diffuse.jpg pic.wood_house_PBR_Diffuse=wood_PBR_Diffuse.jpg !
+models/Environment/Mansion/old-armchair-textures-comparison.zip | armchair | cat=furniture_mansion height=1.0 pic.AI29_05_leather_diffuse3.jpg=LR1_wire_134110008_Diffuse.png pic.Chair-Low01DiffuseMap.jpg=Sotto01CompleteMap.jpg !
+models/Environment/Barracks/dormitory.zip | barracks | split cat=furniture_barracks pic.file5=lockers_Base_color.png !

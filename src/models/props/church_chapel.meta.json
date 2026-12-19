@@ -1,0 +1,27 @@
+{
+ "name": "church_chapel",
+ "size": [
+  17.144,
+  22.0,
+  9.576
+ ],
+ "tris": 900,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "church_chapel_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Texture.001"
+  }
+ },
+ "collide": "walls",
+ "cat": "structures",
+ "source": "psx-church.zip : source\\PSX Church.zip_x\\PSX Church.fbx",
+ "options": {
+  "height": "22",
+  "cat": "structures",
+  "collide": "walls"
+ },
+ "thumb": true
+}

@@ -1,0 +1,27 @@
+{
+ "name": "farm_haystack",
+ "size": [
+  1.081,
+  1,
+  0.653
+ ],
+ "tris": 206,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "farm_haystack_m0.png",
+   "px": 512,
+   "alpha": true,
+   "from": "132"
+  }
+ },
+ "collide": "circles",
+ "cat": "farm",
+ "source": "farm-haystack.zip : source\\Haystack 01.fbx",
+ "options": {
+  "height": "1",
+  "cat": "misc"
+ },
+ "thumb": true,
+ "catBy": "editor"
+}

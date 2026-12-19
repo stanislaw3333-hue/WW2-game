@@ -1,0 +1,35 @@
+{
+ "name": "flak18_destroyed",
+ "size": [
+  7.0,
+  2.613,
+  5.485
+ ],
+ "tris": 7111,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "flak18_destroyed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "TX_Flack18Gun_Dusty_BM.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "anti-aircraft-gun-88-cm-flak-18.zip : source\\SM_Flak18Gun.fbx",
+ "options": {
+  "cat": "army",
+  "length": "7.0",
+  "tris": "12000",
+  "pic": "TX_Flack18Gun_Dusty_BM.png",
+  "burnt": "1",
+  "char": "0.45",
+  "pieces": "1",
+  "droop": "30",
+  "gone": "0.15",
+  "loose": "0.25",
+  "bend": "28"
+ },
+ "thumb": true
+}

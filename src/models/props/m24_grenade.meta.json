@@ -1,0 +1,27 @@
+{
+ "name": "m24_grenade",
+ "size": [
+  0.069,
+  0.36,
+  0.069
+ ],
+ "tris": 2582,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "m24_grenade_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "m24-stielhandgranate.zip : source\\Grenade_LP.fbx",
+ "options": {
+  "cat": "weapons",
+  "height": "0.36",
+  "tris": "4000"
+ },
+ "thumb": true
+}

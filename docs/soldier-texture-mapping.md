@@ -8,8 +8,8 @@ that is laid out the same way (torso front, torso back, sleeves/grey panel, belt
 - **Visible soldier** = the baked Panzergrenadier models `PG_MODEL` (carry pose) and `PGA_MODEL` (aim pose)
   in `src/models/*.json`, drawn by `addBaked()` in `src/render/baked.js` with `bodyMats`
   (`uniform`, `helmet`, `leather`) in `src/enemies/soldiers.js`.
-- **Procedural soldier** (`SB`, `SH`, `SHM`, `SC` in `src/soldierGeo.js`) = hit boxes only.
-  `soldiers.js` sets their material to `HIT_MAT` (invisible). Editing their UVs changes nothing on screen.
+- **Hit boxes**: invisible boxes built in `soldiers.js` (`HIT_MAT`). Nothing on screen comes from them.
+  (The old procedural soldier, `src/soldierGeo.js`, was removed on 2026-12-05: nothing imported it.)
 - Each baked model has three meshes (checked in the browser, see step 2):
 
   | mesh | size | texture | role |

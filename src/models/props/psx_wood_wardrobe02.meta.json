@@ -6,10 +6,10 @@
   0.9
  ],
  "tris": 60,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "psx_wood_wardrobe02_m0.png",
+   "file": "tex/d0e1dcae6d81a813.png",
    "px": 128,
    "alpha": false,
    "from": "wood_wardrobe02_128x128.png"

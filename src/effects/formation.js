@@ -1,31 +1,27 @@
-// Distant Junkers formations (the overhead passes are effects/flyover.js): near-black aircraft cross far off, silently and slowly, on every side of
-// the map (lanes in core/config.js, measured from the level's flyCenter). FLY_GROUP.count escorted groups (a Ju 52 bomber with a Ju 87 Stuka either
+// Distant formations (the overhead passes are effects/flyover.js): near-black aircraft cross far off, silently and slowly, on every side of
+// the map (lanes in core/config.js, measured from the level's flyCenter). FLY_GROUP.count escorted groups (a Ju 52 bomber with a Spitfire either
 // side) go round the inner GROUP_LANES, starting on different sides; the singles (FLY_SINGLES) take turns on the OUTER_LANES. A flight never starts on
-// a lane another flight is using, nor where one left the sky less than FLY_SPOT.wait s ago, so no two ever meet.
+// a lane another flight is using, nor where one left the sky less than FLY_SPOT.wait s ago, so no two ever meet. During an air raid
+// (effects/raid.js) RAID.extraGroups more groups fly the inner ring and the singles come RAID.singleWait x as long apart.
 import * as THREE from 'three';
-import { DISTANT, GROUP_LANES, OUTER_LANES, FLY_SINGLES, FLY_GROUP, FLY_SPOT } from '../core/config.js';
+import { DISTANT, GROUP_LANES, OUTER_LANES, FLY_SINGLES, FLY_GROUP, FLY_SPOT, RAID } from '../core/config.js';
+import { raidOn } from './raid.js';
 import { S } from '../core/state.js';
 import { LEVEL } from '../levels/index.js';
-import { scene, mat } from '../render/renderer.js';
-import { T } from '../render/materials.js';
-import { addBaked } from '../render/baked.js';
-import JU87_MODEL from '../models/ju87.json';
-import JU52_MODEL from '../models/ju52.json';
-
-const MATS = { metal: mat(T.white, { tint: [0.05, 0.05, 0.06] }) };
-const MODELS = { stuka: JU87_MODEL, bomber: JU52_MODEL };
+import { scene } from '../render/renderer.js';
+import { addCraft } from './aircraft.js';
 
 function makeCraft(kind, back, side) {
   const g = new THREE.Group();
   g.scale.setScalar(DISTANT.scale); g.visible = false; scene.add(g);
-  addBaked(MODELS[kind], g, MATS);
+  addCraft(kind, g);   // (stuka, bomber, spitfire: effects/aircraft.js)
   return { group: g, back, side };
 }
 
 // each flight object: crafts built on the first update. lanes = the ring it flies, next = the lane it tries next, lane = the one in use now
 const groupWait = i => 3 + i * 4;
 const formations = [
-  ...Array.from({ length: FLY_GROUP.count }, (_, i) => ({ kind: 'group', lanes: GROUP_LANES, next: Math.round(i * GROUP_LANES.length / FLY_GROUP.count), crafts: null, timer: 0, wait: groupWait(i), flight: null, lane: null, minWait: 0, maxWait: 2 })),
+  ...Array.from({ length: FLY_GROUP.count + RAID.extraGroups }, (_, i) => ({ kind: 'group', lanes: GROUP_LANES, next: Math.round(i * GROUP_LANES.length / (FLY_GROUP.count + RAID.extraGroups)), crafts: null, timer: 0, wait: groupWait(i), flight: null, lane: null, minWait: 0, maxWait: 2, raid: i >= FLY_GROUP.count })),
   ...FLY_SINGLES.map((s, i) => ({ ...s, lanes: OUTER_LANES, next: i, crafts: null, timer: 0, wait: s.firstPass, flight: null, lane: null })),
 ];
 let clock = 0;           // s of play: stamps the exits
@@ -33,7 +29,7 @@ const exits = [];        // where an aircraft last left the sky: { x, z, t }
 
 function build(f) {
   f.crafts = f.kind === 'group'
-    ? [makeCraft('bomber', 0, 0), makeCraft('stuka', FLY_GROUP.back, -FLY_GROUP.sideOff), makeCraft('stuka', FLY_GROUP.back, FLY_GROUP.sideOff)]
+    ? [makeCraft('bomber', 0, 0), makeCraft('spitfire', FLY_GROUP.back, -FLY_GROUP.sideOff), makeCraft('spitfire', FLY_GROUP.back, FLY_GROUP.sideOff)]
     : [makeCraft(f.kind, 0, 0)];
 }
 
@@ -80,7 +76,8 @@ function updateOne(f, dt) {
     }
   }
   f.timer += dt;
-  if (!f.flight && f.timer >= f.wait && startFlight(f)) { f.timer = 0; f.wait = f.minWait + Math.random() * (f.maxWait - f.minWait); }
+  if (f.raid && !raidOn()) { if (!f.flight) f.timer = 0; return; }   // (a raid's extra group: only while the raid lasts)
+  if (!f.flight && f.timer >= f.wait && startFlight(f)) { f.timer = 0; f.wait = (f.minWait + Math.random() * (f.maxWait - f.minWait)) * (f.kind !== 'group' && raidOn() ? RAID.singleWait : 1); }
 }
 
 // called once per frame from effects/flyover.js; the passes run only while the game is being played

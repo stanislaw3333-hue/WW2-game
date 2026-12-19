@@ -1,0 +1,36 @@
+{
+ "name": "flak88_destroyed",
+ "size": [
+  3.087,
+  2.609,
+  7.0
+ ],
+ "tris": 11918,
+ "ratio": 0.366,
+ "mats": {
+  "m0": {
+   "file": "flak88_destroyed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "DefaultMaterial_Base_Color.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "flak-88.zip : source\\itog_model.zip_x\\itog_model.obj",
+ "options": {
+  "cat": "army",
+  "length": "7.0",
+  "tris": "12000",
+  "pic": "DefaultMaterial_Base_Color.png",
+  "burnt": "1",
+  "char": "0.45",
+  "pieces": "1",
+  "droop": "30",
+  "gone": "0.15",
+  "loose": "0.25",
+  "bend": "28",
+  "settle": "1"
+ },
+ "thumb": true
+}

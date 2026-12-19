@@ -1,0 +1,28 @@
+{
+ "name": "desk_ashtray",
+ "size": [
+  0.12,
+  0.021,
+  0.12
+ ],
+ "tris": 396,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "desk_ashtray_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "speakeasyAssetPack_ashtrayMat_BaseColor.png"
+  }
+ },
+ "collide": "none",
+ "cat": "misc",
+ "source": "ashtray-medium-low-poly.zip : source\\AshtrayGrp.fbx",
+ "options": {
+  "length": "0.12",
+  "collide": "none",
+  "cat": "misc",
+  "drop": "cigarette*"
+ },
+ "thumb": true
+}

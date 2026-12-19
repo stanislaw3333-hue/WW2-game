@@ -2,11 +2,11 @@
  "name": "polish_truck2",
  "size": [
   6.1,
-  2.661,
+  2.66,
   2.193
  ],
- "tris": 336112,
- "ratio": 0.35,
+ "tris": 19205,
+ "ratio": 0.02,
  "mats": {
   "m0": {
    "file": "polish_truck2_m0.png",
@@ -21,7 +21,7 @@
  "options": {
   "cat": "vehicles",
   "length": "6.1",
-  "tris": "12000"
+  "ratio": "0.02"
  },
  "thumb": true
 }

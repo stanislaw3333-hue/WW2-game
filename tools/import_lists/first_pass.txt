@@ -12,6 +12,7 @@ models/Vehicles/destroyed-car-from-fps-creator-classic.zip | destroyed_car | cat
 models/Vehicles/flakpanzer-iv-wirbelwind.zip | wirbelwind | cat=vehicles length=5.9 tris=12000
 models/Vehicles/flakpanzer-t34r.zip | flakpanzer_t34 | cat=vehicles length=6.1 tris=12000
 models/Vehicles/free-ww2-canopy-truck-based-on-opel.zip | opel_canopy | cat=vehicles length=6.0 tris=12000
+models/Vehicles/free-ww2-canopy-truck-based-on-opel.zip | opel_canopy_destroyed | cat=vehicles length=6.0 tris=12000 burnt=1 turret=2 dropmat=Lona_caminhao.jpg
 models/Vehicles/free-ww2-flatbed-truck-based-on-opel.zip | opel_flatbed | cat=vehicles length=6.0 tris=12000
 models/Vehicles/heinkel-he-111-b.zip | he111 | cat=vehicles length=22.6 tris=12000 collide=walls
 models/Vehicles/jagdpanzer-38t-hetzer.zip | hetzer | cat=vehicles length=6.4 tris=12000
@@ -27,11 +28,11 @@ models/Vehicles/panzer-ii-pzkpfw-ii.zip | panzer_2 | cat=vehicles length=4.8 tri
 models/Vehicles/panzerkampfwagen-v-panther.zip | panther | cat=vehicles length=8.7 tris=12000
 models/Vehicles/pzkpfw-iv.zip | panzer_4 | cat=vehicles length=7.0 tris=12000
 models/Vehicles/sdkfz-222.zip | sdkfz_222 | cat=vehicles length=4.8 tris=12000
-models/Vehicles/sdkfz-25011-with-spzb-41.zip | sdkfz_250 | cat=vehicles length=4.6 tris=12000
+models/Vehicles/sdkfz-25011-with-spzb-41.zip | sdkfz_250 | cat=vehicles length=4.6 tris=12000 drop=gun,mesh_8_2071.nr,mesh_8_2066.nr,mesh_8_2067.nr,mesh_8_2105.nr,mesh_8_2068.nr,mesh_8_2069.nr,mesh_8_2074.nr,mesh_8_1474.nr,mesh_8_1460.nr,mesh_8_1468.nr,mesh_8_1469.nr,mesh_8_1477.nr,mesh_8_2075.nr
 models/Vehicles/stug-iii-sturmi-finland.zip | stug_3 | cat=vehicles length=6.8 tris=12000
 models/Vehicles/tiger-ii-h-konigstiger.zip | tiger_2 | cat=vehicles length=10.3 tris=12000
 models/Vehicles/ww2-field-kitchen-truck-based-on-opel-free.zip | opel_kitchen | cat=vehicles length=6.0 tris=12000
-models/Vehicles/ww2-flak-truck-based-on-opel-free.zip | opel_flak | cat=vehicles length=6.0 tris=12000
+models/Vehicles/ww2-flak-truck-based-on-opel-free.zip | opel_flak | cat=vehicles length=6.0 tris=12000 pic.Metal004_1K_Color.jpg.001=Metal025_1K_Color.jpg col.Metal_painted=0.221,0.236,0.211 dust.Metal_painted=0.353,0.322,0.275,0.13
 models/Vehicles/ww2-german-panzer.zip | panzer_ww2 | cat=vehicles length=7.0 tris=12000 drop=floor
 models/Vehicles/ww2-polish-truck.zip | polish_truck2 | cat=vehicles length=6.1 tris=12000
 # ---------------------------------------------------------------- army: guns, boxes, defences

@@ -6,7 +6,7 @@
   0.844
  ],
  "tris": 488,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
    "file": "wood_bench_1_001_m0.png",
@@ -25,5 +25,8 @@
   "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_wood_bench_1_001.json",
   "at": "-3.224,0.001,-1.961"
  },
- "thumb": true
+ "thumb": true,
+ "over": {
+  "m0": "tex1_128x128_6d6973afebb91595_14"
+ }
 }

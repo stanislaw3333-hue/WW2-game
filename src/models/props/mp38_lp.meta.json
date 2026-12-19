@@ -1,0 +1,44 @@
+{
+ "name": "mp38_lp",
+ "size": [
+  0.83,
+  0.371,
+  0.087
+ ],
+ "tris": 5698,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "mp38_lp_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m1": {
+   "file": "mp38_lp_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "mp38_lp_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m3": {
+   "file": "tex/c23c48b9e58607e6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "low-poly-mp-38.zip : source\\mp-38.blend",
+ "options": {
+  "cat": "weapons",
+  "length": "0.83"
+ },
+ "thumb": true
+}

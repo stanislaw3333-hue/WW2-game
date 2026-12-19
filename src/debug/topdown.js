@@ -12,6 +12,7 @@ import { renderer, scene, worldL, resize } from '../render/renderer.js';
 import { boxes, circles } from '../core/state.js';
 import { LEVEL } from '../levels/index.js';
 import { sky } from '../world/level.js';
+import { uncullAll } from '../world/cull.js';
 
 function bounds(pad) {
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -48,6 +49,7 @@ function renderAerial(B, ppm, cut) {
   renderer.setSize(W, H, false);
   renderer.setRenderTarget(null);
   renderer.setClearColor(0x2a2e33, 1); renderer.clear();
+  uncullAll();   // the whole level, not just what is near the player (world/cull.js; the next frame culls again)
   renderer.render(scene, cam);
   const out = document.createElement('canvas'); out.width = W; out.height = H;
   out.getContext('2d').drawImage(renderer.domElement, 0, 0, W, H);

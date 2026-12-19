@@ -6,7 +6,7 @@
   12.729
  ],
  "tris": 6021,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
    "file": "ramelle_cafe_m0.png",
@@ -15,13 +15,13 @@
    "from": "BeigeStone.tga"
   },
   "m1": {
-   "file": "ramelle_cafe_m1.png",
+   "file": "tex/e878103c54e09351.png",
    "px": 16,
    "alpha": false,
    "from": "palette.tga"
   },
   "m2": {
-   "file": "ramelle_cafe_m2.png",
+   "file": "tex/acc24abaaa232bf4.png",
    "px": 1024,
    "alpha": false,
    "from": "plaster_brown.tga"

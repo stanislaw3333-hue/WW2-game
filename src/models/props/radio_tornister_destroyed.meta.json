@@ -1,0 +1,51 @@
+{
+ "name": "radio_tornister_destroyed",
+ "size": [
+  0.55,
+  0.386,
+  0.38
+ ],
+ "tris": 14881,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "radio_tornister_destroyed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "03 - Default_albedo.jpg"
+  },
+  "m1": {
+   "file": "radio_tornister_destroyed_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "radio_tornister_destroyed_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "02 - Default_albedo.jpg"
+  },
+  "m3": {
+   "file": "radio_tornister_destroyed_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "01 - Default_albedo.jpg"
+  },
+  "m4": {
+   "file": "radio_tornister_destroyed_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "08 - Default_albedo.jpg"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "tornister-e-b.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "army",
+  "length": "0.55",
+  "blast": "0.22"
+ },
+ "thumb": true
+}

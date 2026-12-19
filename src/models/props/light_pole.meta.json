@@ -12,7 +12,7 @@
    "file": "light_pole_m0.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "Poste_teste01.png"
   }
  },
  "collide": "circles",
@@ -20,7 +20,8 @@
  "source": "light-pole.zip : source\\Poste+material.zip_x\\poste_01.obj",
  "options": {
   "cat": "street",
-  "height": "6.0"
+  "height": "6.0",
+  "pic": "Poste_teste01.png"
  },
  "thumb": true
 }

@@ -1,0 +1,27 @@
+{
+ "name": "german_cap_lp",
+ "size": [
+  0.226,
+  0.153,
+  0.27
+ ],
+ "tris": 3958,
+ "ratio": 0.035,
+ "mats": {
+  "m0": {
+   "file": "german_cap_lp_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Muetze_baked_PBR_Diffuse"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "lowpoly-german-military-cap.zip : source\\Sketchfab_2023_06_07_14_36_41.blend",
+ "options": {
+  "cat": "army",
+  "length": "0.27",
+  "ratio": "0.035"
+ },
+ "thumb": true
+}

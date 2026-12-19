@@ -3,14 +3,15 @@
 // Both kinds of object are fixed pools that are recycled, like the bullet decals and debris in fx.js.
 import * as THREE from 'three';
 import { V3 } from '../core/util.js';
-import { S, player, enemies, boxes, circles } from '../core/state.js';
-import { GRENADE, HEARING } from '../core/config.js';
+import { S, player, enemies, boxes, circles, items } from '../core/state.js';
+import { GRENADE, HEARING, HEARING_MASK, BIG_BLAST } from '../core/config.js';
 import { scene, camera } from '../render/renderer.js';
 import { M, T } from '../render/materials.js';
-import { SFX } from '../audio/audio.js';
+import { SFX, heardFrom } from '../audio/audio.js';
 import { gun, addNade } from '../weapons/guns.js';
-import { hitEnemy, hurtPlayer, alertEnemy } from '../enemies/combat.js';
+import { hitEnemy, hurtPlayer, alertEnemy, staysPut, makeAware } from '../enemies/combat.js';
 import { noise, grenadeLandNoise } from '../enemies/hearing.js';
+import { clearLine } from '../enemies/sight.js';
 import { groundAt } from '../player/collide.js';
 import { spawnParts } from './fx.js';
 
@@ -45,11 +46,24 @@ export function launchGrenadeAt(p, v, fuse = GRENADE.fuse) {
   live.push(g);
 }
 
+// a grenade falling onto the top of a block or pillar with a height y1 (inside its footprint, within TOP of the top) lands on it like on
+// the ground, instead of being pushed out sideways through the side; returns true when it did
+const TOP = 0.3;
+function landOnTop(g, y1) {
+  const p = g.p, v = g.v;
+  if (y1 === undefined || v.y > 0 || p.y < y1 - TOP) return false;
+  p.y = y1 + GROUND;
+  if (!g.landed) { g.landed = true; grenadeLandNoise(g); heardFrom(p, () => SFX.grenadeDrop(Math.hypot(player.x - p.x, player.z - p.z))); }
+  v.y = -v.y * GRENADE.bounce; v.x *= 0.6; v.z *= 0.6;
+  return true;
+}
+
 // bounce off a wall rectangle (x0..x1, z0..z1) grown by the grenade's radius, through the nearest face
 function bounceBox(g, b) {
   const p = g.p, v = g.v, e = GRENADE.bounce;
-  if ((b.y1 !== undefined && p.y > b.y1) || (b.y0 !== undefined && p.y < b.y0)) return;   // a block with a height band: the grenade passes over or under it
+  if ((b.y1 !== undefined && p.y > b.y1 + RAD) || (b.y0 !== undefined && p.y < b.y0)) return;   // a block with a height band: the grenade passes over or under it
   if (p.x <= b.x0 - RAD || p.x >= b.x1 + RAD || p.z <= b.z0 - RAD || p.z >= b.z1 + RAD) return;
+  if (landOnTop(g, b.y1)) return;   // came down onto its top (a vehicle hull, a crate): it rests there
   const dl = p.x - (b.x0 - RAD), dr = b.x1 + RAD - p.x, dn = p.z - (b.z0 - RAD), df = b.z1 + RAD - p.z;
   const m = Math.min(dl, dr, dn, df);
   if (m === dl) { p.x = b.x0 - RAD; v.x = -Math.abs(v.x) * e; }
@@ -60,8 +74,10 @@ function bounceBox(g, b) {
 // bounce off a round pillar: push out along the radius and reflect the inward speed
 function bounceCircle(g, c) {
   const p = g.p, v = g.v, e = GRENADE.bounce;
+  if ((c.y1 !== undefined && p.y > c.y1 + RAD) || (c.y0 !== undefined && p.y < c.y0)) return;   // a pillar with a height (an imported model): over or under it
   const dx = p.x - c.cx, dz = p.z - c.cz, d = Math.hypot(dx, dz), min = c.r + RAD;
   if (d >= min || d < 1e-6) return;
+  if (landOnTop(g, c.y1)) return;
   const nx = dx / d, nz = dz / d;
   p.x = c.cx + nx * min; p.z = c.cz + nz * min;
   const vn = v.x * nx + v.z * nz;
@@ -78,7 +94,7 @@ export function updateGrenades(dt) {
     const floor = groundAt(g.p.x, g.p.z, g.p.y) + GROUND;   // the ground, an upper floor or stairs, a basement floor
     if (g.p.y < floor) {
       g.p.y = floor;
-      if (!g.landed) { g.landed = true; grenadeLandNoise(g); }   // the clatter as it lands: soldiers near hear where it is (HEARING.nadeLand)
+      if (!g.landed) { g.landed = true; grenadeLandNoise(g); heardFrom(g.p, () => SFX.grenadeDrop(Math.hypot(player.x - g.p.x, player.z - g.p.z))); }   // the clatter as it lands: soldiers near hear where it is (HEARING.nadeLand)
       if (g.v.y < 0) { g.v.y = -g.v.y * GRENADE.bounce; g.v.x *= 0.6; g.v.z *= 0.6; }
     }
     for (const b of boxes) bounceBox(g, b);
@@ -108,45 +124,73 @@ const FRAMES = 55, COLS = 8, ROWS = 7, FPS = 24, SPRITE_T = FRAMES / FPS;   // t
 const BALL = 1.5;                                 // fireball size in multiples of the blast radius
 const fireGeo = new THREE.PlaneGeometry(1, 1);
 const blasts = [];
-for (let i = 0; i < 3; i++) {
+for (let i = 0; i < 6; i++) {
   const tex = T.explosionSheet.clone();          // own copy per set: each one shows its own frame
   tex.repeat.set(1 / COLS, 1 / ROWS); tex.needsUpdate = true;
   const ball = new THREE.Mesh(fireGeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.1, depthWrite: false, fog: false }));
   ball.visible = false; scene.add(ball);
-  blasts.push({ ball, tex, t: -1 });
+  blasts.push({ ball, tex, t: -1, wait: 0 });
 }
 let blastI = 0;
 
-function explode(p) {
-  SFX.explode(Math.hypot(player.x - p.x, player.z - p.z));
-  startBlast(p);
-  spawnParts(p, UP, M.dust, 18, 2.8);  // dust cloud (pieces as big as before the bullet grit was made finer)
-  spawnParts(p, UP, M.chip, 12, 2.8);  // splinters and grit
-  spawnParts(p, UP, M.puff, 6, 2.8);   // dark smoke
+// a blast at p (V3): k = its radius and fireball in multiples of a grenade's (a planted bomb: ITEMS.blast, logic/items.js). From
+// BIG_BLAST.from up it is a big one: the giant explosion clip, more fireballs going off round it, and the view shaken by how near it was.
+// byPlayer false (a shot-down plane's crash, effects/shootdown.js): nothing the player did, so it alerts nobody and puts nobody on
+// edge: it only hurts those inside it
+export function explode(p, k = 1, byPlayer = true) {
+  const R = GRENADE.radius * k, big = k >= BIG_BLAST.from, dist = Math.hypot(player.x - p.x, player.z - p.z);
+  heardFrom(p, () => { if (big) SFX.bigExplosion(dist); else SFX.explode(dist); });   // from outside the player's building: muffled
+  startBlast(p, big ? Math.min(k, 2) : k);
+  if (big) for (let i = 1; i < BIG_BLAST.balls; i++) {   // more fireballs, a little after the first and round it
+    const a = Math.random() * Math.PI * 2, r = GRENADE.radius * (0.15 + Math.random() * 0.25);
+    startBlast(new V3(p.x + Math.cos(a) * r, p.y + Math.random() * 1.5, p.z + Math.sin(a) * r), 0.6 + Math.random() * 0.4, 0.12 * i + Math.random() * 0.1);
+  }
+  const n = big ? 2.5 : 1;
+  spawnParts(p, UP, M.dust, 18 * n | 0, 2.8 * (big ? 1.6 : 1));  // dust cloud (pieces as big as before the bullet grit was made finer)
+  spawnParts(p, UP, M.chip, 12 * n | 0, 2.8 * (big ? 1.6 : 1));  // splinters and grit
+  spawnParts(p, UP, M.smoke, 6 * n | 0, 2.8 * (big ? 1.6 : 1));   // dark smoke
+  // things that break when hit (logic/items.js fragile: a radio) inside the blast
+  for (const it of items) if (it.fragile && !it.away && Math.hypot(it.x - p.x, it.y + 0.3 - p.y, it.z - p.z) < R * 0.7) it.struck = true;
+  // a body (feet at y, head h m up) with a wall or a shut door between it and the blast (no clear line to his middle nor his head) takes
+  // GRENADE.walled of the damage; a big blast (a planted charge, often inside the thing it blows up) reaches through as before
+  const through = (x, y, z, h) => big || clearLine(p.x, p.y + 0.3, p.z, x, y + 0.9, z, 0.02) || clearLine(p.x, p.y + 0.3, p.z, x, y + h, z, 0.02) ? 1 : GRENADE.walled;
   // soldiers: full damage at the centre, falling off to nothing at the edge; anyone close is alerted, further out aware (HEARING.grenade)
   for (const e of enemies) {
     if (!e.alive) continue;
-    const d = Math.hypot(e.x - p.x, e.z - p.z);
-    if (d < R) hitEnemy(e, 'body', GRENADE.enemyDmg * (1 - d / R));
-    else if (d < R * 2) alertEnemy(e, false);
+    const d = Math.hypot(e.x - p.x, (e.y || 0) + 0.9 - p.y, e.z - p.z);   // to his body's centre
+    // on another floor with the floor between (no clear line from the blast to his body): it does not reach him (a soldier upstairs,
+    // stay put or not, is not hurt and so not alerted by a grenade going off below him)
+    if (d < R && Math.abs((e.y || 0) - p.y) > GRENADE.otherFloor && !clearLine(p.x, p.y + 0.3, p.z, e.x, (e.y || 0) + 0.9, e.z)) continue;
+    const k = d < R ? through(e.x, e.y || 0, e.z, 1.7) : 0;
+    if (k > 0) hitEnemy(e, 'body', GRENADE.enemyDmg * (1 - d / R) * k, 0, false, p, byPlayer);   // thrown away from the blast
+    if (d < R * HEARING_MASK.blast.r) e.deafUntil = Math.max(e.deafUntil || 0, S.time + HEARING_MASK.blast.t);   // half-deaf a while (enemies/hearing.js)
+    // further out, or behind a wall and not hurt: alerted (stay put: a blast nearby only puts him on edge)
+    if ((d >= R * HEARING_MASK.blast.r || (d < R && k === 0)) && d < R * 2 && byPlayer) { if (staysPut(e)) makeAware(e, p.x, p.z); else alertEnemy(e, false); }
   }
-  noise(p.x, p.z, HEARING.grenade, p.y + 0.5);
+  // heard through walls too (HEARING.blastWalls), a big one much further; not the player's own spot: no alerted soldier places him by it
+  if (byPlayer) noise(p.x, p.z, HEARING.grenade * (big ? HEARING.bigHear : 1), p.y + 0.5, false, 0, false, HEARING.blastWalls);
   // the player: the blast reaches the body's centre, not just the feet, and shakes the view
   if (S.state === 'play') {
     const d = Math.hypot(player.x - p.x, player.y + 0.9 - p.y, player.z - p.z);
-    if (d < R) hurtPlayer(GRENADE.playerDmg * (1 - d / R), p.x, p.z);
+    const k = d < R ? through(player.x, player.y, player.z, camera.position.y - player.y) : 0;   // (behind a wall or a shut door: GRENADE.walled)
+    if (k > 0) hurtPlayer(GRENADE.playerDmg * (1 - d / R) * k, p.x, p.z);
     if (d < R * 2) gun.camKick = Math.max(gun.camKick, 1 - d / (R * 2));
   }
+  if (big) {   // the ground shakes: full within quakeIn m, nothing past quakeOut m (player/update.js)
+    const B = BIG_BLAST, q = 1 - Math.min(1, Math.max(0, (dist - B.quakeIn) / (B.quakeOut - B.quakeIn)));
+    S.quake = Math.max(S.quake, q);
+  }
 }
-function startBlast(p) {
+function startBlast(p, k = 1, wait = 0) {
   const b = blasts[blastI++ % blasts.length];
-  b.t = 0; b.ball.visible = true;
-  b.ball.position.set(p.x, 0.6, p.z); b.ball.scale.setScalar(R * BALL);
+  b.t = 0; b.wait = wait; b.ball.visible = wait <= 0;
+  b.ball.position.set(p.x, p.y + 0.6 * k, p.z); b.ball.scale.setScalar(R * BALL * k);
 }
 // play the fireball's sprite frames (turned to face the camera) and end the blast when the sheet has run out
 function updateBlasts(dt) {
   for (const b of blasts) {
     if (b.t < 0) continue;
+    if (b.wait > 0) { b.wait -= dt; if (b.wait > 0) continue; b.ball.visible = true; }   // (a big blast's later fireballs)
     b.t += dt;
     if (b.t >= SPRITE_T) { b.t = -1; b.ball.visible = false; continue; }
     const f = Math.min(FRAMES - 1, Math.floor(b.t * FPS));

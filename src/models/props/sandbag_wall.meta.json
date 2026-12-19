@@ -3,10 +3,10 @@
  "size": [
   3.0,
   0.466,
-  0.312
+  0.311
  ],
- "tris": 53294,
- "ratio": 0.35,
+ "tris": 8052,
+ "ratio": 0.053,
  "mats": {
   "m0": {
    "file": "sandbag_wall_m0.png",
@@ -21,7 +21,7 @@
  "options": {
   "cat": "army",
   "length": "3.0",
-  "tris": "8000"
+  "ratio": "0.053"
  },
  "thumb": true
 }

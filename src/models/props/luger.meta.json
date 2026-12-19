@@ -1,0 +1,27 @@
+{
+ "name": "luger",
+ "size": [
+  0.187,
+  0.169,
+  0.22
+ ],
+ "tris": 5992,
+ "ratio": 0.476,
+ "mats": {
+  "m0": {
+   "file": "luger_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Luger_Luger_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "luger.zip : source\\2.zip_x\\2\\model.fbx",
+ "options": {
+  "cat": "weapons",
+  "length": "0.22",
+  "tris": "6000"
+ },
+ "thumb": true
+}

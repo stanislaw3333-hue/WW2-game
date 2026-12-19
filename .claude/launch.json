@@ -4,8 +4,21 @@
     {
       "name": "game",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "serve"],
+      "runtimeArgs": [
+        "run",
+        "serve"
+      ],
       "port": 8080
+    },
+    {
+      "name": "game-8081",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/serve.js",
+        "app",
+        "8081"
+      ],
+      "port": 8081
     }
   ]
 }

@@ -1,26 +1,22 @@
-// Junkers flyovers: near-black aircraft pass high overhead with a propeller sound. Two of them: the plane (FLYOVER, the
-// Ju 87 Stuka dive bomber) and the bomber (BOMBER, the Ju 52, with its own clip, first pass 20 s in). After its first pass
+// Overhead flyovers: near-black aircraft pass high overhead with a propeller sound. Three of them: the plane (FLYOVER, the
+// Ju 87 Stuka dive bomber), the bomber (BOMBER, the Ju 52, with its own clip, first pass 20 s in) and a Spitfire (FIGHTER, the Stuka's clip). After its first pass
 // each one repeats every minWait to maxWait seconds. Each pass starts from a random side of the spot the player stands on
 // and crosses it.
 import * as THREE from 'three';
-import { FLYOVER, BOMBER } from '../core/config.js';
+import { FLYOVER, BOMBER, FIGHTER } from '../core/config.js';
 import { S, player } from '../core/state.js';
-import { scene, mat } from '../render/renderer.js';
-import { T } from '../render/materials.js';
-import { addBaked } from '../render/baked.js';
+import { scene } from '../render/renderer.js';
 import { playFlyby } from '../audio/audio.js';
 import { updateFormations } from './formation.js';
+import { updateRaid, raidOn } from './raid.js';
+import { updateShootdown } from './shootdown.js';
 import { LEVEL } from '../levels/index.js';
-import JU87_MODEL from '../models/ju87.json';
-import JU52_MODEL from '../models/ju52.json';
+import { addCraft } from './aircraft.js';
 
-// the whole aircraft uses one near-black material; both flyovers share it, so the bomber is the same colour as the plane
-const MATS = { metal: mat(T.white, { tint: [0.05, 0.05, 0.06] }) };
-
-// one flyover: cfg is its config (config.js), model its baked mesh, clip its sound's key in audio.js
-function makeFlyover(cfg, clip, model) {
+// one flyover: cfg is its config (config.js), kind its aircraft (effects/aircraft.js, one near-black material for all), clip its sound's key in audio.js
+function makeFlyover(cfg, clip, kind) {
   return {
-    cfg, clip, model,
+    cfg, clip, kind,
     group: null,            // the aircraft group, built on the first update
     timer: 0,               // s since the last pass started
     wait: cfg.firstPass,    // s to wait before the next pass: the first starts firstPass s into play, later ones are random
@@ -29,8 +25,9 @@ function makeFlyover(cfg, clip, model) {
 }
 
 const FLYOVERS = [
-  makeFlyover(FLYOVER, 'planeFlyby', JU87_MODEL),    // the Ju 87 Stuka, a dive bomber
-  makeFlyover(BOMBER, 'bomberFlyby', JU52_MODEL),    // the Ju 52, the bomber
+  makeFlyover(FLYOVER, 'planeFlyby', 'stuka'),      // the Ju 87 Stuka, a dive bomber
+  makeFlyover(BOMBER, 'bomberFlyby', 'bomber'),      // the Ju 52, the bomber
+  makeFlyover(FIGHTER, 'planeFlyby', 'spitfire'),    // a Spitfire
 ];
 
 function build(f) {
@@ -38,7 +35,7 @@ function build(f) {
   f.group.scale.setScalar(f.cfg.scale);
   f.group.visible = false;
   scene.add(f.group);
-  addBaked(f.model, f.group, MATS);
+  addCraft(f.kind, f.group);
 }
 
 // starts a pass: it crosses the player's current spot, from halfLength away on one side to halfLength away on the other
@@ -70,7 +67,7 @@ function updateOne(f, dt) {
     if (fl.t >= fl.dur && fl.started && (!fl.sound || fl.sound.done())) f.flight = null;
   }
   f.timer += dt;
-  if (!f.flight && f.timer >= f.wait) {
+  if (!f.flight && f.timer >= f.wait && !raidOn()) {   // (none during an air raid: effects/raid.js flies instead)
     f.timer = 0;
     f.wait = cfg.minWait + Math.random() * (cfg.maxWait - cfg.minWait);
     startFlight(f);
@@ -87,7 +84,9 @@ export function updateFlyover(dt) {
   if (now && !armed) for (const f of FLYOVERS) { f.timer = 0; f.wait = f.cfg.firstPass; }
   armed = now;
   if (armed) for (const f of FLYOVERS) updateOne(f, dt);
+  updateRaid(dt);
   updateFormations(dt);
+  updateShootdown(dt);   // (a fighter the level's flak gun shoots down)
 }
 
 // ?test only (window.__g.over): the overhead aircraft now (timer, next wait, whether a pass is running, where the plane is)

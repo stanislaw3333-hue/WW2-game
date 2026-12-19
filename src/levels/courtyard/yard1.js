@@ -7,6 +7,7 @@ import { scene, mat } from '../../render/renderer.js';
 import { M, T } from '../../render/materials.js';
 import { worldUV, addBox, addCyl, quad, tri, wallQuad, win, addArch, addWallLamp, addLampPost, addGate } from '../../world/geo.js';
 import { R, crate, crateLong, sandbagLine } from '../../world/props.js';
+import { placeTree } from '../../world/tree.js';
 
 export function buildYard1() {
   // ground
@@ -16,21 +17,32 @@ export function buildYard1() {
     const m = new THREE.Mesh(g, M.ground); scene.add(m); shootables.push(m);
   }
   // --- north manor
-  addBox(0, 0, -23, 40, 9, 6, M.facade, { tile: 2.8 });
+  // the west part (x -20..2) is hollow: the house in layout.json (x -20..2, front wall z -20.4) is the inside, so this is only the look of the front (a 0.4 m slab)
+  // (no collision, not shootable: the house's own walls stop bullets); the east part stays solid. The door at x 0 lines up with the house's doorway.
+  // with a hole for the door (x +-0.75, up to 2.85): the real door is the layout's door s8 at z -20.4 (F opens it)
+  for (const [cx, w, y0, h] of [[-10.375, 19.25, 0, 9], [1.375, 1.25, 0, 9], [0, 1.5, 2.85, 6.15]]) addBox(cx, y0, -20.2, w, h, 0.4, M.facade, { tile: 2.8, solid: false, shoot: false });
+  addBox(11, 0, -23, 18, 9, 6, M.facade, { tile: 2.8 });
   // low plinth along the manor front, broken either side of the door so it does not hide the bottom of the door
   addBox(-10.45, 0, -19.9, 19.1, 1.0, 0.2, M.stone, { solid: false });
   addBox(10.45, 0, -19.9, 19.1, 1.0, 0.2, M.stone, { solid: false });
-  addBox(0, 4.3, -19.92, 40, 0.3, 0.16, M.stoneDark, { solid: false, shoot: false });
+  addBox(0, 6.1, -19.92, 40, 0.3, 0.16, M.stoneDark, { solid: false, shoot: false });
   quad([-20.6, 8.9, -19.3], [20.6, 8.9, -19.3], [20.6, 12.2, -23], [-20.6, 12.2, -23], M.roof, { nu: 16, nv: 2, tile: 1.6 });
   for (const cx of [-13, 9]) addBox(cx, 10, -21.6, 1.1, 3.2, 1.1, M.stone, { solid: false, shoot: false });
-  // windows are grouped by room: the upper-left room and the ground-right room are lit, the rest are dark.
-  // the ground windows either side of the door (x +-4) are left out to make room for the flags
-  for (const x of [-16, -12, -8, -4, 0, 4, 8, 12, 16]) {
-    win('S', x, -19.95, 1.3, 5.2, 7.2, (x === -16 || x === -12) ? M.winLit : M.winDark);
-    if (x !== 0 && Math.abs(x) !== 4) win('S', x, -19.95, 1.3, 1.5, 3.5, (x === 8 || x === 12) ? M.winLit : M.winDark);
+  // windows. Hollow west part: only where the house s32 behind it has its windows, 1.1 wide, over the house's 0.9 x 1.5 panes:
+  // ground floor 1.0-2.5 m (s46-s51, sill 0.9, lit; the plinth hides the bottom 1 m), upstairs 4.3-5.8 m (c9-c13, sill 1.3, x -18
+  // and -15 lit). Solid east part: two rows (the upper at the same height), the ground-right room lit; the ground window beside the
+  // door (x 4) is left out for the flag. The stone band runs above the upper row (6.1 m)
+  for (const x of [-18, -15, -12, -9, -3.5]) {
+    win('S', x, -19.95, 1.1, 1.0, 2.5, M.winLit);
+    win('S', x, -19.95, 1.1, 4.3, 5.8, x === -18 || x === -15 ? M.winLit : M.winDark);
   }
-  wallQuad('S', 0, -19.94, 1.5, 0.25, 2.85, M.door, { rot: true, vmax: 2 / 3 });   // the door is three square panels: the top third of the picture is cut off, scale unchanged (top at 2.85)
-  for (const x of [-3.2, 3.2]) wallQuad('S', x, -19.93, 0.9, 1.1, 3.2, M.flagBanner, { rot: true });   // flags hang either side of the entrance
+  for (const x of [4, 8, 12, 16]) {   // (the back, z -26, facing the meadow: the same two rows, dark)
+    win('N', x, -26.05, 1.1, 4.3, 5.8, M.winDark); win('N', x, -26.05, 1.1, 1.6, 3.3, M.winDark);
+    win('S', x, -19.95, 1.1, 4.3, 5.8, M.winDark);
+    if (x !== 4) win('S', x, -19.95, 1.1, 1.6, 3.3, (x === 8 || x === 12) ? M.winLit : M.winDark);
+  }
+  // flags hang either side of the entrance (the west one clear of the x -3.5 window)
+  for (const x of [-2.45, 2.45]) wallQuad('S', x, -19.93, 0.9, 1.1, 3.2, M.flagBanner, { rot: true });
   addBox(0, 0, -19.3, 3.2, 0.25, 1.2, M.stone, { solid: false });
   addBox(0, 2.85, -19.85, 2.6, 0.3, 0.4, M.stoneDark, { solid: false, shoot: false });   // lintel over the shortened door
   addWallLamp(-1.9, 2.75, -19.93); addWallLamp(1.9, 2.75, -19.93);
@@ -44,7 +56,7 @@ export function buildYard1() {
   addBox(23, PH, (PZ0 + PZ1) / 2, 6, 5.5 - PH, PZ1 - PZ0, M.facade, { tile: 2.1, solid: false });
   quad([19.6, 0.008, PZ1], [26.4, 0.008, PZ1], [26.4, 0.008, PZ0], [19.6, 0.008, PZ0], M.cobble, { nu: 7, nv: 4, tile: 2.5, shoot: true });
   quad([20, PH - 0.01, PZ0], [26, PH - 0.01, PZ0], [26, PH - 0.01, PZ1], [20, PH - 0.01, PZ1], M.planks, { nu: 6, nv: 3, tile: 1.6 });
-  for (const x of [21.5, 24.4]) { wallQuad('S', x, PZ0 + 0.01, 1.3, 0, 2.3, M.barnDoor); wallQuad('N', x, PZ1 - 0.01, 1.3, 0, 2.3, M.barnDoor); }
+  for (const x of [21.5, 24.4]) { wallQuad('S', x, PZ0 + 0.01, 1.3, 0, 2.3, M.stallDoor); wallQuad('N', x, PZ1 - 0.01, 1.3, 0, 2.3, M.stallDoor); }
   addBox(26.1, PH - 0.3, (PZ0 + PZ1) / 2, 0.3, 0.3, PZ1 - PZ0 + 0.6, M.planks, { solid: false, shoot: false });   // east lintel
   quad([19.4, 5.4, -20], [19.4, 5.4, 12.5], [23, 8, 12.5], [23, 8, -20], M.roof, { nu: 12, nv: 2, tile: 1.6 });
   tri([20, 5.5, 12.01], [26, 5.5, 12.01], [23, 8, 12.01], M.planks);
@@ -114,14 +126,7 @@ export function buildYard1() {
   }
 
   // --- trees
-  for (const [x, z] of [[-11, -11], [12, -11.5]]) {
-    addBox(x, 0, z, 2.6, 0.18, 2.6, M.dirt, { solid: false });
-    addCyl(x, 0, z, 0.32, 4.2, M.bark, { sides: 6, rTop: 0.2, cr: 0.36, wood: true });
-    for (let k = 0; k < 3; k++) {
-      const a = k * Math.PI / 3 + 0.3, c = Math.cos(a) * 2.8, s = Math.sin(a) * 2.8;
-      quad([x - c, 2.6, z - s], [x + c, 2.6, z + s], [x + c, 8, z + s], [x - c, 8, z - s], M.foliage, { fit: true });
-    }
-  }
+  for (const [x, z] of [[-11, -11], [12, -11.5]]) placeTree(x, z, { bed: true });   // world/tree.js (TREE in core/config.js)
 
   // --- crates
   crate(-17.8, 0, 6, 1.4); crate(-17.9, 1.4, 6.1, 1.0, 0.3); crate(-18, 0, 7.7, 1.2, 0.15); crate(-16.3, 0, 6.6, 1.0, -0.2);

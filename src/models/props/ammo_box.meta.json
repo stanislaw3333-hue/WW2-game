@@ -6,7 +6,7 @@
   0.368
  ],
  "tris": 4192,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
    "file": "ammo_box_m0.png",
@@ -28,5 +28,6 @@
   "cat": "army",
   "length": "0.7"
  },
- "thumb": true
+ "thumb": true,
+ "dark": 0.45
 }

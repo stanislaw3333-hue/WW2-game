@@ -1,0 +1,27 @@
+{
+ "name": "abandoned_furniture",
+ "size": [
+  0.526,
+  1.5,
+  2.842
+ ],
+ "tris": 812,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "abandoned_furniture_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Botiquin_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "furniture_ruins",
+ "source": "abandoned-furniture.zip : source\\All.obj",
+ "options": {
+  "cat": "furniture_ruins",
+  "height": "1.5",
+  "pic": "Botiquin_BaseColor.png"
+ },
+ "thumb": true
+}

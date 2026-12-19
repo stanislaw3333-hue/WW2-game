@@ -1,0 +1,29 @@
+{
+ "name": "mg42",
+ "size": [
+  0.178,
+  0.205,
+  1.22
+ ],
+ "tris": 7845,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "mg42_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "mg42-low_MG42-2k_BaseColor_sRGB.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "mg42.zip : source\\mg42 sketchfab.zip_x\\mg42 sketchfab\\mg42-low.fbx",
+ "options": {
+  "cat": "weapons",
+  "length": "1.22",
+  "tris": "10000",
+  "pic": "mg42-low_MG42-2k_BaseColor_sRGB.png",
+  "turn": "-90"
+ },
+ "thumb": true
+}

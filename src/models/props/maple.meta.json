@@ -1,0 +1,35 @@
+{
+ "name": "maple",
+ "size": [
+  8.818,
+  12.0,
+  8.935
+ ],
+ "tris": 6459,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "maple_m0.png",
+   "px": 512,
+   "alpha": true,
+   "from": "sugar_maple_leaf.png"
+  },
+  "m1": {
+   "file": "maple_m1.png",
+   "px": 512,
+   "alpha": false,
+   "from": "sugar_maple_bark.jpg"
+  }
+ },
+ "collide": "trunk",
+ "cat": "trees",
+ "source": "maple-tree.zip : source\\temp_export.zip.zip_x\\Users\\andrew\\temp_export_dae.obj",
+ "options": {
+  "drop": "SketchUp*",
+  "height": "12",
+  "cutout": "1",
+  "cat": "trees",
+  "collide": "trunk"
+ },
+ "thumb": true
+}

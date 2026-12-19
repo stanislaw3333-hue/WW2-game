@@ -3,6 +3,8 @@ node_modules/
 .exe-build/
 .check/
 app/game.js
+app/game.js.map
+app/assets/
 
 # Generated and delivered files
 outputs/
@@ -14,6 +16,7 @@ src/pack/
 *.zip
 
 # OS and editor noise
+__pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store

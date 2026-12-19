@@ -6,7 +6,7 @@
   0.894
  ],
  "tris": 148,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
    "file": "wood_table_3_m0.png",
@@ -25,5 +25,8 @@
   "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_wood_table_3.json",
   "at": "0.000,-0.002,1.803"
  },
- "thumb": true
+ "thumb": true,
+ "over": {
+  "m0": "tex1_64x64_0b18dc0dfecccf6c_14"
+ }
 }

@@ -1,0 +1,27 @@
+{
+ "name": "bush_round",
+ "size": [
+  1.918,
+  1.345,
+  1.588
+ ],
+ "tris": 92,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "tex/bcf7da7631a3df66.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Background_Tree_Atlas_Diffuse.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "bushes",
+ "source": "low-poly-forest-tree-pack.zip : source\\LOW POLY FOREST TREE PACK.rar_x\\FOREST_TREE_PACK\\SOURCE\\Tree_Pack.fbx",
+ "options": {
+  "keep": "Background_Tree_Atlas.010",
+  "scale": "0.6",
+  "cat": "bushes"
+ },
+ "thumb": true
+}

@@ -1,0 +1,33 @@
+{
+ "name": "old_rusted_farm_machine",
+ "size": [
+  1.082,
+  1,
+  0.675
+ ],
+ "tris": 15033,
+ "ratio": 0.034,
+ "mats": {
+  "m0": {
+   "file": "old_rusted_farm_machine_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Batteuse_800k_tex_u1_v1.jpg"
+  },
+  "m1": {
+   "file": "old_rusted_farm_machine_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Batteuse_800k_tex_u2_v1.jpg"
+  }
+ },
+ "collide": "circles",
+ "cat": "farm",
+ "source": "old-rusted-farm-machine.zip : source\\Batteuse.rar_x\\Batteuse_800k_tex.obj",
+ "options": {
+  "height": "1",
+  "ratio": "0.034"
+ },
+ "thumb": true,
+ "catBy": "editor"
+}

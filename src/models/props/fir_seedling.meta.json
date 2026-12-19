@@ -1,0 +1,28 @@
+{
+ "name": "fir_seedling",
+ "size": [
+  1.096,
+  1.223,
+  0.851
+ ],
+ "tris": 24,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "tex/bcf7da7631a3df66.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "Background_Tree_Atlas_Diffuse.png"
+  }
+ },
+ "collide": "none",
+ "cat": "bushes",
+ "source": "low-poly-forest-tree-pack.zip : source\\LOW POLY FOREST TREE PACK.rar_x\\FOREST_TREE_PACK\\SOURCE\\Tree_Pack.fbx",
+ "options": {
+  "keep": "Background_Tree_Atlas.011",
+  "scale": "0.6",
+  "cat": "bushes",
+  "collide": "none"
+ },
+ "thumb": true
+}

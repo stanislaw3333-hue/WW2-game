@@ -69,14 +69,17 @@ CAP_GAMMA = 0.45             # cap picture: albedo * sqrt(AO), raised to this (t
 TEX = {"face": (128, 128), "kit": (64, 256), "helmet": (128, 128), "cap": (128, 128)}
 # body measurements for the uniform mapping in the game (rig.js uniformUV), in the T-pose
 # collar = top of the torso at the neck edge (|x| neckX); shoulderY = top of the shoulders at |x| shoulderX: the sheet's top row
-# (shoulder straps) follows that line; topWiden spreads its upper corners (collar patches) out over the shoulders. knee = boot top for the mapping (the knee joint is 0.50).
+# (shoulder straps) follows that line; topWiden spreads its upper corners (collar patches) out over the shoulders. knee: no longer used (enemies/rig.js splits trousers and boots at the knee joint's ring of the mesh).
 BODY = {"halfW": 0.215, "halfD": 0.15, "cz": 0.03, "hem": 0.81, "belt": 1.06, "collar": 1.53, "neckX": 0.09, "shoulderX": 0.2,
         "shoulderY": 1.52, "faceDeg": 53, "sideDeg": 100, "hip": 0.90, "knee": 0.42, "handLen": 0.2,
-        "topWiden": 0, "topSide": 10, "topBack": 1.0, "topPx": 970, "topWidenFrom": 1.36}
+        "topWiden": 0, "topSide": 10, "topBack": 1.0, "topPx": 970, "topWidenFrom": 1.36, "padFront": 2.3, "padBack": 0.3}
 # above topWidenFrom (blended in up to the top line) the front picture wraps topSide degrees further back, its rows keep climbing
 # topBack m per m as the surface runs back over the flat shoulder tops, and its columns come from the distance out from the centre
 # line (topPx sheet pixels per metre): seen from above, the shoulder pads lie on top of the shoulders at about the chest's scale.
 # topWiden (0 = off) spreads the top by angle instead, which stretches the pads across the shoulder.
+# Over the shoulders (out past neckX) the front picture's rows also drop padFront m per m in front of the centre, so its top band
+# (the straps, drawn as seen from above) covers the shoulder tops from their front edge back to the ridge, and the back picture's
+# rows drop padBack m per m behind it, so its top band covers the rest (not one row smeared across them).
 # hands: the source glove is a mitt with the thumb fused in. Up to KNUCKLE metres from the wrist it rides the Hand bone only;
 # past it the fingers (index side / middle side) curl from the knuckles, blended over KNUCKLE_BLEND. No thumb weights.
 KNUCKLE, KNUCKLE_BLEND = 0.062, 0.03

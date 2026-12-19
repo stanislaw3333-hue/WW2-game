@@ -1,0 +1,27 @@
+{
+ "name": "german_cap",
+ "size": [
+  0.181,
+  0.139,
+  0.27
+ ],
+ "tris": 2041,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "german_cap_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "g_cap_a_2.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "german-cap-outdated.zip : source\\ger hat.blend",
+ "options": {
+  "cat": "army",
+  "length": "0.27",
+  "tris": "4000"
+ },
+ "thumb": true
+}

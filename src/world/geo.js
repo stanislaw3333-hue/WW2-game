@@ -47,7 +47,7 @@ export function addCyl(cx, y0, cz, r, h, material, o = {}) {
   const m = new THREE.Mesh(g, material);
   m.position.set(cx, y0 + h / 2, cz);
   (o.parent || scene).add(m);
-  if (o.solid !== false) circles.push({ cx, cz, r: o.cr || r });
+  if (o.solid !== false) circles.push({ cx, cz, r: o.cr || r, y0, y1: y0 + h });
   if (o.shoot !== false) { shootables.push(m); m.userData.wood = !!o.wood; }
   return m;
 }

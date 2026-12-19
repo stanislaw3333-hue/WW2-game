@@ -1,0 +1,27 @@
+{
+ "name": "desk_typewriter",
+ "size": [
+  0.33,
+  0.147,
+  0.307
+ ],
+ "tris": 20325,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "desk_typewriter_m0.png",
+   "px": 1024,
+   "alpha": true,
+   "from": "1930-type-typewriter-base-color-v2.png"
+  }
+ },
+ "collide": "none",
+ "cat": "misc",
+ "source": "1930s-style-typewriter-wo-branding.zip : source\\1930-type-typewriter-v2.rar_x\\1930-type-typewriter.obj",
+ "options": {
+  "length": "0.33",
+  "collide": "none",
+  "cat": "misc"
+ },
+ "thumb": true
+}

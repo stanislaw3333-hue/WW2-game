@@ -47,14 +47,16 @@ function pick(i, set, name) {
   setName = set || e.weapon; names = Object.keys(STANCES[setName]);
   si = Math.max(0, names.indexOf(name)); playing = false;
   for (const o of enemies) o.frozen = on || o === e;
-  e.alive = true; e.death = null; e.fall = 0; e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); e.mv = 0; e.flinch = 0;
-  holdGun(e); e.gait.on = false;   // gun back in his hands, legs in the stance's own pose (no planted feet)
+  e.alive = true; e.death = null; e.fall = 0; e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); e.mv = 0; e.hits = [];
+  holdGun(e); e.gait.on = false; nearLod(e);   // gun back in his hands, legs in the stance's own pose (no planted feet)
   e.posed = o => {
     const get = n => resolveStance(STANCES[setName][n], o.grips, parts(o));
     const anim = ANIMS[setName] && Object.values(ANIMS[setName])[0];
     return playing && anim ? sampleAnim(anim, playT % (anim.keys[anim.keys.length - 1][0] + 0.4), get) : get(names[si]);
   };
 }
+// a frozen soldier is posed but never LOD-checked (enemies/ai.js lodFar): show his body even if he was past the fog before
+const nearLod = e => { e.lodFar = false; e.g.traverse(o => { if (o.isSkinnedMesh) o.layers.mask = 1; }); };
 function release() { for (const o of enemies) { o.frozen = false; o.posed = null; } }
 
 // the edit helpers copy shared nested objects first, so editing one stance never changes another that shares a part
@@ -173,7 +175,8 @@ export function poseApi(i, set, name, v = 0) {
 // __g.lineup([{ i, label, type }], set, name) stands the listed soldiers in a row in the open middle of the enemy yard, facing
 // the camera, frozen in STANCES[set][name] (each in his own gun's set when set is 'gun'), with a label over each head.
 // type (optional, a SOLDIER_TYPES key) shows that soldier as another type (uniform, kit, headgear) for the picture; face
-// (optional) picks his face (index of SM.faces). __g.lineup() ends it.
+// (optional) picks his face (index of SM.faces), armband (optional, true / false) the SS armband uniform, hat (optional) his headgear.
+// __g.lineup() ends it.
 const ROW = { x: -37.2, z0: 0.5, step: -2.0, camDist: 1.35, perSoldier: 1.0, camY: 1.0, lookY: 0.92 };   // one soldier: 2.35 m away (fills a square view)   // step < 0: first soldier on the left
 let lineup = null;
 const labels = [];
@@ -211,10 +214,10 @@ export function lineupApi(list, set = 'ref', name = 'tpose') {
   list.forEach((it, k) => {
     const e = enemies[it.i];
     const saved = { i: it.i, pos: { x: e.x, z: e.z, yaw: e.yaw } };
-    if (it.type || it.face != null) saved.look = setLook(e.rig, typeLook(it.type || e.type, it.face != null ? it.face : e.face));
+    if (it.type || it.face != null || it.armband != null || it.hat) saved.look = setLook(e.rig, typeLook(it.type || e.type, it.face != null ? it.face : e.face, it.armband ?? e.armband, it.hat || (it.type && it.type !== e.type ? null : e.hat)));
     lineup.saved.push(saved);
-    Object.assign(e, { x: ROW.x, z: ROW.z0 + k * ROW.step, yaw: Math.PI / 2, alive: true, death: null, fall: 0, mv: 0, flinch: 0 });
-    e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); holdGun(e); e.gait.on = false;
+    Object.assign(e, { x: ROW.x, z: ROW.z0 + k * ROW.step, yaw: Math.PI / 2, alive: true, death: null, fall: 0, mv: 0, hits: [] });
+    e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); holdGun(e); e.gait.on = false; nearLod(e);
     const st = set === 'gun' ? e.weapon : set;
     e.posed = o => resolveStance(STANCES[st][name], o.grips, parts(o));
   });
@@ -234,7 +237,7 @@ export function actApi(k, action = 'stand', o = {}) {
   if (!lineup || !lineup.list[k]) return 'start a line-up first: __g.lineup([...])';
   const e = enemies[lineup.list[k].i];
   Object.assign(e, { posed: null, aim: 0, kneelV: 0, leanV: 0, readyV: 0, mv: 0, reloading: false, rel: 0, throwPose: null, gT: -1,
-    nadeReleased: false, death: null, fall: 0, kneelD: 0, flinch: 0, boltBack: 0, magY: 0, yaw: Math.PI / 2 + (o.yaw || 0) });
+    nadeReleased: false, death: null, fall: 0, kneelD: 0, hits: [], boltBack: 0, magY: 0, yaw: Math.PI / 2 + (o.yaw || 0) });
   e.body.rotation.set(0, 0, 0); e.body.position.set(0, 0, 0); e.flashM.visible = false; holdGun(e); e.gait.on = false;
   e.g.position.set(e.x, 0, e.z); e.g.rotation.y = e.yaw; e.g.updateWorldMatrix(false, false);
   const t = o.t;

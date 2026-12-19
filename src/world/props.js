@@ -8,6 +8,7 @@ import { circles, surfaces } from '../core/state.js';
 import SANDBAG from '../models/sandbag.json';   // three single sandbags (tools/bake_sandbag.py), long side along x, bottom at y = 0
 import { bakedGeo } from '../render/baked.js';
 import { cellChains } from './lines.js';
+import { SANDBAG_WALL } from './layout/kinds.js';
 
 export const R = rng(77);
 // crates block only up to their top (a height-banded block: bodies and grenades above it pass), with a floor on top (surfaces)
@@ -50,7 +51,7 @@ function softPath(pts) {
   }
   return out;
 }
-const BAG = 0.74, ROWS = [0, 0.27, 0.54];
+const { bag: BAG, rows: ROWS } = SANDBAG_WALL;
 export function sandbagWall(pts) {
   const line = pts.length > 2 ? softPath(pts) : pts, L = [0];
   for (let k = 1; k < line.length; k++) L.push(L[k - 1] + Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]));
@@ -72,7 +73,7 @@ export function sandbagWall(pts) {
       b.geo(bakedGeo(SANDBAG.meshes[(k + r) % 3]).clone(), x, y, z, Math.atan2(-dz, dx) + j * 0.06);
     }
   });
-  b.mesh(M.bag, { shoot: true });
+  b.mesh(M.bag, { shoot: true, free: true });
   for (let s = 0.2; s <= total - 0.2 + 1e-6; s += 0.45) { const [x, z] = at(s); circles.push({ cx: x, cz: z, r: 0.3 }); }
 }
 // a sandbag wall through sketch cells [[x, z], ...] (each the 1 m square x..x+1, z..z+1): one smoothed wall per chain of cells
@@ -84,6 +85,6 @@ export function sandbagLine(cells) {
 export function roundBale(x, z, rot) {
   const b = new Batch();
   b.geo(new THREE.CylinderGeometry(0.62, 0.62, 1.15, 10), x, 0.62, z, rot, Math.PI / 2);
-  b.mesh(M.hay, { shoot: true });
+  b.mesh(M.hay, { shoot: true, free: true });
   circles.push({ cx: x, cz: z, r: 0.66 });
 }

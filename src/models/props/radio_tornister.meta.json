@@ -1,0 +1,45 @@
+{
+ "name": "radio_tornister",
+ "size": [
+  0.55,
+  0.386,
+  0.38
+ ],
+ "tris": 13158,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "tex/3323c428aa701fee.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "03 - Default_albedo.jpg"
+  },
+  "m1": {
+   "file": "tex/bbb21bdc9bf01b1a.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "02 - Default_albedo.jpg"
+  },
+  "m2": {
+   "file": "tex/6a0875157500b63c.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "01 - Default_albedo.jpg"
+  },
+  "m3": {
+   "file": "tex/7a411e105c8b4668.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "08 - Default_albedo.jpg"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "tornister-e-b.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "army",
+  "length": "0.55"
+ },
+ "thumb": true,
+ "catBy": "editor"
+}

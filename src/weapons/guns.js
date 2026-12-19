@@ -1,8 +1,9 @@
-// Weapons: the Kar98k, MP40, Luger, grenade and StG 44 viewmodels (baked models with their own moving bolt, toggle, clip and magazine; hands and flashes),
+// Weapons: the Kar98k, MP40, Luger, grenade, StG 44, MG 42, MG 34 and ray gun (dev) viewmodels (baked models with their own moving bolt, toggle, clip and magazine; hands and flashes),
 // the weapon table, and the gun state the player update drives.
 import * as THREE from 'three';
 import { V3 } from '../core/util.js';
-import { WEAPON_DEFS, FLASH_SIZE, HAND_OFFSETS, GUN_SCALE, K98_CLIP_SEAT_Y, LUGER_TOGGLE } from '../core/config.js';
+import { S } from '../core/state.js';
+import { WEAPON_DEFS, FLASH_SIZE, HAND_OFFSETS, GUN_SCALE, K98_CLIP_SEAT_Y, LUGER_TOGGLE, WEAPON_KEYS, MG } from '../core/config.js';
 import { gunScene, gunL, mat } from '../render/renderer.js';
 import { T } from '../render/materials.js';
 import { addBaked, pivotGroup } from '../render/baked.js';
@@ -13,6 +14,11 @@ import MP40_MODEL from '../models/mp40.json';
 import NADE_MODEL from '../models/nade.json';
 import LUGER_MODEL from '../models/luger.json';   // Luger P08 body / toggle / mag (luger.zip)
 import STG44_MODEL from '../models/stg44.json';   // StG 44 body / bolt (cocking handle) / mag (stg-44.zip; one 2x2 atlas of its four texture sets)
+// MG 42 body / bolt (cocking handle) / mag (belt drum) / cover (feed cover) / bipodL, bipodR (folded legs); MG 34 the same without a drum (mg42.zip, mg34.zip).
+// The machine guns standing in the levels (world/mg.js) are built from the same models.
+import MG42_MODEL from '../models/mg42.json';
+import MG34_MODEL from '../models/mg34.json';
+import RAYGUN_MODEL from '../models/raygun.json';   // ray gun (dev weapon, raygun.zip): one body, no moving parts
 import K98_HANDS from '../models/k98_hands.json';   // first-person hands from the FPS sniper pack (tools/bake_hands.py), one bake per weapon
 import MP40_HANDS from '../models/mp40_hands.json';
 import NADE_HANDS from '../models/nade_hands.json';
@@ -72,7 +78,16 @@ export function randomizeFlash(g) {
 
 // the baked meshes of one key, e.g. partsOf(K98_MODEL, meshes, 'bolt')
 export const partsOf = (model, meshes, key) => meshes.filter((_, i) => model.meshes[i].mat === key);
-export { K98_MODEL, MP40_MODEL, LUGER_MODEL, STG44_MODEL };
+export { K98_MODEL, MP40_MODEL, LUGER_MODEL, STG44_MODEL, MG42_MODEL, MG34_MODEL };
+// an MG's belt drum in a group of its own: the model's, or for the MG 34 (none of its own) the MG 42's moved by MG.guns.mg34.drum
+export function mgDrum(parent, model, meshes, id, m) {
+  const g = new THREE.Group(); parent.add(g);
+  const own = partsOf(model, meshes, 'mag');
+  if (own.length) own.forEach(x => g.add(x));
+  else { const inner = new THREE.Group(); inner.position.fromArray(MG.guns[id].drum || [0, 0, 0]); g.add(inner); addBaked({ meshes: MG42_MODEL.meshes.filter(x => x.mat === 'mag') }, inner, { mag: m }); }
+  return g;
+}
+export const MG_MUZZLE_Z = { mg42: -0.78, mg34: -0.835 };   // the muzzle tips (tools/bake_guns.py muzzle_z)
 // the Luger toggle linkage under parent (block, front link and rear link groups, with the baked pin centres); drive it with lugerToggle
 export function lugerToggleParts(parent, meshes) {
   const P = LUGER_MODEL.pivots;
@@ -255,6 +270,35 @@ function buildGuns() {
     const [flash, flash2] = flashes(root, -0.55, 0.0);   // the muzzle tip, on the barrel's axis
     WEAPONS[4].m = { root, bolt, mag, magNew, left, right, cockHand, flash, flash2 };
   }
+
+  // ---- MG 42 and MG 34 (player/update.js kind 'mg'): carried, or on the bipod (player/mg.js: the same viewmodel, the legs stay folded in it).
+  // Reload: the feed cover ('cover', turning about its front hinge) flips up, the belt drum drops away and a full one comes up, the cover
+  // slams shut and the right hand (the Kar98's bolt fist) pulls the cocking handle ('bolt', right side) back. Right hand: the MP40's on the
+  // pistol grip; left: the Kar98's, palm up under the belt drum (HAND_OFFSETS[5], [6]).
+  for (const [wi, model, tex] of [[5, MG42_MODEL, T.mg42Gun], [6, MG34_MODEL, T.mg34Gun]]) {
+    const id = WEAPONS[wi].id;
+    const root = new THREE.Group(); gunScene.add(root); root.visible = false; root.scale.setScalar(GUN_SCALE[wi]);
+    const m = mat(tex, { ...o, side: THREE.DoubleSide, emis: 0.12 });
+    const parts = addBaked(model, root, { body: m, bolt: m, mag: m, cover: m, bipodL: m, bipodR: m });
+    const bolt = new THREE.Group(); root.add(bolt); partsOf(model, parts, 'bolt').forEach(x => bolt.add(x));
+    const cover = pivotGroup(root, partsOf(model, parts, 'cover'), model.pivots.cover);
+    const mag = mgDrum(root, model, parts, id, id === 'mg34' ? mat(T.mg42Gun, { ...o, side: THREE.DoubleSide, emis: 0.12 }) : m);
+    const magNew = mag.clone(); root.add(magNew); magNew.visible = false;
+    const left = hands(root, K98_HANDS, 'left', wi);
+    const right = hands(root, MP40_HANDS, 'right', wi);
+    const boltHand = hands(root, K98_BOLT_HANDS, 'right', wi, 'bolt');   // pulls the cocking handle on reload
+    const [flash, flash2] = flashes(root, MG_MUZZLE_Z[id], 0.0);   // the side plane shows through the jacket's holes too
+    WEAPONS[wi].m = { root, bolt, cover, mag, magNew, left, right, boltHand, flash, flash2 };
+  }
+  // ---- ray gun (dev weapon, kind 'ray'): the baked model in the Luger's right hand; no moving parts, no reload. Its flash planes never
+  // show (player/shooting.js: sparks fly from the muzzle instead), they only mark the muzzle (-0.14, tools/bake_guns.py muzzle_z)
+  {
+    const root = new THREE.Group(); gunScene.add(root); root.visible = false; root.scale.setScalar(GUN_SCALE[7]);
+    addBaked(RAYGUN_MODEL, root, { body: mat(T.raygunGun, { ...o, side: THREE.DoubleSide, emis: 0.2 }) });
+    const right = hands(root, LUGER_HANDS, 'right', 7);
+    const [flash, flash2] = flashes(root, -0.14, 0.0);
+    WEAPONS[7].m = { root, right, flash, flash2 };
+  }
   G.brass = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.05), mat(T.brass, o)); G.brass.visible = false; gunScene.add(G.brass);
   G.brassV = new V3(); G.brassLife = 0;
 }
@@ -271,3 +315,31 @@ export const gun = {
   get reserve() { return WEAPONS[this.w].reserve; }, set reserve(v) { WEAPONS[this.w].reserve = v; },
 };
 export const curW = () => WEAPONS[gun.w];
+
+// the weapon in hand at once, no switch animation (a run starting over)
+export function setWeapon(i) {
+  gun.w = gun.next = i; gun.state = 'idle'; gun.t = 0; gun.swapped = false; gun.open = false;
+  WEAPONS.forEach((x, k) => { x.m.root.visible = k === i; });
+}
+// what the player carries at the start (the level's `loadout`, levels/<id>/data.js): { weapon id: magazines }, the first one loaded,
+// the rest in reserve; the first listed is in hand. null = every weapon, full. A dev weapon (the ray gun) only with S.raygun (?raygun,
+// the level editor's Raygun box), and then it is in hand. A weapon not carried (owned false) has no rounds and
+// cannot be switched to until it is picked up from a body (player/pickup.js).
+export function applyLoadout(loadout) {
+  for (const w of WEAPONS) {
+    const n = w.dev ? (S.raygun ? 1 : 0) : loadout ? loadout[w.id] || 0 : 1;
+    w.owned = n > 0; w.dropped = false;
+    w.ammo = n > 0 ? w.mag : 0;
+    w.reserve = n <= 0 ? 0 : !loadout ? w.max : Math.min(w.max, Math.max(0, n - 1) * w.mag);
+  }
+  const first = S.raygun ? WEAPONS.findIndex(w => w.dev) : loadout ? WEAPONS.findIndex(w => w.id === Object.keys(loadout)[0]) : 0;
+  setWeapon(Math.max(0, first));
+}
+// the next weapon the player carries after index i (dir -1: before it; mouse wheel), in the weapon keys' order (WEAPON_KEYS); i itself if he has no other
+export function nextOwned(i, dir = 1) {
+  const order = Object.values(WEAPON_KEYS).map(id => WEAPONS.findIndex(w => w.id === id)).filter(j => j >= 0);
+  for (const j of WEAPONS.keys()) if (!order.includes(j)) order.push(j);   // any weapon without a key goes last
+  const at = order.indexOf(i);
+  for (let k = 1; k <= order.length; k++) { const j = order[(at + k * dir + order.length * k) % order.length]; if (WEAPONS[j].owned) return j; }
+  return i;
+}

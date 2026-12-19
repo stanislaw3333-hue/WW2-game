@@ -1,0 +1,15 @@
+{
+ "area": {
+  "Dirt": [
+   {
+    "name": "Dark dirt",
+    "f": {
+     "kind": "floor",
+     "smooth": false,
+     "mat": "tex1_128x128_8dcef610730eaf93_14"
+    }
+   }
+  ]
+ },
+ "line": {}
+}

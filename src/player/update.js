@@ -1,23 +1,32 @@
 // Per-frame player update: look, movement, weapon state machine, reload and switch animation, and the viewmodel pose.
-import { V3, clamp, lerp, sstep, inArea } from '../core/util.js';
-import { LEVEL } from '../levels/index.js';
+import { V3, clamp, lerp, sstep, springTo } from '../core/util.js';
 import { S, say, player, keys } from '../core/state.js';
-import { PLAYER, FIRE, RELOAD, GRENADE, K98_CLIP_IN_T, K98_SINGLE, AIM_PUNCH as AP, AIM_SWAY as SW, RECOIL, HAND_ACTION as HA, LUGER_TOGGLE } from '../core/config.js';
+import { PLAYER, FIRE, RELOAD, GRENADE, K98_CLIP_IN_T, K98_SINGLE, AIM_PUNCH as AP, AIM_SWAY as SW, RECOIL, HAND_ACTION as HA, LUGER_TOGGLE, RELOAD_POSE as RP, BIG_BLAST, MG, AMMO_DROP } from '../core/config.js';
 import { camera } from '../render/renderer.js';
 import { SFX } from '../audio/audio.js';
-import { G, WEAPONS, gun, curW, lugerToggle } from '../weapons/guns.js';
+import { G, WEAPONS, gun, curW, lugerToggle, nextOwned } from '../weapons/guns.js';
 import { resolve, groundAt, ceilingAt, STEP } from './collide.js';
 import { fire, startThrow } from './shooting.js';
 import { launchGrenade } from '../effects/grenade.js';
 import { Quaternion } from 'three';
 import { anchor, restHand, holdHand, swapHands } from './hands.js';
 import { startSwing, tickSwing, swingPose } from './melee.js';
+import { mgLook, mgEye, mgPlace, mgHot } from './mg.js';
+import { surfaceAt } from '../world/surface.js';
 
 // scratch for the viewmodel hands: each hand's own offset and turn at its place (it moves with the part it holds); the axes parts turn about
 const OFF = { right: new V3(), left: new V3(), boltHand: new V3(), clipHand: new V3(), cockHand: new V3() };
 const TURN = { right: new Quaternion(), left: new Quaternion(), boltHand: new Quaternion(), clipHand: new Quaternion(), cockHand: new Quaternion() };
 const AX = new V3(1, 0, 0), AZ = new V3(0, 0, 1), ka = new V3(), ca = new V3();
 const CLIP_OFF = new V3(), ROUND_AT = new V3();   // Kar98 reload: the clip fist's offset from its baked place (on the clip or a round), scratch
+// a magazine reload's tilt (RELOAD_POSE): tipped right from the start, bumped up as the magazine seats at seatT, back in the shooting
+// position before the cocking at cockT. Returns [tilt 0..1, bump 0..1]
+function reloadPose(t, seatT, cockT) {
+  const tilt = sstep(0, RP.inT, t) * (1 - sstep(seatT + 0.02, cockT - RP.backBy, t));
+  const bump = sstep(seatT - RP.bumpT[0], seatT, t) * (1 - sstep(seatT, seatT + RP.bumpT[1], t));
+  return [tilt, bump];
+}
+const leanP = { x: 0, y: 0, z: 0 };   // leaning: where the head would go, pushed out of walls (camera, below)
 // the hands of gm on one side: grip hand `side` and its action hands `keys`. With no travel on, the grip hand is drawn at its place
 // (+ OFF, turned by TURN) and the action hands are hidden; while hand a travels to hand b (u 0..1) those two are on their way, each
 // heading for its own place + OFF, turned by TURN, and the others are hidden. The caller sets OFF and TURN of every key it names, every frame.
@@ -29,11 +38,8 @@ function poseHands(gm, side, keys, a, b, u) {
   if (a && b) swapHands(gm[a], gm[b], u, OFF[a], OFF[b], TURN[a], TURN[b]);
 }
 
-// the surface under the player for his footsteps: the first of the level's `footsteps` entries that matches (default concrete)
-function stepSurface() {
-  const e = (LEVEL.footsteps || []).find(f => (f.minY === undefined || player.y >= f.minY) && inArea(f, player.x, player.z));
-  return e ? e.sound : 'concrete';
-}
+// the surface under the player for his footsteps (world/surface.js: the level's `footsteps` entries)
+const stepSurface = () => surfaceAt(player.x, player.y, player.z);
 
 function boltCycle(u) { // u 0..1 -> [rotation 0..1, pulled back 0..1]
   return [sstep(0, 0.22, u) - sstep(0.78, 1, u), sstep(0.22, 0.45, u) - sstep(0.55, 0.78, u)];
@@ -52,23 +58,29 @@ export function update(dt) {
   const pk = 1 - Math.exp(-dt * AP.snap);
   player.pitch = clamp(player.pitch + S.punchP * pk, -1.35, 1.35); player.yaw += S.punchY * pk; S.punchP *= 1 - pk; S.punchY *= 1 - pk;
   S.shake = Math.max(0, S.shake - dt / AP.shakeT);
+  S.quake = Math.max(0, S.quake - dt / BIG_BLAST.quakeT);   // a big explosion's shake fades (effects/grenade.js)
   // recoil (RECOIL, player/shooting.js): the kick lands fast, the part that does not stay settles back slower
   const rk = 1 - Math.exp(-dt * RECOIL.snap), rs = 1 - Math.exp(-dt * RECOIL.settle);
   player.pitch = clamp(player.pitch + S.recoilP * rk + S.settleP * rs, -1.35, 1.35); player.yaw += S.recoilY * rk + S.settleY * rs;
   S.recoilP *= 1 - rk; S.recoilY *= 1 - rk; S.settleP *= 1 - rs; S.settleY *= 1 - rs;
+  if (S.mg) mgLook();   // on a machine gun: the view kept within its arc (player/mg.js)
   // move
-  let mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), mz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  // (on a machine gun he does not walk, crouch or lean: his body stays behind it, where the eye is, player/mg.js)
+  let mx = S.mg ? 0 : (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), mz = S.mg ? 0 : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   const ml = Math.hypot(mx, mz); if (ml > 0) { mx /= ml; mz /= ml; }
-  const crouching = keys.KeyC || keys.ControlLeft;
-  player.crouch = lerp(player.crouch, crouching ? 1 : 0, 1 - Math.exp(-dt * 10));
-  const sprint = (keys.ShiftLeft || keys.ShiftRight) && mz > 0 && !crouching && gun.ads < 0.3;
-  const speed = (sprint ? PLAYER.sprintSpeed : PLAYER.walkSpeed) * lerp(1, 0.5, player.crouch) * lerp(1, 0.6, gun.ads);
+  const crouching = !S.mg && (keys.KeyC || keys.ControlLeft);
+  if (S.mg) mgPlace(); else player.crouch = lerp(player.crouch, crouching ? 1 : 0, 1 - Math.exp(-dt * 10));
+  const leanIn = S.mg ? 0 : (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0), LN = PLAYER.lean;   // Q left, E right (PLAYER.lean)
+  const sprint = (keys.ShiftLeft || keys.ShiftRight) && mz > 0 && !crouching && gun.ads < 0.3 && !leanIn;
+  const speed = (sprint ? PLAYER.sprintSpeed : PLAYER.walkSpeed) * lerp(1, 0.5, player.crouch) * lerp(1, 0.6, gun.ads) * lerp(1, LN.moveMult, Math.abs(player.lean))
+    * (curW().kind === 'mg' ? MG.carry.speed : 1);   // a machine gun carried is heavy
   const s = Math.sin(player.yaw), c = Math.cos(player.yaw);
   const ox = player.x, oz = player.z;
   player.x += (-s * mz + c * mx) * speed * dt; player.z += (-c * mz - s * mx) * speed * dt;
-  resolve(player);
+  if (!S.mg) resolve(player);
   const moved = Math.hypot(player.x - ox, player.z - oz) / Math.max(dt, 1e-4);
   player.move = lerp(player.move, clamp(moved / 3.3, 0, 1.6), 1 - Math.exp(-dt * 10));
+  S.sprintAgo = sprint && moved > 2 ? 0 : S.sprintAgo + dt;
   S.fatigue = clamp(S.fatigue + (sprint && moved > 2 ? SW.fatigueUp : -SW.fatigueDown) * dt, 0, 1);   // sprinting tires him: the sights sway more (AIM_SWAY)
   // height: player.y is the feet's height (there is no jump). The floor under him (groundAt: raised floors, stairs) can rise by up to STEP
   // and he walks up onto it; when it falls away by no more than STEP (down a stair) he stays on it, further and he drops
@@ -84,27 +96,38 @@ export function update(dt) {
   // weapon state
   const w = curW();
   gun.t += dt; gun.cool -= dt; gun.heat = Math.max(0, gun.heat - dt * FIRE.heatDecay); gun.boltT = Math.max(0, gun.boltT - dt);
+  // out of rounds for it (none loaded, none spare): he drops it and takes up the next weapon he carries (none other: he keeps it). Found
+  // again on a body (player/pickup.js) it is carried, but not put in his hands (w.dropped)
+  if (gun.state === 'idle' && !S.mg && w.kind !== 'grenade' && w.ammo <= 0 && w.reserve <= 0) {
+    const j = nextOwned(gun.w);
+    if (j !== gun.w) { w.owned = false; w.dropped = true; S.wantW = j; S.pickW = -1; S.pickMsg = w.name + '  dropped'; S.pickT = AMMO_DROP.msgT; }
+  }
+  if (S.pickW >= 0 && gun.state === 'idle') { S.wantW = S.pickW; S.pickW = -1; }   // a weapon just picked up (player/pickup.js)
+  if (S.wantW >= 0 && !(WEAPONS[S.wantW] && WEAPONS[S.wantW].owned)) S.wantW = -1;   // a weapon he does not carry (applyLoadout)
+  if (S.mg) S.wantW = -1;   // on a machine gun: no other weapon until he gets off
   if (S.wantW >= 0) {
     if (gun.state === 'idle' && S.wantW !== gun.w) { gun.state = 'switch'; gun.t = 0; gun.next = S.wantW; gun.swapped = false; S.wantW = -1; }
     else if (gun.state !== 'fire') S.wantW = -1;
   }
   const want = S.adsHeld && gun.state !== 'reload' && gun.state !== 'switch' && gun.state !== 'melee' && !sprint && w.kind !== 'grenade';
   gun.ads = lerp(gun.ads, want ? 1 : 0, 1 - Math.exp(-dt * 12));
+  const hot = mgHot();   // on a machine gun's bipod, overheated: it will not fire until cooled (player/mg.js)
   if ((S.firePressed || (w.auto && S.fireHeld)) && gun.state === 'idle' && gun.cool <= 0) {
-    if (w.ammo > 0) { if (w.kind === 'grenade') startThrow(); else fire(); }
+    if (hot) { if (S.firePressed) SFX.click(0, 900); }
+    else if (w.ammo > 0 || S.mg) { if (w.kind === 'grenade') startThrow(); else fire(); }   // (on a machine gun: endless rounds)
     else if (S.firePressed) { SFX.click(0, 3200); say(w.reserve > 0 ? 'PRESS R TO RELOAD' : 'OUT OF AMMO', 2.5); }   // no auto-reload: R does it
   }
   S.firePressed = false;
   // melee (V, player/melee.js): the held weapon swings across to the right; the blow lands part way through
-  if (S.meleePressed && gun.state === 'idle') startSwing();
+  if (S.meleePressed && gun.state === 'idle' && !S.mg) startSwing();
   S.meleePressed = false;
   if (gun.state === 'melee') tickSwing();
   // automatic fire sound runs while the trigger is held and the gun can actually fire
-  SFX.autoFire(w.auto && S.fireHeld && gun.state === 'idle' && w.ammo > 0, w.id);
-  let rot = 0, back = 0, cyc = 0, low = 0, mDrop = 0, mRise = 0, mSwap = false, clipOn = false, clipY = 0, thr = 0, whip = 0, tog = 0;
+  SFX.autoFire(w.auto && S.fireHeld && gun.state === 'idle' && !hot && (w.ammo > 0 || !!S.mg), w.id);
+  let rot = 0, back = 0, cyc = 0, low = 0, rTilt = 0, rBump = 0, mDrop = 0, mRise = 0, mSwap = false, clipOn = false, clipY = 0, thr = 0, whip = 0, tog = 0;
   // hands: hand key ha travels to hand key hb (hu 0..1; none when ha is ''); roundOn = a single Kar98 round under the clip fist,
   // lDown = the left hand down with the magazines, pull = the cocking knob held back, togHand = the toggle where the hand holds it, away = the hand dropping away
-  let ha = '', hb = '', hu = 0, roundOn = false, lDown = 0, pull = 0, togHand = 0, away = 0;
+  let ha = '', hb = '', hu = 0, roundOn = false, lDown = 0, pull = 0, togHand = 0, away = 0, cov = 0;
   CLIP_OFF.set(0, 0, 0);
   if (gun.state === 'switch') {
     const t = gun.t;
@@ -126,6 +149,7 @@ export function update(dt) {
     if (gun.state === 'reload') {
       const t = gun.t, p = t - dt, R = RELOAD.luger;
       if (p <= 1e-6) gun.open = w.ammo === 0;   // reloading an empty gun: the toggle stays up until it is cocked
+      [rTilt, rBump] = reloadPose(t, R.refillT, R.cockT);
       if (p < R.magT && t >= R.magT) SFX.pistolMag();
       // old magazine slides out of the grip, the left hand brings the fresh one up into it
       // timed to the clip: it drops on the out click, seats on the in click (refillT)
@@ -139,6 +163,22 @@ export function update(dt) {
       ha = 'left'; hb = 'cockHand'; hu = sstep(R.refillT + 0.02, R.cockT - 0.03, t);
       togHand = t < R.cockT + 0.34 ? tog : 1;
       away = sstep(R.cockT + 0.45, R.endT - 0.05, t);
+      if (t > R.endT) gun.state = 'idle';
+    }
+  } else if (w.kind === 'ray') {
+    // the ray gun (dev weapon): no moving parts, no reload
+  } else if (w.kind === 'mg') {
+    // MG 42 / MG 34 carried (RELOAD.mg): tipped over as the autos; the feed cover flips up, the empty drum drops away with the left hand
+    // and a full one comes up and hooks on, the cover slams shut, then the right fist pulls the cocking handle back and lets it go
+    if (gun.state === 'reload') {
+      const t = gun.t, p = t - dt, R = RELOAD.mg;
+      [rTilt, rBump] = reloadPose(t, R.refillT, R.pullT[0]);
+      cov = sstep(R.coverOpen[0], R.coverOpen[1], t) * (1 - sstep(R.coverShut[0], R.coverShut[1], t));
+      mDrop = sstep(R.dropT[0], R.dropT[1], t); mRise = sstep(R.riseT[0], R.riseT[1], t); mSwap = t >= R.riseT[0];
+      if (p < R.refillT && t >= R.refillT) { const n = Math.min(w.mag - w.ammo, w.reserve); w.ammo += n; w.reserve -= n; }
+      lDown = mDrop * (1 - mRise);
+      ha = 'right'; hb = 'boltHand'; hu = sstep(R.pullT[0] - 0.24, R.pullT[0] - 0.06, t) - sstep(R.chargeT + 0.05, R.chargeT + 0.23, t);
+      pull = t < R.chargeT ? sstep(R.pullT[0], R.pullT[1], t) : 0;
       if (t > R.endT) gun.state = 'idle';
     }
   } else if (!w.auto) {
@@ -189,7 +229,7 @@ export function update(dt) {
     back = gun.boltT / 0.1;
     if (gun.state === 'reload') {
       const t = gun.t, p = t - dt, R = RELOAD[w.id];
-      low = sstep(0, 0.3, t) - sstep(R.raiseT[0], R.raiseT[1], t);
+      [rTilt, rBump] = reloadPose(t, R.refillT, R.pullT[0]);
       // magazine swap: old magazine drops out, the fresh one rises into the well, then the bolt is charged
       mDrop = sstep(R.dropT[0], R.dropT[1], t); mRise = sstep(R.riseT[0], R.riseT[1], t); mSwap = t >= R.riseT[0];   // the fresh magazine stays in until the reload ends (then the rest one is back at its place)
       if (p < R.refillT && t >= R.refillT) { const n = Math.min(w.mag - w.ammo, w.reserve); w.ammo += n; w.reserve -= n; }
@@ -206,13 +246,15 @@ export function update(dt) {
   const cw = curW(), gm = cw.m;
   gun.kick = Math.max(0, gun.kick - dt * (cw.auto ? 9 : 6.5)); gun.camKick = Math.max(0, gun.camKick - dt * 5); gun.flash -= dt;
   const k = gun.kick * gun.kick, a = gun.ads, mv = player.move * (1 - a * 0.85);
+  const hp = S.mg && cw.mount ? cw.mount : cw.hip;   // on a machine gun: the gun in front of him, not at his hip
   const bx = Math.cos(player.bob) * 0.009 * mv, by = -Math.abs(Math.sin(player.bob)) * 0.01 * mv;
   const breathe = Math.sin(S.time * 1.4) * 0.0025 * (1 - a * 0.6);
   gm.root.position.set(
-    lerp(cw.hip[0], 0, a) + bx + gun.swayX * (1 - a * 0.7) + cyc * 0.01,
-    lerp(cw.hip[1], cw.adsY, a) + by + breathe + gun.swayY * (1 - a * 0.7) - cyc * 0.018 - low * 0.05 - (sprint ? 0.03 : 0) * (1 - a),
-    lerp(cw.hip[2], cw.adsZ, a) + k * cw.kz);
-  gm.root.rotation.set(lerp(0.035, 0, a) + k * cw.kr - low * 0.25 + cyc * 0.03, lerp(cw.hipYaw, 0, a) + gun.swayX * 1.5 + low * 0.2, -cyc * 0.22 + low * 0.3 - gun.swayX * 2);
+    lerp(hp[0], 0, a) + bx + gun.swayX * (1 - a * 0.7) + cyc * 0.01,
+    lerp(hp[1], cw.adsY, a) + by + breathe + gun.swayY * (1 - a * 0.7) - cyc * 0.018 - low * 0.05 - rTilt * RP.dip + rBump * RP.bump - (sprint ? 0.03 : 0) * (1 - a),
+    lerp(hp[2], cw.adsZ, a) + k * cw.kz);
+  gm.root.rotation.set(lerp(0.035, 0, a) + k * cw.kr - low * 0.25 - rTilt * RP.pitch + rBump * RP.bumpPitch + cyc * 0.03, lerp(S.mg ? 0 : cw.hipYaw, 0, a) + gun.swayX * 1.5 + low * 0.2 + rTilt * RP.yaw,
+    -cyc * 0.22 + low * 0.3 + rTilt * RP.roll - gun.swayX * 2);
   // aim down sights: the back of the gun is lifted by adsTilt about the muzzle, so the muzzle (the flash point) stays where it is
   const tilt = -(cw.adsTilt || 0) * a;   // negative x turns the +Z (back) end up
   const fy = gm.flash.position.y, fz = gm.flash.position.z, cs = Math.cos(tilt), sn = Math.sin(tilt);
@@ -245,6 +287,20 @@ export function update(dt) {
     TURN.cockHand.setFromAxisAngle(AX, th * HA.lugerToggleTurn);
     OFF.left.set(0, 0, 0); TURN.left.identity();
     poseHands(gm, 'left', ['cockHand'], ha, hb, hu);
+  } else if (cw.kind === 'ray') {
+    OFF.right.set(0, 0, 0); TURN.right.identity();   // the ray gun: the right hand on its grip, nothing moves
+    poseHands(gm, 'right', [], '', '', 0);
+  } else if (cw.kind === 'mg') {
+    // the cocking handle back with the fist on it; the cover turned up about its front hinge; the drums down and up as the MP40's
+    // magazine, the left hand (under the drum) down and up with it
+    gm.bolt.position.z = pull * MG.pull;
+    gm.cover.rotation.x = -cov * MG.coverOpen;
+    gm.mag.position.set(-mDrop * 0.04, -mDrop * 0.35, 0); gm.mag.rotation.z = mDrop * 0.4; gm.mag.visible = !mSwap;
+    gm.magNew.visible = mSwap; gm.magNew.position.y = -0.35 + mRise * 0.35;
+    OFF.left.set(-lDown * 0.04, -lDown * 0.35, 0); TURN.left.identity();
+    poseHands(gm, 'left', [], '', '', 0);
+    OFF.right.set(0, 0, 0); TURN.right.identity(); OFF.boltHand.set(0, 0, pull * MG.pull); TURN.boltHand.identity();
+    poseHands(gm, 'right', ['boltHand'], ha, hb, hu);
   } else if (!cw.auto) {
     gm.bolt.rotation.z = rot * 1.45; gm.bolt.position.z = -0.045 + back * 0.085;
     // the bolt fist rides on the knob: carried round the bolt's axis as the handle lifts (turning part of the way with it) and back with the bolt
@@ -283,12 +339,32 @@ export function update(dt) {
   // objective cycle
 
   // camera
-  const eye = lerp(1.68, 1.05, player.crouch) + player.y + Math.abs(Math.sin(player.bob)) * 0.045 * player.move;
-  camera.position.set(player.x, eye, player.z);
+  // leaning (PLAYER.lean): out to the side on a spring, cut short by a wall that way (the head pushed out of walls as the body is)
+  const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);   // the player's right
+  const roomTo = s => {   // share of the full lean there is room for on side s (+1 right, -1 left)
+    leanP.x = player.x + rx * s * LN.dist; leanP.z = player.z + rz * s * LN.dist; leanP.y = player.y;
+    resolve(leanP);
+    return clamp(((leanP.x - player.x) * rx + (leanP.z - player.z) * rz) * s / LN.dist, 0, 1);
+  };
+  springTo(player, 'lean', 'leanVel', S.state === 'play' && leanIn ? leanIn * roomTo(leanIn) : 0, LN.ease, dt, -1, 1);
+  const side = Math.sign(player.lean), room = side ? roomTo(side) : 1;
+  if (Math.abs(player.lean) > room) { player.lean = side * room; player.leanVel = 0; }   // never into the wall
+  const la = Math.abs(player.lean);
+  const eye = lerp(1.68, 1.05, player.crouch) + player.y + Math.abs(Math.sin(player.bob)) * 0.045 * player.move - la * LN.drop;
+  camera.position.set(player.x + rx * player.lean * LN.dist, eye, player.z + rz * player.lean * LN.dist);
+  if (S.mg) mgEye(camera.position);   // on a machine gun: behind it, turning about its bipod (player/mg.js)
   const wob = S.shake * S.shake * AP.wobble;   // the wobble after a hit moves the view, so it moves where shots go too
   // the sights drift while aiming (AIM_SWAY): more when tired, hurt or walking, less crouched; it moves the view, so it moves where shots go
-  const sw = a * SW.base * (1 + SW.sprint * S.fatigue) * (1 + SW.hurt * (1 - player.hp / PLAYER.maxHp)) * (1 + SW.walk * Math.min(1, player.move)) * lerp(1, SW.crouch, player.crouch);
+  // a machine gun carried sways far more, standing (MG.carry: only crouched is it steady), and from the hip too; one on its bipod hardly at all
+  const mgC = cw.kind === 'mg' && !S.mg, aimK = mgC ? lerp(MG.carry.hipSway, 1, a) : a;
+  const sw = aimK * SW.base * (1 + SW.sprint * S.fatigue) * (1 + SW.hurt * (1 - player.hp / PLAYER.maxHp)) * (1 + SW.walk * Math.min(1, player.move)) * lerp(1, SW.crouch, player.crouch)
+    * (mgC ? lerp(MG.carry.sway, MG.carry.swayCrouch, player.crouch) : S.mg ? MG.mount.sway : 1);
   const t = S.time, swP = sw * (Math.sin(t * 1.3) + 0.6 * Math.sin(t * 0.71 + 2)) / 1.6, swY = sw * (Math.sin(t * 0.9 + 1) + 0.6 * Math.sin(t * 1.97)) / 1.6;
-  camera.rotation.set(player.pitch + gun.camKick * gun.camKick * 0.035 + wob * Math.sin(t * 9.1) + swP, player.yaw + wob * Math.sin(t * 6.7 + 1.3) + swY, Math.cos(player.bob) * 0.004 * player.move);
+  camera.rotation.set(player.pitch + gun.camKick * gun.camKick * 0.035 + wob * Math.sin(t * 9.1) + swP, player.yaw + wob * Math.sin(t * 6.7 + 1.3) + swY, Math.cos(player.bob) * 0.004 * player.move - player.lean * LN.roll);
   camera.fov = lerp(62, cw.fov, a);
+  if (S.quake > 0) {   // shaken by a big explosion: the view jolts about, fast and uneven, the eye bobs (it does not move where shots go)
+    const q = S.quake * S.quake * BIG_BLAST.quake;
+    camera.rotation.x += q * (Math.sin(t * 47) + 0.5 * Math.sin(t * 83 + 1)); camera.rotation.y += q * 0.8 * Math.sin(t * 39 + 2); camera.rotation.z += q * 0.6 * Math.sin(t * 31 + 0.5);
+    camera.position.y += q * 1.5 * Math.sin(t * 53);
+  }
 }

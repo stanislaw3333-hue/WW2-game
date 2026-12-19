@@ -5,7 +5,7 @@
 // e.workLp (the point, gun-group space, riding with the part), laid over the stance by enemies/soldiers.js currentStance.
 import { clamp, sstep } from '../core/util.js';
 import { ENEMY_WEAPON, K98_CLIP_IN_T, RELOAD, FIRE, ENEMY_GRIPS } from '../core/config.js';
-import { SFX } from '../audio/audio.js';
+import { SFX, heardFrom } from '../audio/audio.js';
 import { lugerToggle } from '../weapons/guns.js';
 
 export const MAG_RAKE = 0.707;   // Luger magazine: m it moves back (+z in the model) per m it moves down, along the raked grip
@@ -20,8 +20,8 @@ export function resetWeapon(e) {
 }
 // a point in the gun model's space (ENEMY_GRIPS, muzzle -z) -> the enemy gun group's (the model is turned round and moved 0.08 m: soldiers.js)
 const toGroup = (p, out) => { out[0] = -p[0]; out[1] = p[1]; out[2] = -p[2] + 0.08; return out; };
-// automatic weapons (MP40, StG 44): the cocking handle slides back on each round, the same magazine swap
-const isAuto = e => e.weapon === 'mp40' || e.weapon === 'stg44';
+// automatic weapons (MP40, StG 44, MG 42, MG 34): the cocking handle slides back on each round, the same magazine (belt drum) swap
+const isAuto = e => e.weapon === 'mp40' || e.weapon === 'stg44' || e.weapon === 'mg42' || e.weapon === 'mg34';
 // moves the visible gun parts: bolt (Kar98: turns and slides; MP40 / StG 44: slides) and the magazine
 function applyParts(e, rot, back, magY, magShow) {
   e.boltBack = back; e.magY = magY;   // read by poseEnemy: reload hands follow the bolt and the magazine
@@ -48,19 +48,19 @@ export function tickWeapon(e, dt, dist) {
   if (e.weapon === 'k98' && e.cyc >= 0) {
     const p = e.cyc; e.cyc += dt;
     const u = clamp((e.cyc - 0.3) / 0.85, 0, 1); [rot, back] = boltCycle(u);
-    if (p < 0.32 && e.cyc >= 0.32) SFX.ebolt(dist, e.snd);
+    if (p < 0.32 && e.cyc >= 0.32) heardFrom(e, () => SFX.ebolt(dist, e.snd));
     // the right fist goes from the grip to the bolt knob (the player's timing), rides with it through the cycle and goes back
     e.workR = sstep(0.18, 0.3, e.cyc) - sstep(1.1, 1.19, e.cyc);
     if (e.cyc > 1.2) e.cyc = -1;
   } else if (e.rel < 0 && (e.ammo <= 0 || e.wantReload)) {
     // empty (or topping up behind cover: e.wantReload, enemies/tactics.js) and the bolt cycle is over: reload (an empty Luger's toggle is up)
-    e.rel = 0; e.burstLeft = 0; e.openRel = e.ammo <= 0; e.wantReload = false; SFX.ereload(e.weapon, dist, e.snd);
+    e.rel = 0; e.burstLeft = 0; e.openRel = e.ammo <= 0; e.wantReload = false; heardFrom(e, () => SFX.ereload(e.weapon, dist, e.snd));
   }
   if (e.rel >= 0) {
     const p = e.rel, t = (e.rel += dt), W = ENEMY_WEAPON[e.weapon];
     if (e.weapon === 'k98') {
       rot = sstep(0.35, 0.5, t) - sstep(1.95, 2.1, t); back = sstep(0.5, 0.7, t) - sstep(1.75, 1.95, t);
-      if (p < K98_CLIP_IN_T && t >= K98_CLIP_IN_T) SFX.eclipIn(dist, e.snd);
+      if (p < K98_CLIP_IN_T && t >= K98_CLIP_IN_T) heardFrom(e, () => SFX.eclipIn(dist, e.snd));
       if (p < 1.35 && t >= 1.35) e.ammo = W.mag;
     } else if (e.weapon === 'luger') {
       // the player's Luger timing (RELOAD.luger): magazine out on the clip's out click, the fresh one in on the in click, then the toggle cocked
@@ -68,12 +68,12 @@ export function tickWeapon(e, dt, dist) {
       magY = -0.2 * sstep(R.magT + 0.15, R.magT + 0.45, t) + (t >= R.magT + 0.5 ? 0.2 * sstep(R.magT + 0.6, R.refillT, t) : 0);
       magHide = t >= R.magT + 0.45 && t < R.magT + 0.5 ? 1 : 0;
       if (p < R.refillT && t >= R.refillT) e.ammo = W.mag;
-      if (p < R.cockT && t >= R.cockT) SFX.epistolCock(dist, e.snd);
+      if (p < R.cockT && t >= R.cockT) heardFrom(e, () => SFX.epistolCock(dist, e.snd));
       cock = Math.max(t < R.cockT && e.openRel ? 1 : 0, sstep(R.cockT, R.cockT + 0.15, t) - sstep(R.cockT + 0.34, R.cockT + 0.42, t));
     } else {
       // the player's timing (RELOAD[weapon], on the reload sound): the old magazine drops out, the fresh one rises into the well, then
       // the left fist pulls the cocking knob back and lets go, and the bolt snaps forward
-      const R = RELOAD[e.weapon];
+      const R = RELOAD[e.weapon] || RELOAD.stg44;   // the MGs: the StG 44's timing
       magY = -0.3 * sstep(R.dropT[0], R.dropT[1], t) + (t >= R.riseT[0] ? 0.3 * sstep(R.riseT[0], R.riseT[1], t) : 0);
       magHide = t >= R.dropT[1] && t < R.riseT[0] ? 1 : 0;
       if (p < R.refillT && t >= R.refillT) e.ammo = W.mag;

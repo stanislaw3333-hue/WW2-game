@@ -1,0 +1,39 @@
+# Second pass: every courtyard-assets model not imported yet that makes a placeable prop (node tools/import_batch.mjs tools/import_lists/second_pass.txt).
+# Sizes: real overall lengths. Not imported: Effects (sparks, the explosion .blend, VDB, the .mov: effects, not props), weapons/Muzzle
+# Flashes and MuzzleFlashVFX (effects), Player/fps-animations-sniper-rifle (a first-person animation rig), Environment/House/lightbulb
+# (741,000 triangles: the built-in Hanging light bulb point instead), Army/ww2-city-scene (about 990 loose pieces: needs grouping by hand),
+# Low Poli/gewehr-43.zip and low-poly-mp-40 (1).zip (byte-for-byte copies of files below).
+# ---------------------------------------------------------------- weapons (detailed)
+models/weapons/kar98k-mauser-karabiner-98k-bolt-action-rifle.zip | kar98k | cat=weapons length=1.1 tris=8000
+models/weapons/mp40.zip | mp40 | cat=weapons length=0.83 tris=8000
+models/weapons/stg-44.zip | stg44 | cat=weapons length=0.94 tris=8000
+models/weapons/luger.zip | luger | cat=weapons length=0.22 tris=6000
+models/weapons/m24-stielhandgranate.zip | m24_grenade | cat=weapons height=0.36 tris=4000
+models/weapons/gewehr-43.zip | gewehr43 | cat=weapons length=1.13 tris=8000
+models/weapons/fg42.zip | fg42 | cat=weapons length=0.975 tris=8000
+models/weapons/fg-42-type-g-free.zip | fg42_g | cat=weapons length=0.975 tris=8000 pic=FG42_low_FG42_BaseColor.png
+models/weapons/mg34.zip | mg34 | cat=weapons length=1.22 tris=10000
+models/weapons/mg42.zip | mg42 | cat=weapons length=1.22 tris=10000 pic=mg42-low_MG42-2k_BaseColor_sRGB.png turn=-90
+models/weapons/c96-pistol.zip | c96 | cat=weapons length=0.31 tris=6000
+models/weapons/explosives-and-r-launchers-call-of-duty-2-hd.zip | cod | split cat=weapons scale=0.0095 pic.pscolor.dds=pscolor_c_4X.png pic.panzerfaust.dds=panzerfaust_c_4X.png pic.sticky_bomb_color.dds=sticky_bomb_c_4X.png pic.mkfrag.dds=mkfrag_upscayl_c_4X.png pic.brit_smoke_grenade_color.dds=brit_smoke_grenade_c_4X.png pic.stielhandgranate_color.dds=stielhandgranate_c_4X.png pic.british_grenade.dds=british_grenade_c_4X.png
+# ---------------------------------------------------------------- weapons (low poly)
+models/weapons/Low Poli/low-poly-kar98k-mauser-karabiner-98k.zip | kar98k_lp | cat=weapons length=1.1 autotex=0
+models/weapons/Low Poli/low-poly-fg42.zip | fg42_lp | cat=weapons length=0.975
+models/weapons/Low Poli/low-poly-luger-p08.zip | luger_lp | cat=weapons length=0.22
+models/weapons/Low Poli/low-poly-mauser-c96.zip | c96_lp | cat=weapons length=0.31
+models/weapons/Low Poli/low-poly-mg42.zip | mg42_lp | cat=weapons length=1.22 tris=8000
+models/weapons/Low Poli/low-poly-mp-38.zip | mp38_lp | cat=weapons length=0.83
+models/weapons/Low Poli/low-poly-mp-40.zip | mp40_lp | cat=weapons length=0.83
+models/weapons/Low Poli/low-poly-stg44.zip | stg44_lp | cat=weapons length=0.94
+models/weapons/Low Poli/low-poly-tompson.zip | thompson_lp | cat=weapons length=0.86
+models/weapons/Low Poli/low-poly-walther-p38.zip | p38_lp | cat=weapons length=0.216
+# ---------------------------------------------------------------- kit, soldiers, equipment
+models/Enemy/german-cap-outdated.zip | german_cap | cat=army length=0.27 tris=4000
+models/Enemy/lowpoly-german-military-cap.zip | german_cap_lp | cat=army length=0.27 tris=4000
+models/Enemy/ww2-german-helmet.zip | german_helmet | cat=army length=0.3 tris=4000
+models/Enemy/german-ww2-soldier.zip | german_soldier | cat=army height=1.8 tris=8000 pic=German_Black_3_fix.png
+models/Equipment/time-bomb.zip | time_bomb | cat=army length=0.45 tris=6000
+models/Environment/Army/equipment-c-from-fps-creator-classic.zip | equipment_c | cat=army scale=1
+# ---------------------------------------------------------------- furniture, sky
+models/Environment/Ruins/abandoned-furniture.zip | abandoned_furniture | cat=furniture_ruins height=1.5 pic=Botiquin_BaseColor.png
+models/Skybox/city-rooftop-night-skybox.zip | city_night_sky | cat=sky collide=none

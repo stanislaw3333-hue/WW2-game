@@ -37,8 +37,12 @@ function burst(site) {
   const cy = FLAK.burstMinY + Math.random() * (FLAK.burstMaxY - FLAK.burstMinY);
   const n = FLAK.groupMin + Math.floor(Math.random() * (FLAK.groupMax - FLAK.groupMin + 1));
   const k = Math.random() < FLAK.smallChance ? FLAK.smallScale : 1;   // some bursts are even smaller
+  burstAt(cx, cy, cz, n, k);
+}
+// n flak explosions round (x, y, z), one after another, k x the usual size and spread (also a shell bursting by a plane: effects/shootdown.js)
+export function burstAt(x, y, z, n = 1, k = 1) {
   const r = () => (Math.random() - 0.5) * 2 * FLAK.spread * k;
-  for (let i = 0; i < n; i++) items.push({ t: -i * FLAK.gap, x: cx + r(), y: cy + r() * 0.6, z: cz + r(), k, s: null });
+  for (let i = 0; i < n; i++) items.push({ t: -i * FLAK.gap, x: x + (i ? r() : 0), y: y + (i ? r() * 0.6 : 0), z: z + (i ? r() : 0), k, s: null });
 }
 
 export function updateFlak(dt) {

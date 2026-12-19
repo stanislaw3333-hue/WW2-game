@@ -43,25 +43,4 @@ for ($y = 0; $y -lt $H; $y++) {
 }
 Save-Png $src "ivy_wall_sparse.png"
 
-# camo infantry sheets: paint the regular infantry's black jackboots (soldier_sheet.png shin strip, x 20-630 knee -> sole,
-# y 708-858 round the leg) over the lower half of each trouser strip (the camo layout's shin strips in enemies/uniforms.js),
-# darkened to 0.55 so they read as black leather under the work lights
-foreach ($pair in @(@("soldier_camo.png", "soldier_camo_boots.png"), @("soldier_camo2.png", "soldier_camo2_boots.png"))) {
-  $src = [System.Drawing.Bitmap]::FromFile((Join-Path $pack $pair[0]))
-  $inf = [System.Drawing.Bitmap]::FromFile((Join-Path $pack "soldier_sheet.png"))
-  $bmp = New-Object System.Drawing.Bitmap $src.Width, $src.Height
-  $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
-  $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
-  $g.DrawImage($src, 0, 0, $src.Width, $src.Height)
-  $boot = New-Object System.Drawing.Rectangle 20, 708, 610, 150
-  $dark = New-Object System.Drawing.Imaging.ColorMatrix
-  $dark.Matrix00 = 0.55; $dark.Matrix11 = 0.55; $dark.Matrix22 = 0.55
-  $ia = New-Object System.Drawing.Imaging.ImageAttributes
-  $ia.SetColorMatrix($dark)
-  foreach ($y in @(@(470, 265), @(745, 260))) {
-    $g.DrawImage($inf, (New-Object System.Drawing.Rectangle 215, $y[0], 195, $y[1]), $boot.X, $boot.Y, $boot.Width, $boot.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
-  }
-  $g.Dispose(); $src.Dispose(); $inf.Dispose()
-  Save-Png $bmp $pair[1]
-}
+# the soldier uniform sheets (the camo sheets' jackboots among them) are baked by tools/bake_soldiers.ps1

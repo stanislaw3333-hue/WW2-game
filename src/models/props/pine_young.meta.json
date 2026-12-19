@@ -1,0 +1,33 @@
+{
+ "name": "pine_young",
+ "size": [
+  3.526,
+  5.0,
+  3.527
+ ],
+ "tris": 2019,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "pine_young_m0.png",
+   "px": 512,
+   "alpha": true,
+   "from": "Leavs_basecolor_.tga.png"
+  },
+  "m1": {
+   "file": "pine_young_m1.png",
+   "px": 512,
+   "alpha": false,
+   "from": "Trank_basecolor.tga.png"
+  }
+ },
+ "collide": "trunk",
+ "cat": "trees",
+ "source": "pine-tree.zip : source\\Tree.fbx",
+ "options": {
+  "height": "5",
+  "cat": "trees",
+  "collide": "trunk"
+ },
+ "thumb": true
+}

@@ -1,0 +1,50 @@
+{
+ "name": "stg44_lp",
+ "size": [
+  0.94,
+  0.343,
+  0.094
+ ],
+ "tris": 6056,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "stg44_lp_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m1": {
+   "file": "stg44_lp_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "tex/c23c48b9e58607e6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m3": {
+   "file": "stg44_lp_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m4": {
+   "file": "stg44_lp_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "low-poly-stg44.zip : source\\Stg44.blend",
+ "options": {
+  "cat": "weapons",
+  "length": "0.94"
+ },
+ "thumb": true
+}

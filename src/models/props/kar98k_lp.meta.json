@@ -1,0 +1,45 @@
+{
+ "name": "kar98k_lp",
+ "size": [
+  1.1,
+  0.193,
+  0.059
+ ],
+ "tris": 6340,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "kar98k_lp_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m1": {
+   "file": "kar98k_lp_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "kar98k_lp_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m3": {
+   "file": "kar98k_lp_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "low-poly-kar98k-mauser-karabiner-98k.zip : source\\kar98k.blend",
+ "options": {
+  "cat": "weapons",
+  "length": "1.1",
+  "autotex": "0"
+ },
+ "thumb": true
+}

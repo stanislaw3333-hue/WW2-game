@@ -6,16 +6,16 @@
   2.305
  ],
  "tris": 5516,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "barracks_bed6_m0.png",
+   "file": "tex/a3af688bdd208652.png",
    "px": 1024,
    "alpha": false,
    "from": "mat_bedframe_Base_color.png"
   },
   "m1": {
-   "file": "barracks_bed6_m1.png",
+   "file": "tex/254d2ccaeb4e5ae9.png",
    "px": 1024,
    "alpha": false,
    "from": "mat_mattress_Base_color.png"
@@ -26,6 +26,7 @@
  "source": "dormitory.zip : source\\dorms.fbx",
  "options": {
   "cat": "furniture_barracks",
+  "pic.file5": "lockers_Base_color.png",
   "collide": "circles",
   "scale": "1.000000",
   "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_barracks_bed6.json",

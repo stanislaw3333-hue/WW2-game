@@ -1,6 +1,6 @@
 # Converts a Collada (.dae) file to Wavefront OBJ: Blender 5 has no Collada importer any more.
 # Handles <polylist>/<triangles> with shared-index inputs (Assimp exports) and nested <node> matrices.
-# Keeps positions and the first UV set; one OBJ object per node.
+# Keeps positions and the first UV set; one OBJ object per node. Z_UP files are turned to OBJ's Y up.
 #   python tools/dae_to_obj.py <in.dae> <out.obj>      (any Python 3, e.g. Blender's: blender -b --python-expr ... or python -I)
 import sys
 import xml.etree.ElementTree as ET
@@ -22,6 +22,7 @@ def main(src, dst):
     for g in root.iterfind(".//c:library_geometries/c:geometry", NS):
         mesh = g.find("c:mesh", NS)
         srcs = {s.get("id"): floats(s.find("c:float_array", NS)) for s in mesh.iterfind("c:source", NS)}
+        strides = {s.get("id"): int(a.get("stride")) for s in mesh.iterfind("c:source", NS) for a in s.iterfind(".//c:accessor", NS) if a.get("stride")}   # floats per entry, as the file says
         vert = mesh.find("c:vertices", NS)
         vmap = {vert.get("id"): srcs[vert.find("c:input[@semantic='POSITION']", NS).get("source")[1:]]}
         vuv = vert.find("c:input[@semantic='TEXCOORD']", NS)   # some exports keep the UVs inside <vertices> (indexed like the positions)
@@ -32,9 +33,10 @@ def main(src, dst):
             pos_in = next(i for i in inputs if i.get("semantic") == "VERTEX")
             uv_in = next((i for i in inputs if i.get("semantic") == "TEXCOORD"), None)
             P = vmap[pos_in.get("source")[1:]]
-            UV = srcs[uv_in.get("source")[1:]] if uv_in is not None else None
-            if uv_in is None and vuv is not None: uv_in, UV = pos_in, srcs[vuv.get("source")[1:]]
-            uv_stride = 3 if UV and len(UV) % 3 == 0 and len(UV) // 3 == len(P) // 3 else 2
+            uv_id = uv_in.get("source")[1:] if uv_in is not None else None
+            if uv_in is None and vuv is not None: uv_in, uv_id = pos_in, vuv.get("source")[1:]
+            UV = srcs[uv_id] if uv_id else None
+            uv_stride = strides.get(uv_id) or (3 if UV and len(UV) % 3 == 0 and len(UV) // 3 == len(P) // 3 else 2)
             idx = [int(x) for x in prim.find("c:p", NS).text.split()]
             vc = prim.find("c:vcount", NS)
             counts = [int(x) for x in vc.text.split()] if vc is not None else [3] * (len(idx) // (3 * stride))
@@ -44,12 +46,14 @@ def main(src, dst):
                 for _ in range(n):
                     pi = idx[k + int(pos_in.get("offset"))]
                     ti = idx[k + int(uv_in.get("offset"))] if uv_in is not None else None
-                    f.append((P[pi * 3:pi * 3 + 3], UV[ti * uv_stride:ti * uv_stride + 2] if ti is not None else (0, 0)))
+                    f.append((P[pi * 3:pi * 3 + 3], UV[ti * uv_stride:ti * uv_stride + 2] if ti is not None and ti * uv_stride + 1 < len(UV) else (0, 0)))
                     k += stride
                 faces.append(f)
         geos[g.get("id")] = faces
 
     out, vi = [], 1
+    ua = root.find("c:asset/c:up_axis", NS)
+    zup = ua is not None and (ua.text or "").strip().upper() == "Z_UP"   # OBJ is Y up: a Z-up file (SketchUp) is turned upright
     ident = [[1 if i == j else 0 for j in range(4)] for i in range(4)]
 
     def walk(node, M):
@@ -67,7 +71,7 @@ def main(src, dst):
                 ids = []
                 for p, uv in f:
                     x, y, z = (sum(M[r][c] * (list(p) + [1])[c] for c in range(4)) for r in range(3))
-                    out.append("v %f %f %f" % (x, y, z))
+                    out.append("v %f %f %f" % ((x, z, -y) if zup else (x, y, z)))
                     out.append("vt %f %f" % (uv[0], uv[1]))
                     ids.append(vi); vi += 1
                 out.append("f " + " ".join("%d/%d" % (i, i) for i in ids))

@@ -6,22 +6,22 @@
   11.355
  ],
  "tris": 1093,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "ramelle_bridgehouse_m0.png",
+   "file": "tex/e878103c54e09351.png",
    "px": 16,
    "alpha": false,
    "from": "palette.tga"
   },
   "m1": {
-   "file": "ramelle_bridgehouse_m1.png",
+   "file": "tex/1dbbce7bf4b34f08.png",
    "px": 1024,
    "alpha": false,
    "from": "plaster_grey.tga"
   },
   "m2": {
-   "file": "ramelle_bridgehouse_m2.png",
+   "file": "tex/eb561947f59b9318.png",
    "px": 1024,
    "alpha": false,
    "from": "rubble_df.tga"
@@ -33,7 +33,7 @@
    "from": "plaster_blue.tga"
   },
   "m4": {
-   "file": "ramelle_bridgehouse_m4.png",
+   "file": "tex/daea8932abd053db.png",
    "px": 1024,
    "alpha": false,
    "from": "plaster_white.tga"

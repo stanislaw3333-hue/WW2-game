@@ -6,7 +6,7 @@
   0.568
  ],
  "tris": 2554,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
    "file": "wood_barrel_2_m0.png",
@@ -25,5 +25,8 @@
   "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_wood_barrel_2.json",
   "at": "-5.531,0.002,1.840"
  },
- "thumb": true
+ "thumb": true,
+ "over": {
+  "m0": "tex1_128x128_a53830c5870a543e_14"
+ }
 }

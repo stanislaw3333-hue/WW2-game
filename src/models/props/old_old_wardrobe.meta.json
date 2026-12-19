@@ -6,10 +6,10 @@
   0.685
  ],
  "tris": 52,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "old_old_wardrobe_m0.png",
+   "file": "tex/887df3f4018672ae.png",
    "px": 512,
    "alpha": false,
    "from": "OLD_FURNITURE _01_DIFF.png"

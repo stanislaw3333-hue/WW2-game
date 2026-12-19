@@ -8,7 +8,8 @@ Open the world builder for the user (guide: docs/level-editor.md). Keep it cheap
 1. `preview_start` (name `game`). If port 8080 is already in use, the server is already running; continue. Only if the game page
    then fails to load (`app/game.js` missing), run `npm run build` once.
 2. `navigate` that tab to `http://localhost:8080/editor/` (append `?level=<id>` if the user named a level).
-3. `preview_start` (url) `http://localhost:8080/index.html?test&edit&live&level=<id>` (the level the user named, else `testbed`;
+3. `preview_start` (url) `http://localhost:8080/index.html?test&edit&live&aihud&level=<id>` (the level the user named, else `testbed`;
+   `aihud`: the AI info over the soldiers, as the editor's AI info box (P toggles it in play; `aihud=off` starts it hidden);
    on the courtyard, edits go to a layout built on top of the hand-built level).
 4. `preview_start` (url) `http://localhost:8080/texlib/`.
 5. `mcp__ccd_view__show_pane` (pane `preview`).

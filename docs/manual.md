@@ -24,10 +24,9 @@ Shortcut commands in the Claude Code app (type them in the message box):
 | Command | Opens or does |
 |---|---|
 | `/dev` | Builds, starts the server, opens the change tracker and the game. Opens only; no tests. |
-| `/editor` | Opens the level editor and the live game. |
 | `/builder` | Opens the editor, the game in edit mode and the texture library together. |
 | `/texlib` | Opens the texture library. |
-| `/design` | Opens the Sketch Grid. |
+| `/level` | Builds or changes level content through the layout tool (cheap: short text, no screenshots). |
 | `/changes` | Reads the open items in the tracker and implements them. |
 | `/exe` | Packages a Windows test exe into `outputs/`. |
 
@@ -38,11 +37,13 @@ Run these in the project folder (`I:\Documents\AI\Repo\courtyard-game`).
 | Command | Does |
 |---|---|
 | `npm test` | Bundle check and ESLint. Expect 0 errors and 0 warnings. Run after every edit. |
-| `npm run build` | Bundles the game to `app/game.js`. Needed before the game page loads. |
+| `npm run build` | Bundles the game to `app/game.js` + `app/assets/` (pictures, sounds, model data as separate files) and prints the sizes. Needed before the game page loads. |
 | `npm run serve` | Serves `app/` at http://localhost:8080. Leave it running. |
 | `npm run watch` | Rebuilds on every save. |
 | `npm run exe` | Builds `outputs/Courtyard1944.exe` (Git Bash, about 2 minutes). |
 | `npm run import-model -- <file or .zip> <name> length=…` | Imports a model (section 6). |
+| `node tools/layout.mjs <level> <command>` (list, show, walls, add, set, move, copy, turn, rm, check, diff, undo; chain with `+`) | Reads and changes a level layout a few shapes at a time (`kinds` lists what can be drawn). `undo` puts back the layout from before the last save, the editor's saves included. |
+| `node tools/import_model.mjs --dedupe` | Keeps identical model pictures once (`src/models/props/tex/`); runs after every import anyway. |
 | `node tools/tracker.mjs <out_dir>` | Prints the open tracker items for `/changes`. |
 
 ## 3. Working through a change, step by step
@@ -71,7 +72,7 @@ Run these in the project folder (`I:\Documents\AI\Repo\courtyard-game`).
 1. Open the [level editor](http://localhost:8080/editor/). Pick a level, or use **New…** to make one.
 2. Draw ground, roads, walls, buildings, and soldiers. Click points, then double-click or Enter to finish. Press **Ctrl+S** to save. Save writes `src/levels/<id>/layout.json` and rebuilds the game.
 3. Open the game next to it. With `?live` the game reloads after each save.
-4. For a new area, draw first on the [Sketch Grid](https://claude.ai/artifact/LBKsLbgZWZsbMaZe3YfdW9) (`/design`). Claude turns it into `src/levels/courtyard/sketch.js`.
+4. To have Claude add or change things, ask with `/level` (it uses `node tools/layout.mjs`: list, add, set, move, copy, rm, check, undo). A bad save, yours or Claude's, can be taken back with `node tools/layout.mjs <level> undo`. The old Sketch Grid is retired.
 5. Keys: Del deletes, Ctrl+D duplicates, R turns a point 15°, Ctrl+Z / Ctrl+Y undo and redo, F fits the level in view, the wheel zooms, right or middle drag pans.
 
 ### Step 6: Dress the level in game (edit mode)
@@ -106,7 +107,7 @@ Commit when you are ready. Claude does not commit on its own unless you ask.
 
 ## 4. Rules of thumb
 
-- Tunable numbers (speeds, damage, spread, timings) go in `src/core/config.js`. Level-specific positions go in `src/levels/<id>/data.js`.
+- Tunable numbers (speeds, damage, spread, timings) go in `src/core/config/*.js` (by theme; `core/config.js` re-exports them). Level-specific positions go in `src/levels/<id>/data.js`.
 - Gameplay changes get the smoke test. Level, texture and editor changes do not.
 - Run `npm test` after each change.
 - Do not read `app/game.js`, `src/pack/`, `node_modules/` or `outputs/`. They are generated or too large.

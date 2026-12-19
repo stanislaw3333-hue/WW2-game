@@ -1,0 +1,30 @@
+{
+ "name": "flak18_mount",
+ "size": [
+  7,
+  2.613,
+  5.485
+ ],
+ "tris": 6263,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "tex/4fa090adf1c4c918.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "TX_Flack18Gun_Dusty_BM.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "parts",
+ "source": "anti-aircraft-gun-88-cm-flak-18.zip : source\\SM_Flak18Gun.fbx",
+ "options": {
+  "length": "7.0",
+  "tris": "12000",
+  "pic": "TX_Flack18Gun_Dusty_BM.png",
+  "whole": "1",
+  "cat": "parts",
+  "drop": "SM_Flak18Gun_01*,SM_Flak18Gun_02*,SM_Flak18Gun_04*"
+ },
+ "thumb": true
+}

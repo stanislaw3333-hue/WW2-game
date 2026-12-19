@@ -1,0 +1,45 @@
+{
+ "name": "stg44",
+ "size": [
+  0.055,
+  0.332,
+  0.94
+ ],
+ "tris": 7972,
+ "ratio": 0.997,
+ "mats": {
+  "m0": {
+   "file": "stg44_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "08 - Default_albedo.jpg"
+  },
+  "m1": {
+   "file": "stg44_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "07 - Default_albedo.jpg"
+  },
+  "m2": {
+   "file": "stg44_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "03 - Default_albedo.jpg"
+  },
+  "m3": {
+   "file": "stg44_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "09 - Default_albedo.jpg"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "stg-44.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "weapons",
+  "length": "0.94",
+  "tris": "8000"
+ },
+ "thumb": true
+}

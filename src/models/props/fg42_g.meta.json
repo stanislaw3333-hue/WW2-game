@@ -1,0 +1,28 @@
+{
+ "name": "fg42_g",
+ "size": [
+  0.183,
+  0.193,
+  0.975
+ ],
+ "tris": 8000,
+ "ratio": 0.8,
+ "mats": {
+  "m0": {
+   "file": "fg42_g_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "FG42_low_FG42_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "fg-42-type-g-free.zip : source\\FG42.fbx",
+ "options": {
+  "cat": "weapons",
+  "length": "0.975",
+  "tris": "8000",
+  "pic": "FG42_low_FG42_BaseColor.png"
+ },
+ "thumb": true
+}

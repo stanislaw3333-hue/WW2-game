@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { scene, worldL, gunL, mat } from '../render/renderer.js';
 import { addBaked } from '../render/baked.js';
+import { fileTex } from '../render/tex.js';
 import { PROPS } from '../models/props/index.js';
 import { M } from '../render/materials.js';
 import { player } from '../core/state.js';
@@ -19,7 +20,7 @@ if (dome?.model) {
   sky.geometry = new THREE.BufferGeometry();
   const mats = {};
   for (const [k, src] of Object.entries(dome.tex)) {
-    const t = new THREE.TextureLoader().load(src); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+    const t = fileTex(src);
     mats[k] = mat(t, { emis: 1, fog: false, affine: 0, snap: false, side: THREE.DoubleSide, depthWrite: false });
   }
   const g = new THREE.Group(), [sx, sy, sz] = dome.size, s = 580 / Math.max(sx, sz);   // just inside the camera's far plane

@@ -4,5 +4,6 @@ archive/
 outputs/
 .check/
 app/game.js
+app/assets/
 package-lock.json
 src/pack/

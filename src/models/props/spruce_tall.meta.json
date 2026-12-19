@@ -1,0 +1,34 @@
+{
+ "name": "spruce_tall",
+ "size": [
+  4.685,
+  15.248,
+  4.492
+ ],
+ "tris": 630,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "tex/1fba4cce751018a9.png",
+   "px": 512,
+   "alpha": true,
+   "from": "Tree_Branches_1_Diffuse.png"
+  },
+  "m1": {
+   "file": "tex/1e5175ebb97d0e42.png",
+   "px": 512,
+   "alpha": false,
+   "from": "Tree_Trunk_01_Diffuse.png"
+  }
+ },
+ "collide": "trunk",
+ "cat": "trees",
+ "source": "low-poly-forest-tree-pack.zip : source\\LOW POLY FOREST TREE PACK.rar_x\\FOREST_TREE_PACK\\SOURCE\\Tree_Pack.fbx",
+ "options": {
+  "keep": "Tree_Trunk_01.001,Tree_Branches_01",
+  "scale": "0.6",
+  "cat": "trees",
+  "collide": "trunk"
+ },
+ "thumb": true
+}

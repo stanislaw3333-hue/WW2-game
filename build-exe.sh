@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-command Windows exe build for Courtyard 1944.  Usage: bash build-exe.sh [outdir]
-# Bundles src/ -> app/game.js, wraps app/ in Electron, builds a portable x64 exe, smoke-tests it, copies it to outdir.
+# Bundles src/ -> app/game.js + app/assets/ (tools/build.mjs), wraps app/ in Electron, builds a portable x64 exe, smoke-tests it, copies it to outdir.
 # Needs: node/npm, src/pack/*.png (texture pack). First run downloads Electron tooling (~2 min); later runs reuse .exe-build/.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -13,13 +13,13 @@ fail() { echo "BUILD FAILED: $1"; [ -f "$LOG" ] && tail -20 "$LOG"; exit 1; }
 [ -d node_modules/esbuild ] || npm install --no-audit --no-fund >"$LOG" 2>&1 || fail "npm install"
 
 echo "[1/4] bundling game"
-node tools/levels.mjs || fail "level list"
-npx esbuild src/game.js --bundle --minify --loader:.png=dataurl --loader:.mp3=dataurl --loader:.wav=dataurl --outfile=app/game.js --log-level=warning || fail "esbuild"
+node tools/build.mjs || fail "build (tools/build.mjs)"
 
 echo "[2/4] staging electron shell"
-rm -rf .exe-build/app/dist
+rm -rf .exe-build/app/dist .exe-build/app/assets
 mkdir -p .exe-build/app
 cp app/index.html app/main.js app/game.js .exe-build/app/
+cp -r app/assets .exe-build/app/assets
 cat > .exe-build/app/package.json <<'EOF'
 {
   "name": "courtyard-1944", "productName": "Courtyard 1944", "version": "0.1.0", "main": "main.js",

@@ -1,4 +1,4 @@
-// East approach, built from the level sketch (sketch.js, exported by tools/sketch_map.mjs): the player starts at the far end of a
+// East approach, built from the old level sketch (sketch.js, frozen data): the player starts at the far end of a
 // forest track by the cobbled main road, follows the track west past the ruined farmhouse (farmhouse.js), crosses the field by the
 // pond and goes through the passage in the stable into the manor yard.
 // The sketch is read cell by cell, then reworked before building:
@@ -7,17 +7,17 @@
 //     and so does their collision (segs: player/collide.js);
 //   - the first stretch of track from the start runs in a valley: dirt banks rise either side with the forest on top.
 // Props are placed by hand at fixed positions (no R).
-import * as THREE from 'three';
-import { blockGrid, circles, boxes, segs } from '../../core/state.js';
+import { blockGrid, boxes, segs } from '../../core/state.js';
 import { M } from '../../render/materials.js';
 import { addBox, DECO } from '../../world/geo.js';
-import { sandbagWall, roundBale } from '../../world/props.js';
+import { sandbagWall } from '../../world/props.js';
 import { placeProp } from '../../world/vehicles.js';
 import { Batch } from '../../world/batch.js';
 import { contours, fills, sample, chaikin, resample, cellChains } from '../../world/lines.js';
 import { treeLines, hash } from '../../world/foliage.js';
 import { fenceLines } from '../../world/fences.js';
 import { grid } from './sketch.js';
+import { bounds } from './data.js';
 
 const EAST_X = 26;                                     // cells from here east are built from the sketch (west of it: the stable and the yards)
 const HOUSE = { x0: 51, x1: 64, z0: -36, z1: -27 };    // farmhouse cells (farmhouse.js builds them)
@@ -119,7 +119,13 @@ export function buildEast() {
   // --- ground: grass everywhere, then smooth-edged areas of forest floor, dirt, track, cobbles, the dark road and water on top
   {
     const b = new Batch();
-    for (let z = Z0 - 8; z < Z1 + 4; z += 4) for (let x = 24; x < X1 + 12; x += 4) b.floor(x, z, 4, -0.01, 4);
+    // 4 m squares, cut into 1 m pieces where the player can walk: the shader's texture warp and vertex snap grow with the size of a
+    // triangle, so big squares close by swim and stretch as the view turns (as world/layout/mesh.js FINE)
+    const near = (x, z) => x + 4 > bounds.x0 - 2 && x < bounds.x1 + 2 && z + 4 > bounds.z0 - 2 && z < bounds.z1 + 2;
+    for (let z = Z0 - 8; z < Z1 + 4; z += 4) for (let x = 24; x < X1 + 12; x += 4) {
+      if (!near(x, z)) { b.floor(x, z, 4, -0.01, 4); continue; }
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) b.floor(x + i, z + j, 1, -0.01, 4);
+    }
     b.mesh(M.grass, { shoot: true });
   }
   const KEY = (x, z) => {
@@ -214,10 +220,7 @@ export function buildEast() {
     }
   }
 
-  // --- the field by the stable: hay bales and a hay cart (sketch note: "add some hay bales and other possible farm equipment")
-  for (const [x, z, r] of [[33.6, -7.6, 0.3], [35.4, -8.3, 1.25], [34.6, -5.0, 0.75], [39.5, -3.2, 0.1]]) roundBale(x, z, r);
-  for (const [x, y, z, r] of [[37.2, 0, -5.4, 0.2], [37.25, 0, -4.4, 0.2], [37.2, 0.5, -4.9, 0.2], [38.3, 0, -5.0, 1.75]]) addBox(x, y, z, 1.0, 0.5, 0.48, M.hay, { rotY: r, solid: y === 0, tile: 1 });
-  hayCart(30.8, -3.6, 0.35);
+  // --- the field by the stable (the hand-made bales and hay cart were removed: the imported haystacks and trailer in layout.json stand there)
   placeProp('tractor', 40.6, -7.6, 0.4);   // the Ferguson TE20 parked by the bales
   placeProp('car', 141.5, -51.2, 0.25);    // a wrecked car on the verge of the track, near the start
   // log pile against the farmhouse front
@@ -242,15 +245,3 @@ export function buildEast() {
   }
 }
 
-// a two-wheeled hay cart: bed on two wheels, shafts resting on the ground, a load of hay
-function hayCart(x, z, rot) {
-  const c = Math.cos(rot), s = Math.sin(rot), P = (a, b) => [x + a * c + b * s, z - a * s + b * c];   // (across, along) -> world
-  const wood = new Batch(), wheels = new Batch();
-  { const [px, pz] = P(0, 0); wood.geo(new THREE.BoxGeometry(1.5, 0.1, 2.6), px, 0.82, pz, rot); }
-  for (const side of [-0.72, 0.72]) { const [px, pz] = P(side, 0); wood.geo(new THREE.BoxGeometry(0.06, 0.38, 2.6), px, 1.06, pz, rot); }
-  for (const side of [-0.45, 0.45]) { const [px, pz] = P(side, 2.05); wood.geo(new THREE.BoxGeometry(0.08, 0.08, 1.9), px, 0.45, pz, rot, -0.42); }
-  for (const side of [-0.84, 0.84]) { const [px, pz] = P(side, 0.15); wheels.geo(new THREE.CylinderGeometry(0.55, 0.55, 0.1, 10), px, 0.55, pz, rot + Math.PI / 2, Math.PI / 2); }
-  wood.mesh(M.planks, { shoot: true, wood: true }); wheels.mesh(M.bark, { shoot: true, wood: true });
-  { const hay = new Batch(), [px, pz] = P(0, -0.1); hay.geo(new THREE.BoxGeometry(1.35, 0.6, 2.2), px, 1.16, pz, rot + 0.04); hay.mesh(M.hay, { shoot: true }); }
-  for (const a of [-0.9, 0, 0.9]) { const [px, pz] = P(0, a); circles.push({ cx: px, cz: pz, r: 0.85 }); }
-}

@@ -50,5 +50,5 @@ export function fenceLines(lines, o = {}) {
       segs.push({ ax: x, az: z, bx: x2, bz: z2, r: 0.08 });
     }
   }
-  b.mesh(M.planks, { shoot: true, wood: true }); gate.mesh(M.planks, { shoot: true, wood: true });
+  b.mesh(M.planks, { shoot: true, wood: true, free: true }); gate.mesh(M.planks, { shoot: true, wood: true, free: true });
 }

@@ -1,0 +1,35 @@
+{
+ "name": "searchlight_stand",
+ "size": [
+  0.855,
+  1.6,
+  0.873
+ ],
+ "tris": 1850,
+ "ratio": 0.5,
+ "mats": {
+  "m0": {
+   "file": "tex/a1a3262075d118b1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "textureSet_core_BaseColor.png"
+  },
+  "m1": {
+   "file": "searchlight_stand_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "parts",
+ "source": "vintage-spotlight.zip : source\\searchlight_final.zip_x\\searchlight_final.blend",
+ "options": {
+  "height": "1.6",
+  "whole": "1",
+  "ratio": "0.5",
+  "keep": "searchlight_stand,cord",
+  "cat": "parts"
+ },
+ "thumb": true
+}

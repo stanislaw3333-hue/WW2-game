@@ -1,0 +1,53 @@
+{
+ "name": "tractor_trailer_farm_trailer_21_",
+ "size": [
+  3.092,
+  1,
+  1.102
+ ],
+ "tris": 8205,
+ "ratio": 0.025,
+ "mats": {
+  "m0": {
+   "file": "tractor_trailer_farm_trailer_21__m0.png",
+   "px": 512,
+   "alpha": false,
+   "from": "04_BaseColor.png"
+  },
+  "m1": {
+   "file": "tractor_trailer_farm_trailer_21__m1.png",
+   "px": 512,
+   "alpha": false,
+   "from": "03_BaseColor.png"
+  },
+  "m2": {
+   "file": "tractor_trailer_farm_trailer_21__m2.png",
+   "px": 512,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m3": {
+   "file": "tractor_trailer_farm_trailer_21__m3.png",
+   "px": 512,
+   "alpha": false,
+   "from": "01_BaseColor.png"
+  },
+  "m4": {
+   "file": "tractor_trailer_farm_trailer_21__m4.png",
+   "px": 512,
+   "alpha": false,
+   "from": "tire_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "farm",
+ "source": "tractor-trailer-farm-trailer-21-mb.zip : source\\Trailer - Cart - Carrier.fbx",
+ "options": {
+  "height": "1",
+  "ratio": "0.025",
+  "tex": "512"
+ },
+ "thumb": true,
+ "catBy": "editor",
+ "scale": 1.6
+}

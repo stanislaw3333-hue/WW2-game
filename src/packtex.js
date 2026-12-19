@@ -2,6 +2,7 @@
 // Files live in src/pack/ (git-ignored). Each name says what the picture is, not where it came from;
 // the key on the right is what materials.js uses. The source name is in the comment for reference.
 import * as THREE from 'three';
+import { fileTex } from './render/tex.js';
 import windowLit from './pack/window_lit.png';          // tex1_128x256_6762a26577a817e3_14: lit room window
 import windowDark from './pack/window_dark.png';        // tex1_128x256_d04b2a47de41886f_14: unlit window
 import ivy from './pack/ivy_wall_sparse.png';           // baked by tools/bake_pack.ps1 from tex1_256x256_b1f146a02e852a5c_58e6f72f9187a76f_8
@@ -16,15 +17,19 @@ import treeA from './pack/tree_foliage_a.png';          // tex1_256x128_3c27a77a
 import treeB from './pack/tree_foliage_b.png';          // tex1_256x128_7d52d6ac83ef1721_765591499361d3c2_8
 import radio from './pack/radio.png';                   // tex1_128x128_fab07a580d84dbdb_14
 import soldierSheet from './pack/soldier_sheet.png';    // tex1_256x256_ce1e2eb5faa0f5c0_14: uniform + helmet atlas
-// uniform sheets for the other soldier types (enemies/uniforms.js maps each onto the body)
-import sheetPanzergrenadier from './pack/soldier_panzergrenadier.png';   // tex1_256x256_fea098d61952c7c2_14
-import sheetSSOfficer from './pack/soldier_ss_officer.png';               // tex1_256x256_fd2d1643cc113d34_14
-import sheetLuftwaffeOfficer from './pack/soldier_luftwaffe_officer.png'; // tex1_256x256_f407b531e1815693_14
-import sheetColonel from './pack/soldier_colonel.png';                    // tex1_256x256_769db0c61558036f_14
-import sheetCamo from './pack/soldier_camo_boots.png';                         // tex1_256x256_eb25c6d998e7af66_14: camouflage smock infantry (+ the infantry's jackboots, tools/bake_pack.ps1)
-import sheetCamo2 from './pack/soldier_camo2_boots.png';                       // tex1_256x256_cb658c17cd174493_14: camouflage smock infantry, second colouring (+ jackboots)
-import sheetKnightsCross from './pack/soldier_knights_cross.png';         // tex1_256x256_a25e236294f65032_14: black-uniformed Knight's Cross holder
-import sheetPilot from './pack/soldier_pilot.png';                        // tex1_256x256_975ce82d7a6cefbb_14: Luftwaffe pilot
+// uniform sheets of the soldier types (enemies/uniforms.js maps each onto the body), cleaned by tools/bake_soldiers.ps1 (*_clean.png:
+// warped strips filled with plain cloth, stray objects painted out, black boots) from the pack sheets named here
+import sheetInfantry from './pack/soldier_sheet_clean.png';                 // soldier_sheet.png
+import sheetPanzergrenadier from './pack/soldier_panzergrenadier_clean.png';   // tex1_256x256_fea098d61952c7c2_14
+import sheetSSOfficer from './pack/soldier_ss_officer_clean.png';         // tex1_256x256_fd2d1643cc113d34_14
+import sheetLuftwaffeOfficer from './pack/soldier_luftwaffe_officer_clean.png'; // tex1_256x256_f407b531e1815693_14
+import sheetColonel from './pack/soldier_colonel_clean.png';              // tex1_256x256_769db0c61558036f_14
+import sheetCamo from './pack/soldier_camo_clean.png';                    // soldier_camo.png, tex1_256x256_eb25c6d998e7af66_14: camouflage smock infantry (+ the infantry's jackboots)
+import sheetCamo2 from './pack/soldier_camo2_clean.png';                  // soldier_camo2.png, tex1_256x256_cb658c17cd174493_14: second colouring (+ jackboots)
+import sheetKnightsCross from './pack/soldier_knights_cross_clean.png';   // tex1_256x256_a25e236294f65032_14: black-uniformed Knight's Cross holder
+import sheetPilot from './pack/soldier_pilot_clean.png';                  // tex1_256x256_975ce82d7a6cefbb_14: Luftwaffe pilot
+import sheetSSOfficerArmband from './pack/soldier_ss_officer_armband.png';  // the clean SS sheet with the red armband on the left upper sleeve (every other SS soldier)
+import soldierDecals from './pack/soldier_decals.png';                     // helmet emblems, 4 x 2 cells of 128 px (uniforms.js DECALS)
 // baked with the soldier rig by tools/bake_rig.py: faces (top in shadow), belt kit, steel helmet, officer's cap (neutral grey)
 import soldierFace0 from './pack/soldier_face_0.png';
 import soldierFace1 from './pack/soldier_face_1.png';
@@ -32,7 +37,7 @@ import soldierFace2 from './pack/soldier_face_2.png';
 import soldierFace3 from './pack/soldier_face_3.png';
 import soldierFace4 from './pack/soldier_face_4.png';
 import soldierKit from './pack/soldier_kit.png';
-import soldierHelmet from './pack/soldier_helmet.png';
+import soldierHelmet from './pack/soldier_helmet_clean.png';   // soldier_helmet.png without its own blurred decal (tools/bake_soldiers.ps1)
 import soldierCap from './models/soldier_cap_tex.png';   // officer's peaked cap, 1024 px (tools/bake_cap.py)
 import soldierCap2 from './pack/soldier_cap2.png';
 import gateWood from './pack/gate_wood_planks.png';   // tex1_128x64_d46573fcf6999618_f95bb358676c9e51_8, turned upright (planks run vertically): the big gates' wood
@@ -90,7 +95,7 @@ const FILES = {
   brickRough, facadeBrick, flagstone, ivy,
   windowLit, windowDark, flagBanner, crateWide, crateA, crateB,
   treeA, treeB, radio, soldierSheet, sheetPanzergrenadier, sheetSSOfficer, sheetLuftwaffeOfficer, sheetColonel,
-  sheetCamo, sheetCamo2, sheetKnightsCross, sheetPilot,
+  sheetCamo, sheetCamo2, sheetKnightsCross, sheetPilot, sheetInfantry, sheetSSOfficerArmband, soldierDecals,
   soldierFace0, soldierFace1, soldierFace2, soldierFace3, soldierFace4, soldierKit, soldierHelmet, soldierCap, soldierCap2,
   gateWood, gateBars, stone, stoneDark, plaster, roof, planks, dirt, doorPanels, flag, crateEagle, poster, crateAmmo, aerialBurst, crateX, posterSieg, signHalt, flagDisc, gunwood, gunmetal,
   grenadeMetal, grenadeWood, skyNight, truckPolish, explosionSheet,
@@ -99,13 +104,7 @@ const FILES = {
   treeCardA, roadAsphalt, dirtPlain,
 };
 export function packTextures(T) {
-  const loader = new THREE.TextureLoader();
-  for (const [name, url] of Object.entries(FILES)) {
-    const t = loader.load(url);            // real-size upload (no blank 64x64 canvas left on the GPU)
-    t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    T[name] = t;
-  }
+  for (const [name, url] of Object.entries(FILES)) T[name] = fileTex(url, { repeat: true });   // loaded when first drawn (render/tex.js)
   return T;
 }
 

@@ -9,20 +9,26 @@
 //   roof    - gable or hip on a four-corner footprint (along its longer side), flat otherwise (a parapet round it); none when ruined
 //   collision - each wall is a line wall (segs) with gaps at open doors (bodies upstairs are still stopped there), plus pillars for cover
 import * as THREE from 'three';
-import { segs, circles, surfaces, pits } from '../core/state.js';
+import { segs, circles, surfaces, pits, shootables, interactables, outDoorways } from '../core/state.js';
+import { scene } from '../render/renderer.js';
+import { addDoor, panelSeg } from './doors.js';
 import { M } from '../render/materials.js';
 import { hash } from './foliage.js';
 import { offsetLine, nearestOnLine, pointInPoly } from './layout/curve.js';
-import { BUILDINGS, WALL_MATS, ROOF_MATS, FLOORS, STAIR, DOOR, WINDOW, SLIT } from './layout/kinds.js';
+import { BUILDINGS, BUILDING_PICTURES, WALL_MATS, ROOF_MATS, FLOORS, STAIR, DOOR, WINDOW, SLIT } from './layout/kinds.js';
+import { DOOR as DOOR_SWING } from '../core/config.js';
+import { worldUV } from './geo.js';
 import { face, faceFine, triFine, slab, bbox, UP, DOWN, FINE } from './layout/mesh.js';
 
 const TILE = 2.4;   // m per wall texture repeat, unless the material sets its own (texture library: userData.tile)
 const tileOf = (key, d) => M[key]?.userData.tile || d;
 
-// the building's settings: its preset, overridden by what is set on the shape
+// the building's settings: its preset, overridden by what is set on the shape, plus the optional pictures (BUILDING_PICTURES in kinds.js:
+// inside walls, ceilings, and the default for its doors and windows), which no preset sets
 export function buildingSettings(b) {
   const P = BUILDINGS[b.kind] || BUILDINGS.house, o = {};
   for (const k of Object.keys(P)) o[k] = b[k] !== undefined ? b[k] : P[k];
+  for (const k of BUILDING_PICTURES) if (b[k]) o[k] = b[k];
   return o;
 }
 
@@ -52,15 +58,23 @@ export function stairCorners(p, storeyH) {
 // bat(materialKey): the shared Batch for a material
 export function buildBuilding(b, doors, stairs, inners, bat) {
   const o = buildingSettings(b), C = footprint(b.pts), n = C.length, h = o.storeyH, t = o.thick;
+  const ft = Math.max(0.2, t);   // m: an upper floor slab is as thick as the walls (its ceiling below by ft; its edges round the stairwells)
   if (n < 3) return;
   const BS = Math.max(0, Math.round(o.basements || 0)), bottom = -BS * h;   // storeys below ground: -BS .. -1
+  // noFloor: storeys built without a floor, so the one below runs up through them (a hangar or hall); 0 with no basement: bare ground inside
+  const noFloor = new Set(Array.isArray(b.noFloor) ? b.noFloor.map(Number) : []);
+  const hasFloor = st => !noFloor.has(st);
   const ruined = o.ruin >= 0.35, roof = ruined ? 'none' : o.roof;
   const flatRoof = roof === 'flat' || ((roof === 'gable' || roof === 'hip') && n !== 4);
   const H = o.storeys * h + (flatRoof ? 0.5 : 0);   // wall top (a flat roof has a parapet)
   const closed = [...C, C[0]], I = offsetLine(closed, t / 2), O = offsetLine(closed, -t / 2);
   // inside: plastered for houses; timber, stone and concrete walls show their own face
-  const wallMat = M[WALL_MATS[o.wall] || o.wall] ? (WALL_MATS[o.wall] || o.wall) : 'plaster', outer = bat(wallMat), inner = bat(['plaster', 'brick', 'facade'].includes(o.wall) ? 'plaster' : wallMat);
-  const asp = M[wallMat].userData.aspect || 1, wTile = tileOf(wallMat, TILE), innerKey = ['plaster', 'brick', 'facade'].includes(o.wall) ? 'plaster' : wallMat;
+  // per-surface pictures (layout fields innerMat / ceilMat: a material or texture library slot), else the kind's walls / inside walls
+  const wallMat = M[WALL_MATS[o.wall] || o.wall] ? (WALL_MATS[o.wall] || o.wall) : 'plaster';
+  const innerDef = ['plaster', 'brick', 'facade'].includes(o.wall) ? 'plaster' : wallMat;
+  const innerKey = o.innerMat && M[o.innerMat] ? o.innerMat : innerDef;
+  const outer = bat(wallMat), inner = bat(innerKey), ceil = o.ceilMat && M[o.ceilMat] ? bat(o.ceilMat) : inner;
+  const asp = M[wallMat].userData.aspect || 1, wTile = tileOf(wallMat, TILE);
   const L = [], S = [0];
   for (let k = 0; k < n; k++) { L.push(Math.hypot(C[(k + 1) % n][0] - C[k][0], C[(k + 1) % n][1] - C[k][1])); S.push(S[k] + L[k]); }
   const seed = hash(C[0][0], C[0][1], 3) * 50;
@@ -69,6 +83,13 @@ export function buildBuilding(b, doors, stairs, inners, bat) {
   // each door goes into the nearest wall on its storey: an outer wall (within 1.5 m) or an inner wall (within 0.6 m)
   const holes = C.map(() => []), inHoles = new Map();   // inner wall -> [{ k, st, s0, s1, h, door, open }]
   for (const d of doors) {
+    if (d.kind === 'window') {   // a placed window (layout window point): outer walls only; shut = its pane picture, open = a hole
+      const w = wallAt(C, d.x, d.z); if (!w) continue;
+      const st = d.storey || 0, half = (d.width || WINDOW.w) / 2, s = Math.max(half + 0.15, Math.min(L[w.k] - half - 0.15, w.s));
+      const y0 = st * h + (d.sill ?? WINDOW.sill), y1 = Math.min(y0 + (d.height || WINDOW.h), (st + 1) * h - 0.2);
+      if (y1 > y0 + 0.2) holes[w.k].push({ s0: s - half, s1: s + half, y0, y1, pane: d.open ? null : (d.mat && M[d.mat] ? d.mat : d.lit ? 'winLit' : o.winMat && M[o.winMat] ? o.winMat : 'winDark') });
+      continue;
+    }
     const st = d.storey || 0, half = (d.width || DOOR.width) / 2, dh = Math.min(d.height || DOOR.height, h - 0.3);
     const w = wallAt(C, d.x, d.z);
     let best = w ? { d: w.d, k: w.k, s: w.s, len: L[w.k] } : null;
@@ -82,7 +103,7 @@ export function buildBuilding(b, doors, stairs, inners, bat) {
       }
     }
     if (!best) continue;
-    const s = Math.max(half + 0.15, Math.min(best.len - half - 0.15, best.s)), q = { s0: s - half, s1: s + half, door: true, open: d.open !== false };
+    const s = Math.max(half + 0.15, Math.min(best.len - half - 0.15, best.s)), q = { s0: s - half, s1: s + half, door: true, open: d.open !== false && !d.ajar, ajar: !!d.ajar, id: d.id, name: d.name || null, needs: d.needs || null, locked: !!d.locked, barn: !!d.barn, swing: d.swing === 'out' ? 'out' : 'in', mat: d.mat || (d.barn ? null : o.doorMat) };
     if (!best.wall) holes[best.k].push({ ...q, y0: st * h, y1: st * h + dh });
     else { if (!inHoles.has(best.wall)) inHoles.set(best.wall, []); inHoles.get(best.wall).push({ ...q, k: best.k, st, h: dh }); }
   }
@@ -107,14 +128,26 @@ export function buildBuilding(b, doors, stairs, inners, bat) {
     return Math.max(0.35, H - o.ruin * H * nz * (0.35 + 0.65 * Math.min(1, corner / 2.5)));
   };
   wallRun(closed, true, t, holes, top, { right: outer, left: inner, cap: outer, bat, asp, colW, cover: true, y0: bottom, tile: wTile });
+  // its doorways to the outside: the outside is heard unmuffled near an open one (world/update.js, INDOOR_MUFFLE.door)
+  for (let k = 0; k < n; k++) for (const q of holes[k]) if (q.door) {
+    const s = (q.s0 + q.s1) / 2, a = C[k], c = C[(k + 1) % n];
+    outDoorways.push({ x: a[0] + (c[0] - a[0]) * s / L[k], z: a[1] + (c[1] - a[1]) * s / L[k], y: q.y0, poly: C, door: q.shut || null, ajar: q.ajar });
+  }
 
+  // the slab of the floor at height y: ft thick, thinner (down to 0.1) where a door or window of the storey below reaches higher
+  const slabT = y => {
+    let topY = -Infinity;
+    for (const q of holes.flat()) if (q.y1 > y - h + 0.01 && q.y1 <= y + 0.01) topY = Math.max(topY, q.y1);
+    for (const per of inHoles.values()) for (const q of per) { const y1 = q.st * h + q.h; if (y1 > y - h + 0.01 && y1 <= y + 0.01) topY = Math.max(topY, y1); }
+    return Math.max(0.1, Math.min(ft, y - topY - 0.02));
+  };
   // ---------------------------------------------------------------- inner walls: one storey high (or on every storey), doorways where doors are
   for (const w of inners) {
     const line = w.pts, tw = w.width || 0.15, per = inHoles.get(w) || [];
     for (let st = -BS; st < o.storeys; st++) {
       if (!(w.every || (w.storey || 0) === st)) continue;
       if (o.ruin >= 0.6 && st === o.storeys - 1) continue;   // the top floor is gone
-      const base = st * h, ceil = (st + 1) * h - (st + 1 < o.storeys ? 0.2 : 0);
+      const base = st * h, ceil = (st + 1) * h - (st + 1 < o.storeys && hasFloor(st + 1) ? slabT((st + 1) * h) : 0);
       const wTop = (k, s) => {
         if (!(o.ruin > 0)) return ceil;
         const a = line[k], b = line[k + 1], u = s / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1), x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u;
@@ -128,7 +161,7 @@ export function buildBuilding(b, doors, stairs, inners, bat) {
 
   // ---------------------------------------------------------------- floors, stairs, ceilings
   const inside = I.slice(0, -1), box = bbox(inside), fm = M[FLOORS[o.floor] || o.floor] ? (FLOORS[o.floor] || o.floor) : 'floorRough', upper = o.floor === 'planks' ? 'planks' : 'floorRough';
-  slab(bat(fm), inside, [], bottom + 0.02, tileOf(fm, 1.6), UP);   // the lowest floor (the ground floor, or the deepest basement)
+  if (BS || hasFloor(0)) slab(bat(fm), inside, [], bottom + 0.02, tileOf(fm, 1.6), UP);   // the lowest floor (the ground floor, or the deepest basement)
   if (BS) { surfaces.push({ ...box, y: bottom, poly: inside }); pits.push({ ...box, poly: inside }); }   // the ground is cut away over a basement
   const wells = {};   // per storey: the stairwell holes cut in its slab
   for (const p of stairs) {
@@ -136,12 +169,12 @@ export function buildBuilding(b, doors, stairs, inners, bat) {
     if (st >= o.storeys - 1 || st < -BS) continue;
     const { len, pts } = stairCorners(p, h), dx = Math.sin(p.rot || 0), dz = Math.cos(p.rot || 0), w = p.width || STAIR.width, y0 = st * h;
     (wells[st + 1] = wells[st + 1] || []).push(pts);
-    const steps = Math.max(2, Math.round(h / 0.2)), sb = bat('planks');
+    const steps = Math.max(2, Math.round(h / 0.2)), sb = bat(p.mat && M[p.mat] ? p.mat : 'planks');   // its own picture (`mat` on the stairs point) or planks
     for (let i = 0; i < steps; i++) {
       const hi = h * (i + 1) / steps, c = len * (i + 0.5) / steps;
       sb.geo(new THREE.BoxGeometry(w, hi, len / steps, 2, Math.max(1, Math.ceil(hi / 0.5)), 1), p.x + dx * c, y0 + hi / 2, p.z + dz * c, p.rot || 0);
     }
-    surfaces.push({ ...bbox(pts), ya: y0, yb: y0 + h, from: [p.x, p.z], dir: [dx, dz], len, half: w / 2 });
+    surfaces.push({ ...bbox(pts), ya: y0, yb: y0 + h, from: [p.x, p.z], dir: [dx, dz], len, half: w / 2, steps });   // steps: feet land on the treads (collide.js footAt)
     // the open sides and the top end stop a body on the floor below from walking in under the flight; each piece reaches 0.3 m
     // below the steps at its low end, so a body on the steps (always higher) passes
     for (const side of [0, 1]) {
@@ -155,14 +188,24 @@ export function buildBuilding(b, doors, stairs, inners, bat) {
   }
   for (let st = -BS + 1; st < o.storeys; st++) {
     if (st === 0 && !BS) continue;   // no basement: the ground floor is the ground
-    const y = st * h, hl = wells[st] || [];
+    if (!hasFloor(st)) continue;   // left open: the storey below reaches up through it
+    const y = st * h, hl = wells[st] || [], ft = slabT(y);
     if (o.ruin >= 0.6 && st === o.storeys - 1) continue;   // a badly ruined house has lost its top floor
     slab(bat(st > 0 ? upper : fm), inside, hl, y + (st === 0 ? 0.02 : 0), tileOf(st > 0 ? upper : fm, 1.6), UP);
-    slab(inner, inside, hl, y - 0.2, 1.6, DOWN);
-    surfaces.push({ ...box, y, poly: inside, holes: hl });
+    slab(ceil, inside, hl, y - ft, 1.6, DOWN);
+    // the slab's edge round each stairwell (it is as thick as the walls: ft)
+    for (const w of hl) {
+      const cx = w.reduce((a, q) => a + q[0], 0) / w.length, cz = w.reduce((a, q) => a + q[1], 0) / w.length;
+      w.forEach((a, i) => {
+        const c = w[(i + 1) % w.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]);
+        if (L < 0.01) return;
+        face(ceil, [[a[0], y - ft, a[1]], [c[0], y - ft, c[1]], [c[0], y, c[1]], [a[0], y, a[1]]], [[0, 0], [L / 1.6, 0], [L / 1.6, ft / 1.6], [0, ft / 1.6]], [cx - (a[0] + c[0]) / 2, 0, cz - (a[1] + c[1]) / 2]);
+      });
+    }
+    surfaces.push({ ...box, y, poly: inside, holes: hl, thick: ft });
   }
   // the top ceiling: under a flat roof, and over the top storey of a house (a one-storey barn or shed is open to its roof)
-  if (!ruined && roof !== 'none' && (flatRoof || o.storeys > 1)) slab(inner, inside, [], o.storeys * h, 1.6, DOWN);
+  if (!ruined && roof !== 'none' && (flatRoof || o.storeys > 1)) slab(ceil, inside, [], o.storeys * h, 1.6, DOWN);
 
   // ---------------------------------------------------------------- roof
   const rmKey = M[ROOF_MATS[o.roofMat] || o.roofMat] ? (ROOF_MATS[o.roofMat] || o.roofMat) : 'roof', rm = bat(rmKey), rTile = tileOf(rmKey, 2);
@@ -226,8 +269,98 @@ function rows(y0, y1) {
   return out;
 }
 
+// a shut door (doors.js): a thin panel across the doorway, shootable, with the collision piece that blocks it; F opens it when it is not locked.
+// An ajar door (q.ajar, no seg): the panel stands DOOR.ajar of the way open, swung into the building (the left of a -> b), with no collision
+// and nothing to use, so it can be walked through
+// A barn door (q.barn, the layout door's `barn: true`): planks with two cross boards, as the courtyard gates (world/geo.js addGate)
+function shutDoor(q, seg, a, b) {
+  const w = Math.hypot(b[0] - a[0], b[1] - a[1]), h = q.y1 - q.y0;
+  let mesh;
+  if (q.barn) {
+    const pw = w - 0.02, geo = new THREE.BoxGeometry(pw, h, 0.09, Math.max(1, Math.round(pw / 0.5)), Math.max(1, Math.round(h / 0.5)), 1);
+    worldUV(geo, 1.6, 0, h / 2, 0, M.gateWood.userData.aspect || 1); geo.translate(pw / 2 + 0.01, 0, 0);
+    mesh = new THREE.Mesh(geo, M[q.mat] || M.gateWood);   // its own picture, if given, on the planks
+    for (const y of [0.35, h - 0.65]) {   // the cross boards, proud of both faces; they swing with the panel
+      const bg = new THREE.BoxGeometry(pw, 0.28, 0.17, Math.max(1, Math.round(pw / 0.9)), 1, 1);
+      worldUV(bg, 0.9, 0, 0, 0, M.gateBars.userData.aspect || 1);
+      const bar = new THREE.Mesh(bg, M.gateBars); bar.position.set(pw / 2 + 0.01, y + 0.14 - h / 2, 0); mesh.add(bar);
+    }
+    mesh.userData.wood = true;
+  } else {
+    const geo = new THREE.BoxGeometry(w - 0.02, h, 0.07); geo.translate((w - 0.02) / 2 + 0.01, 0, 0);   // hinged at a: it swings about that edge
+    // the front face (+z, the 5th of the box's 6) shows the picture mirrored, so the handle (on the right of a door picture) is on the edge away from the hinge from both sides
+    const uv = geo.attributes.uv; for (let i = 16; i < 20; i++) uv.setX(i, 1 - uv.getX(i));
+    mesh = new THREE.Mesh(geo, M[q.mat] || M.barnDoor);   // its own picture (`mat` on the layout door or the building's doorMat) or the plain shut door
+  }
+  const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, rot = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+  mesh.position.set(a[0], (q.y0 + q.y1) / 2, a[1]); mesh.rotation.y = rot;
+  scene.add(mesh); shootables.push(mesh);
+  if (q.ajar) { mesh.rotation.y = rot - DOOR_SWING.ajar * DOOR_SWING.openDeg * Math.PI / 180; segs.push(panelSeg(mesh, w, { y0: q.y0, y1: q.y1 })); return; }
+  const d = q.shut = addDoor({ id: q.id, name: q.name, needs: q.needs, locked: q.locked, mesh, seg, rot, mx, mz, w, dir: q.swing === 'out' ? 1 : -1 });   // (swing: one way only)
+  interactables.push({ x: mx, y: q.y0, z: mz, action: 'door', door: d, get prompt() { return d.locked && d.lockedUntil > performance.now() / 1000 ? 'Locked' : d.open ? 'Press F to close' : 'Press F to open'; } });   // locked: says so only once tried (player/interact.js)
+}
+// a free-standing wall line (a layout `wall` / `customWall`) with door points on it (world/layout/build.js wallDoors): built as an inner
+// wall is, a doorway at each door (width / height as the point says, no taller than the wall), its door shut, ajar or open as the point
+// says (open, the default: a gap), the wall above it where the wall is taller. line: its centre line; t thick, H high; batch: where its
+// faces go (tile m a repeat of the picture); collision with gaps at open doors, cover pillars along it
+const DOOR_WALL_R = 0.15;   // m: the most a doorWall's collision reaches out from its middle line
+export function doorWall(line, t, H, batch, doors, bat, tile) {
+  // each doorway gets a straight piece of its own: the line cut at the door's two sides (its width apart along the line) and joined
+  // straight between them (on a curved line too), so the opening and its door are one piece of the wall
+  let pts = line.map(p => [p[0], p[1]]);
+  const along = (P, d) => {   // where on line P door point d is: metres along it, and its length
+    let best = null, S = 0;
+    for (let k = 0; k < P.length - 1; k++) {
+      const a = P[k], c = P[k + 1], len = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1e-9;
+      const u = Math.max(0, Math.min(1, ((d.x - a[0]) * (c[0] - a[0]) + (d.z - a[1]) * (c[1] - a[1])) / (len * len)));
+      const dist = Math.hypot(d.x - a[0] - (c[0] - a[0]) * u, d.z - a[1] - (c[1] - a[1]) * u);
+      if (!best || dist < best.d) best = { d: dist, s: S + u * len };
+      S += len;
+    }
+    return { s: best ? best.s : 0, L: S };
+  };
+  const pointAt = (P, s) => {
+    let S = 0;
+    for (let k = 0; k < P.length - 1; k++) {
+      const a = P[k], c = P[k + 1], len = Math.hypot(c[0] - a[0], c[1] - a[1]);
+      if (S + len >= s || k === P.length - 2) { const u = len ? Math.max(0, Math.min(1, (s - S) / len)) : 0; return [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u]; }
+      S += len;
+    }
+    return P[P.length - 1];
+  };
+  const cut = (P, s0, s1) => {   // P with the stretch s0..s1 made one straight piece; returns [the new line, that piece's index]
+    const out = [P[0]]; let S = 0, k0 = -1;
+    for (let k = 0; k < P.length - 1; k++) {
+      const len = Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]);
+      if (S + len > s0 && k0 < 0) { if (s0 > S + 1e-3) out.push(pointAt(P, s0)); k0 = out.length - 1; out.push(pointAt(P, s1)); }
+      if (S + len > s1 + 1e-3 && k0 >= 0) out.push(P[k + 1]);
+      else if (k0 < 0) out.push(P[k + 1]);
+      S += len;
+    }
+    return [out, k0];
+  };
+  const placed = [];
+  for (const d of doors) {
+    const { s, L } = along(pts, d), half = Math.min((d.width || DOOR.width) / 2, L / 2 - 0.05);
+    if (half < 0.3) continue;   // (a wall too short for a doorway)
+    const m = Math.max(half, Math.min(L - half, s));
+    if (placed.some(q => Math.abs(q.m - m) < q.half + half)) continue;   // (on another doorway)
+    [pts] = cut(pts, m - half, m + half);
+    placed.push({ d, m, half });
+  }
+  const holes = pts.slice(1).map(() => []);
+  for (const { d, m: s } of placed) {   // (on the final line: each doorway is the piece round its middle)
+    let S = 0, k = 0;
+    for (; k < pts.length - 2; k++) { const len = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); if (S + len >= s) break; S += len; }
+    const len = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]);
+    holes[k].push({ s0: 0, s1: len, y0: 0, y1: Math.min(d.height || DOOR.height, H), door: true, open: d.open !== false && !d.ajar, ajar: !!d.ajar,
+      id: d.id, name: d.name || null, needs: d.needs || null, locked: !!d.locked, barn: !!d.barn, swing: d.swing === 'out' ? 'out' : 'in', mat: d.mat || null });
+  }
+  // (collision no thicker than DOOR_WALL_R, so a body gets through the doorway of a thick stone wall)
+  wallRun(pts, false, t, holes, () => H, { right: batch, left: batch, cap: batch, bat, asp: 1, colW: FINE, y0: 0, cover: true, tile, segR: Math.min(t / 2, DOOR_WALL_R) });
+}
 function wallRun(line, closed, t, holes, top, o) {
-  const { right, left, cap, bat, asp = 1, colW = 1.5, y0: base = 0, y1: band, cover, tile = TILE } = o;
+  const { right, left, cap, bat, asp = 1, colW = 1.5, y0: base = 0, y1: band, cover, tile = TILE, segR = t / 2 } = o;   // segR: the collision pieces' half thickness
   const n = line.length - 1, Rt = offsetLine(line, -t / 2), Lf = offsetLine(line, t / 2), L = [], S = [0];
   for (let k = 0; k < n; k++) { L.push(Math.hypot(line[k + 1][0] - line[k][0], line[k + 1][1] - line[k][1])); S.push(S[k] + L[k]); }
   const cols = [];   // in order along the line: { k, s0, s1, solid: [[y0, y1], ...] }
@@ -275,7 +408,7 @@ function wallRun(line, closed, t, holes, top, o) {
   if (!closed && cols.length) { const c = cols[0], tb = tan(c.k); side(Rt[c.k], Lf[c.k], 0, c.solid, [-tb[0], 0, -tb[2]]); }
   // panes and shut doors, set in the middle of the wall's thickness, seen from both sides
   for (let k = 0; k < n; k++) for (const q of holes[k] || []) {
-    const key = q.door ? (q.open ? null : 'barnDoor') : q.pane;
+    const key = q.door ? null : q.pane;   // shut doors are meshes of their own (below), so E can open them
     if (!key || top(k, (q.s0 + q.s1) / 2) < q.y1) continue;
     const a = at(line, k, q.s0), b = at(line, k, q.s1), N = rightN(k), pb = bat(key);
     for (const sg of [1, -1]) {
@@ -288,13 +421,14 @@ function wallRun(line, closed, t, holes, top, o) {
   for (let k = 0; k < n; k++) {
     if (L[k] < 1e-3) continue;
     const a = line[k], b = line[k + 1], P = s => [a[0] + (b[0] - a[0]) * s / L[k], a[1] + (b[1] - a[1]) * s / L[k]];
-    const gaps = (holes[k] || []).filter(q => q.door && q.open).sort((p, q) => p.s0 - q.s0);
+    const gaps = (holes[k] || []).filter(q => q.door).sort((p, q) => p.s0 - q.s0);
     let s = 0;
-    const piece = (s0, s1, bandOf) => { if (s1 - s0 < 0.02) return; const [ax, az] = P(s0), [bx, bz] = P(s1); segs.push({ ax, az, bx, bz, r: t / 2, ...bandOf }); };
+    const piece = (s0, s1, bandOf) => { if (s1 - s0 < 0.02) return null; const [ax, az] = P(s0), [bx, bz] = P(s1), sg = { ax, az, bx, bz, r: segR, ...bandOf }; segs.push(sg); return sg; };
     for (const q of gaps) {
       piece(s, q.s0, B0);
       piece(q.s0, q.s1, band === undefined ? { y0: q.y1 } : { y0: q.y1, y1: band });   // above the doorway
       if (q.y0 > base) piece(q.s0, q.s1, { y0: base, y1: q.y0 });                       // below an upstairs doorway
+      if (!q.open && top(k, (q.s0 + q.s1) / 2) >= q.y1) shutDoor(q, q.ajar ? null : piece(q.s0, q.s1, B0), P(q.s0), P(q.s1));   // a shut door: its panel and its wall piece, both taken out when it is opened (an ajar one: no wall piece)
       s = q.s1;
     }
     piece(s, L[k], B0);

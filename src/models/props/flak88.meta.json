@@ -12,7 +12,7 @@
    "file": "flak88_m0.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "DefaultMaterial_Base_Color.png"
   }
  },
  "collide": "circles",
@@ -21,7 +21,8 @@
  "options": {
   "cat": "army",
   "length": "7.0",
-  "tris": "12000"
+  "tris": "12000",
+  "pic": "DefaultMaterial_Base_Color.png"
  },
  "thumb": true
 }

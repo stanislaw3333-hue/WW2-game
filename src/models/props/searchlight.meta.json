@@ -1,0 +1,45 @@
+{
+ "name": "searchlight",
+ "size": [
+  0.855,
+  1.6,
+  0.873
+ ],
+ "tris": 4761,
+ "ratio": 0.5,
+ "mats": {
+  "m0": {
+   "file": "tex/a1a3262075d118b1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "textureSet_core_BaseColor.png"
+  },
+  "m1": {
+   "file": "searchlight_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "tex/349fcb297aa1f716.png",
+   "px": 512,
+   "alpha": true,
+   "from": "lightbulb_filament_cap_BaseColor.png"
+  },
+  "m3": {
+   "file": "tex/1273bfdf30ed816b.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "textureSet_glass_BaseColor.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "vintage-spotlight.zip : source\\searchlight_final.zip_x\\searchlight_final.blend",
+ "options": {
+  "height": "1.6",
+  "cat": "army",
+  "ratio": "0.5"
+ },
+ "thumb": true
+}

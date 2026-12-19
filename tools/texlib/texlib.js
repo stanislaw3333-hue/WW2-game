@@ -1,24 +1,31 @@
-// Texture library page: browse the MOH texture folder, tag and star pictures, and give game material slots a picture.
-// Served by tools/serve.js at /texlib/; Save writes src/render/texlib.json, then the server runs tools/texlib.mjs (copies the slot
-// pictures into src/pack/lib/, writes src/render/texlib.js) and rebuilds the game. Guide: docs/texture-library.md.
-import { TEXTURE_SLOTS } from '/src/world/layout/kinds.js';
+// Texture library page: browse the MOH texture folder, tag and star pictures (the level editor's texture picker searches the tags), copy
+// a picture's texture ID. Served by tools/serve.js at /texlib/; Save writes src/render/texlib.json (tags, stars, and the slots made before
+// slots were dropped: listed on the right, removable), then the server runs tools/texlib.mjs and rebuilds the game. Guide: docs/texture-library.md.
 
 const $ = id => document.getElementById(id);
-const PAGE = 120, GROUPS = ['wall', 'floor', 'roof', 'ground', 'other'];
-let cat = [], lib = { slots: {}, tags: {}, stars: [] }, view = 'All', page = 0, list = [], sel = null, slotSel = null, dirty = false;
+const PAGE = 120;
+let cat = [], lib = { slots: {}, tags: {}, stars: [] }, view = 'All', page = 0, list = [], sel = null, dirty = false;
 const pic = f => '/moh/' + f.split('/').map(encodeURIComponent).join('/');
 const tagsOf = f => lib.tags[f] || [];
+// a picture's texture ID: its file name without .png. Pasted into any Texture field in the level editor it is used as it is (the build
+// copies the picture in; tools/texlib.mjs): no slot, no Save. "<id>@3" there = 3 m per repeat.
+const idOf = f => f.split('/').pop().replace(/.png$/i, '');
+async function copyId(f) {
+  const id = idOf(f);
+  try { await navigator.clipboard.writeText(id); }
+  catch { const t = document.createElement('textarea'); t.value = id; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  status('Copied texture ID ' + id + ' (in the level editor the 🖼 button picks pictures without it)', 'good');
+}
 const starred = f => lib.stars.includes(f);
 const slotsUsing = f => Object.entries(lib.slots).filter(([, s]) => s.file === f).map(([n]) => n);
 const setDirty = v => { dirty = v; $('save').classList.toggle('dirty', v); $('save').textContent = v ? 'Save •' : 'Save'; };
 const status = (t, c = '') => { $('status').textContent = t; $('status').className = c; };
-const allSlots = () => { const o = {}; for (const [k, v] of Object.entries(TEXTURE_SLOTS)) o[k] = { group: v.group, note: v.note, builtin: true }; for (const [k, v] of Object.entries(lib.slots)) o[k] = { ...(o[k] || {}), group: v.group || o[k]?.group || 'other' }; return o; };
 
 // ------------------------------------------------------------------ left: what to show
 function leftPanel() {
   const counts = {};
   for (const p of cat) counts[p.c] = (counts[p.c] || 0) + 1;
-  const special = [['All', cat.length], ['Starred', lib.stars.length], ['Tagged', Object.keys(lib.tags).length], ['In slots', new Set(Object.values(lib.slots).map(s => s.file)).size]];
+  const special = [['All', cat.length], ['Starred', lib.stars.length], ['Tagged', Object.keys(lib.tags).length]];
   const row = ([name, n], box) => { const d = document.createElement('div'); d.className = 'cat' + (view === name ? ' on' : ''); d.innerHTML = `<span>${name}</span><span>${n}</span>`; d.onclick = () => { view = name; page = 0; refresh(); }; box.appendChild(d); };
   $('special').innerHTML = ''; special.forEach(r => row(r, $('special')));
   $('cats').innerHTML = ''; Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0])).forEach(r => row(r, $('cats')));
@@ -27,12 +34,10 @@ function leftPanel() {
 // ------------------------------------------------------------------ middle: the grid
 function filtered() {
   const q = $('search').value.trim().toLowerCase(), min = +$('minSize').value;
-  const inSlots = new Set(Object.values(lib.slots).map(s => s.file));
   return cat.filter(p => {
     if (view === 'Starred' && !starred(p.f)) return false;
     if (view === 'Tagged' && !tagsOf(p.f).length) return false;
-    if (view === 'In slots' && !inSlots.has(p.f)) return false;
-    if (!['All', 'Starred', 'Tagged', 'In slots'].includes(view) && p.c !== view) return false;
+    if (!['All', 'Starred', 'Tagged'].includes(view) && p.c !== view) return false;
     if (min && Math.max(p.w, p.h) < min) return false;
     if (q && !q.split(/\s+/).every(w => p.f.toLowerCase().includes(w) || tagsOf(p.f).some(t => t.includes(w)))) return false;
     return true;
@@ -52,6 +57,9 @@ function grid() {
     const d = document.createElement('div'); d.className = 'cell' + (sel === p ? ' on' : ''); d.title = `${p.f}\n${p.w}×${p.h}${tagsOf(p.f).length ? '\ntags: ' + tagsOf(p.f).join(', ') : ''}`;
     const used = slotsUsing(p.f);
     d.innerHTML = `<img loading="lazy" decoding="async" src="${pic(p.f)}"><span class="num">${page * PAGE + i + 1}</span>${starred(p.f) ? '<span class="star">★</span>' : ''}${used.length ? `<span class="badge">${used.join(', ')}</span>` : tagsOf(p.f).length ? `<span class="badge" style="color:#ccc">${tagsOf(p.f).join(', ')}</span>` : ''}`;
+    const cp = document.createElement('button'); cp.className = 'copyid'; cp.textContent = 'ID'; cp.title = 'Copy this texture ID (' + idOf(p.f) + ') to paste into a Texture field in the level editor';
+    cp.onclick = e => { e.stopPropagation(); copyId(p.f); };
+    d.appendChild(cp);
     d.onclick = () => select(p);
     G.appendChild(d);
   });
@@ -67,21 +75,17 @@ function select(p) {
 function detail() {
   const D = $('detail'), p = sel;
   if (!p) return;
-  const slots = allSlots(), used = slotsUsing(p.f), groupOf = n => slots[n]?.group || 'other';
+  const used = slotsUsing(p.f);
   const tagList = [...new Set(Object.values(lib.tags).flat())].sort();
   D.innerHTML = `<h3>Picture</h3>
     <div id="preview"><img id="big" src="${pic(p.f)}"><canvas id="tiled" width="150" height="150" title="Laid 3 × 3: seams show where the picture does not repeat cleanly"></canvas></div>
     <p class="note">${p.f}<br>${p.w} × ${p.h} px · <span id="seam">checking seams…</span>${used.length ? '<br>In slots: <b style="color:var(--acc)">' + used.join(', ') + '</b>' : ''}</p>
-    <div class="btns"><button id="star">${starred(p.f) ? '★ Starred' : '☆ Star'} <kbd>S</kbd></button></div>
+    <div class="row"><span>Texture ID</span><code id="texId" style="user-select:all;overflow-wrap:anywhere">${idOf(p.f)}</code></div>
+    <div class="btns"><button id="copyId" title="Paste it into any Texture field in the level editor: no slot or Save needed">Copy ID</button><button id="star">${starred(p.f) ? '★ Starred' : '☆ Star'} <kbd>S</kbd></button></div>
     <h3>Tags</h3>
     <div class="chips" id="tags"></div>
     <div class="row"><input id="tagIn" placeholder="add tags: concrete, wall, dirty (Enter)"></div>
-    <div class="chips" id="sugg"></div>
-    <h3>Use in the game</h3>
-    <div class="row"><span>Slot</span><select id="slotPick">${GROUPS.map(g => `<optgroup label="${g}">${Object.entries(slots).filter(([n]) => groupOf(n) === g).map(([n]) => `<option value="${n}"${(slotSel || used[0]) === n ? ' selected' : ''}>${n}${lib.slots[n] ? ' ✓' : ''}</option>`).join('')}</optgroup>`).join('')}</select></div>
-    <div class="row"><span>Metres per repeat</span><input id="tileIn" type="number" step="0.1" min="0.2" value="${lib.slots[slotSel || used[0]]?.tile ?? 2.5}"></div>
-    <div class="btns"><button id="assign">Use for this slot</button></div>
-    <p class="note" id="slotNote"></p>`;
+    <div class="chips" id="sugg"></div>`;
   const chips = () => {
     $('tags').innerHTML = tagsOf(p.f).map(t => `<span class="chip" title="remove">${t} ×</span>`).join('') || '<span class="note">no tags yet</span>';
     $('tags').querySelectorAll('.chip').forEach((c, i) => c.onclick = () => { const t = tagsOf(p.f).slice(); t.splice(i, 1); setTags(p.f, t); chips(); });
@@ -92,14 +96,7 @@ function detail() {
   chips();
   $('tagIn').onkeydown = e => { if (e.key === 'Enter') { const add = e.target.value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean); setTags(p.f, [...new Set([...tagsOf(p.f), ...add])]); e.target.value = ''; chips(); } };
   $('star').onclick = () => toggleStar(p.f);
-  const note = () => { const n = $('slotPick').value; $('slotNote').textContent = (slots[n]?.note || 'your own slot') + (lib.slots[n] && lib.slots[n].file !== p.f ? ' · now uses another picture' : ''); };
-  $('slotPick').onchange = () => { slotSel = $('slotPick').value; $('tileIn').value = lib.slots[slotSel]?.tile ?? 2.5; note(); };
-  note();
-  $('assign').onclick = () => {
-    const n = $('slotPick').value; slotSel = n;
-    lib.slots[n] = { file: p.f, tile: +$('tileIn').value || 2.5, group: slots[n]?.group || 'other' };
-    setDirty(true); leftPanel(); slotsPanel(); grid(); detail();
-  };
+  $('copyId').onclick = () => copyId(p.f);
   // tiled preview and a seam check: compare the picture's opposite edges with its neighbouring columns / rows
   const img = new Image(); img.src = pic(p.f);
   img.onload = () => {
@@ -119,50 +116,32 @@ function detail() {
 function setTags(f, t) { if (t.length) lib.tags[f] = t; else delete lib.tags[f]; setDirty(true); leftPanel(); }
 function toggleStar(f) { lib.stars = starred(f) ? lib.stars.filter(s => s !== f) : [...lib.stars, f]; setDirty(true); leftPanel(); grid(); detail(); }
 
-// ------------------------------------------------------------------ right: the slots
+// ------------------------------------------------------------------ right: slots made before (a slot gave a game material its picture
+// everywhere; new ones are no longer made: pictures are picked per surface in the level editor). × drops one (Save to apply).
 function slotsPanel() {
-  const S = $('slots'), slots = allSlots(); S.innerHTML = '';
-  for (const g of GROUPS) {
-    const names = Object.keys(slots).filter(n => (slots[n].group || 'other') === g);
-    if (!names.length) continue;
-    const h = document.createElement('h3'); h.textContent = g; S.appendChild(h);
-    for (const n of names) {
-      const s = lib.slots[n], d = document.createElement('div'); d.className = 'slot' + (slotSel === n ? ' on' : '');
-      d.innerHTML = `${s ? `<img src="${pic(s.file)}">` : '<span class="none">built-in</span>'}<div><div class="name">${n}${slots[n].builtin ? '' : ' <span style="color:var(--dim)">(new)</span>'}</div><div class="desc">${slots[n].note || 'your own slot'}</div></div>`
-        + `<div>${s ? `<input type="number" step="0.1" min="0.2" value="${s.tile}" title="metres per repeat"> <button title="back to the built-in picture">×</button>` : ''}</div>`;
-      d.onclick = e => {
-        if (e.target.tagName === 'INPUT') return;
-        if (e.target.tagName === 'BUTTON') { delete lib.slots[n]; setDirty(true); slotsPanel(); grid(); detail(); return; }
-        slotSel = n;
-        if (s) { const p = cat.find(q => q.f === s.file); if (p) { view = p.c; $('search').value = ''; list = filtered(); page = Math.floor(list.indexOf(p) / PAGE); refresh(); select(p); } }
-        else { slotsPanel(); detail(); }
-      };
-      const inp = d.querySelector('input'); if (inp) inp.onchange = () => { s.tile = +inp.value || 2.5; setDirty(true); };
-      S.appendChild(d);
-    }
+  const S = $('slots'); S.innerHTML = '';
+  const names = Object.keys(lib.slots); if (!names.length) return;
+  const h = document.createElement('h3'); h.textContent = 'Older slots still in use'; S.appendChild(h);
+  for (const n of names) {
+    const sl = lib.slots[n], d = document.createElement('div'); d.className = 'slot';
+    d.innerHTML = `<img src="${pic(sl.file)}"><div><div class="name">${n}</div><div class="desc">every ${n} surface in the game uses this picture</div></div><div><button title="drop it: ${n} goes back to its built-in picture">×</button></div>`;
+    d.querySelector('button').onclick = () => { delete lib.slots[n]; setDirty(true); slotsPanel(); grid(); };
+    d.querySelector('img').onclick = () => { const p = cat.find(q => q.f === sl.file); if (p) { view = p.c; $('search').value = ''; list = filtered(); page = Math.floor(list.indexOf(p) / PAGE); refresh(); select(p); } };
+    S.appendChild(d);
   }
 }
-$('newSlot').onclick = () => {
-  const n = prompt('New slot name (letters and digits, e.g. wallpaperRed):');
-  if (!n) return;
-  if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(n)) { alert('Letters, digits and _ only, starting with a letter.'); return; }
-  const g = prompt('Group: wall, floor, roof, ground or other', 'wall');
-  if (!GROUPS.includes(g)) { alert('Use one of: ' + GROUPS.join(', ')); return; }
-  if (!sel) { alert('Pick the picture for it first.'); return; }
-  lib.slots[n] = { file: sel.f, tile: 2.5, group: g }; slotSel = n; setDirty(true); slotsPanel(); grid(); detail();
-};
 
 // ------------------------------------------------------------------ saving, keys, start
 async function save() {
   status('Saving…');
   const r = await fetch('/api/texlib', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lib) });
   if (!r.ok) { status('Save failed: ' + await r.text(), 'bad'); return; }
-  const { slots, warn, build } = await r.json();
-  setDirty(false); status(`Saved · ${slots} slot(s) copied · rebuilding the game…` + (warn.length ? ' · ' + warn.join('; ') : ''), warn.length ? 'bad' : '');
+  const { warn, build } = await r.json();
+  setDirty(false); status('Saved · rebuilding the game…' + (warn.length ? ' · ' + warn.join('; ') : ''), warn.length ? 'bad' : '');
   for (let i = 0; i < 240; i++) {
     await new Promise(res => setTimeout(res, 500));
     const b = await (await fetch('/api/build')).json();
-    if (b.n > build && !b.busy) { status(b.ok ? `Saved · ${slots} slot(s) · game rebuilt (${(b.ms / 1000).toFixed(1)} s)` : 'Saved, but the game build failed (see the server log)', b.ok ? 'good' : 'bad'); return; }
+    if (b.n > build && !b.busy) { status(b.ok ? `Saved · game rebuilt (${(b.ms / 1000).toFixed(1)} s)` : 'Saved, but the game build failed (see the server log)', b.ok ? 'good' : 'bad'); return; }
   }
 }
 $('save').onclick = save;

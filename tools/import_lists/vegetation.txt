@@ -1,0 +1,39 @@
+# Trees, bushes and the church (node tools/import_batch.mjs tools/import_lists/vegetation.txt).
+# Trees: cat=trees collide=trunk (one thin pillar at the trunk, MODEL_TRUNK); bushes and grass: cat=bushes.
+# Low-poly forest pack: each tree is a trunk + its crown (keep= both); everything at scale 0.6 (the pack's trees are 9-33 m tall).
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | spruce_young | keep=Tree_Trunk_01,Tree_Branches_01.001 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | spruce_medium | keep=Tree_Trunk_01.002,Tree_Branches_01.002 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | spruce_tall | keep=Tree_Trunk_01.001,Tree_Branches_01 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | beech_autumn | keep=Tree_Trunk_02,Tree_Branches_02 scale=1 cat=trees collide=trunk
+# its background trees: crossed picture cards, ~110 triangles each (cheap, for filling a forest behind the near trees)
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | bg_spruce_1 | keep=Background_Tree_Atlas scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | bg_birch_autumn | keep=Background_Tree_Atlas.001 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | bg_fir | keep=Background_Tree_Atlas.002 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | bg_spruce_2 | keep=Background_Tree_Atlas.003 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | bg_larch_autumn | keep=Background_Tree_Atlas.004 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | bg_pine_tall | keep=Background_Tree_Atlas.005 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | bg_pine_thin | keep=Background_Tree_Atlas.006 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | bg_pine | keep=Background_Tree_Atlas.007 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | fir_sapling | keep=Background_Tree_Atlas.009 scale=0.6 cat=trees collide=trunk
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | fir_seedling | keep=Background_Tree_Atlas.011 scale=0.6 cat=bushes collide=none
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | grass_tall_clump | keep=Background_Tree_Atlas.008 scale=0.6 cat=bushes collide=none
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | bush_round | keep=Background_Tree_Atlas.010 scale=0.6 cat=bushes
+models/Environment/Vegetation/low-poly-forest-tree-pack.zip | shrub_low | keep=Background_Tree_Atlas.012 scale=0.6 cat=bushes collide=none
+# (its 9 rocks are left out)
+# Fir pack: 9 firs, each with 4 levels of detail side by side; large and medium take LOD1 (3.6k-6.6k triangles), small LOD0 (~600).
+# cutout=1: the branch picture's own alpha (the file does not link it). scale 1.6: large 13-15 m, medium 7-11 m, small 2.4 m
+models/Environment/Vegetation/realistic-fir-trees-pack-lods-gameready.zip | fir_large_1 | keep=Christmas_tree_LOD1 scale=1.6 cutout=1 cat=trees collide=trunk
+models/Environment/Vegetation/realistic-fir-trees-pack-lods-gameready.zip | fir_large_2 | keep=Christmas_tree_2_LOD1 scale=1.6 cutout=1 cat=trees collide=trunk
+models/Environment/Vegetation/realistic-fir-trees-pack-lods-gameready.zip | fir_large_3 | keep=Christmas_tree_3_LOD1 scale=1.6 cutout=1 cat=trees collide=trunk
+models/Environment/Vegetation/realistic-fir-trees-pack-lods-gameready.zip | fir_medium_1 | keep=Christmas_tree_4_LOD1 scale=1.6 cutout=1 cat=trees collide=trunk
+models/Environment/Vegetation/realistic-fir-trees-pack-lods-gameready.zip | fir_medium_2 | keep=Christmas_tree_5_LOD1 scale=1.6 cutout=1 cat=trees collide=trunk
+models/Environment/Vegetation/realistic-fir-trees-pack-lods-gameready.zip | fir_medium_3 | keep=Christmas_tree_6_LOD1 scale=1.6 cutout=1 cat=trees collide=trunk
+models/Environment/Vegetation/realistic-fir-trees-pack-lods-gameready.zip | fir_small_1 | keep=Christmas_tree_7_LOD0 scale=1.6 cutout=1 cat=bushes collide=none
+models/Environment/Vegetation/realistic-fir-trees-pack-lods-gameready.zip | fir_small_2 | keep=Christmas_tree_8_LOD0 scale=1.6 cutout=1 cat=bushes collide=none
+models/Environment/Vegetation/realistic-fir-trees-pack-lods-gameready.zip | fir_small_3 | keep=Christmas_tree_9_LOD0 scale=1.6 cutout=1 cat=bushes collide=none
+# single trees
+models/Environment/Vegetation/pine-tree.zip | pine_young | height=5 cat=trees collide=trunk
+models/Environment/Vegetation/maple-tree.zip | maple | drop=SketchUp* height=12 cutout=1 cat=trees collide=trunk
+models/Environment/Vegetation/free-tree-fullsize-photogrammetry-scan-2-draft.zip | broadleaf_scan | ratio=0.012 height=14 pic=Bake7.jpg cat=trees collide=trunk
+# the church: a closed timber chapel with a steeple (900 triangles), 22 m to the cross; wall lines round it
+models/Environment/Church/psx-church.zip | church_chapel | height=22 cat=structures collide=walls

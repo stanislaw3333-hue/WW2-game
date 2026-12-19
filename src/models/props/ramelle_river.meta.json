@@ -6,10 +6,10 @@
   100.297
  ],
  "tris": 653,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "ramelle_river_m0.png",
+   "file": "tex/06a14e1eeb50edb4.png",
    "px": 512,
    "alpha": false,
    "from": "DarkBrick.tga"

@@ -1,18 +1,18 @@
 {
  "name": "flak18",
  "size": [
-  7.0,
+  7,
   2.613,
   5.485
  ],
  "tris": 7863,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "flak18_m0.png",
+   "file": "tex/4fa090adf1c4c918.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "TX_Flack18Gun_Dusty_BM.png"
   }
  },
  "collide": "circles",
@@ -21,7 +21,8 @@
  "options": {
   "cat": "army",
   "length": "7.0",
-  "tris": "12000"
+  "tris": "12000",
+  "pic": "TX_Flack18Gun_Dusty_BM.png"
  },
  "thumb": true
 }

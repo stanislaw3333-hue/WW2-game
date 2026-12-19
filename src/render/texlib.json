@@ -11,6 +11,347 @@
    "concrete",
    "wall",
    "grey"
+  ],
+  "Doors whole/door_01.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_02.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_03.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_04.png": [
+   "door",
+   "black"
+  ],
+  "Doors whole/door_05.png": [
+   "door",
+   "white"
+  ],
+  "Doors whole/door_06.png": [
+   "door",
+   "red"
+  ],
+  "Doors whole/door_07.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_08.png": [
+   "door",
+   "red"
+  ],
+  "Doors whole/door_09.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_10.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_11.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_12.png": [
+   "door",
+   "brown",
+   "double"
+  ],
+  "Doors whole/door_13.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_14.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_15.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_16.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_17.png": [
+   "door",
+   "green"
+  ],
+  "Doors whole/door_18.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_19.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_20.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_21.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_22.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_23.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_24.png": [
+   "door",
+   "black"
+  ],
+  "Doors whole/door_25.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_26.png": [
+   "door",
+   "green"
+  ],
+  "Doors whole/door_27.png": [
+   "door",
+   "blue"
+  ],
+  "Doors whole/door_28.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_29.png": [
+   "door",
+   "blue"
+  ],
+  "Doors whole/door_30.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_31.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_32.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_33.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_34.png": [
+   "door",
+   "white"
+  ],
+  "Doors whole/door_35.png": [
+   "door",
+   "green"
+  ],
+  "Doors whole/door_36.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_37.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_38.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_39.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_40.png": [
+   "door",
+   "black"
+  ],
+  "Doors whole/door_41.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_42.png": [
+   "door",
+   "green"
+  ],
+  "Doors whole/door_43.png": [
+   "door",
+   "red"
+  ],
+  "Doors whole/door_44.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_45.png": [
+   "door",
+   "green"
+  ],
+  "Doors whole/door_46.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_47.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_48.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_49.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_50.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_51.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_52.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_53.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_54.png": [
+   "door",
+   "black"
+  ],
+  "Doors whole/door_55.png": [
+   "door",
+   "green"
+  ],
+  "Doors whole/door_56.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_57.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_58.png": [
+   "door",
+   "black"
+  ],
+  "Doors whole/door_59.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_60.png": [
+   "door",
+   "blue"
+  ],
+  "Doors whole/door_61.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_62.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_63.png": [
+   "door",
+   "black"
+  ],
+  "Doors whole/door_64.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_65.png": [
+   "door",
+   "blue"
+  ],
+  "Doors whole/door_66.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_67.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_68.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_69.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_70.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_71.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_72.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_73.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_74.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_75.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_76.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_77.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_78.png": [
+   "door",
+   "green"
+  ],
+  "Doors whole/door_79.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_80.png": [
+   "door",
+   "black"
+  ],
+  "Doors whole/door_81.png": [
+   "door",
+   "brown"
+  ],
+  "Doors whole/door_82.png": [
+   "door",
+   "red"
+  ],
+  "Doors whole/door_83.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_84.png": [
+   "door",
+   "grey"
+  ],
+  "Doors whole/door_85.png": [
+   "door",
+   "blue"
   ]
  },
  "stars": []

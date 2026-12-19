@@ -12,7 +12,55 @@
    "file": "french_house_m0.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "house_PBR_Diffuse.jpg"
+  },
+  "m1": {
+   "file": "french_house_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "beams_PBR_Diffuse.jpg"
+  },
+  "m2": {
+   "file": "french_house_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "ceiling_PBR_Diffuse.jpg"
+  },
+  "m3": {
+   "file": "french_house_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "first_floor_PBR_Diffuse.jpg"
+  },
+  "m4": {
+   "file": "french_house_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "pavement_PBR_Diffuse.jpg"
+  },
+  "m5": {
+   "file": "french_house_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "planks_PBR_Diffuse.jpg"
+  },
+  "m6": {
+   "file": "french_house_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "roof_PBR_Diffuse.jpg"
+  },
+  "m7": {
+   "file": "french_house_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "stones_PBR_Diffuse.jpg"
+  },
+  "m8": {
+   "file": "french_house_m8.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "wood_PBR_Diffuse.jpg"
   }
  },
  "collide": "walls",
@@ -22,7 +70,16 @@
   "cat": "structures",
   "height": "9.0",
   "tris": "20000",
-  "collide": "walls"
+  "collide": "walls",
+  "pic.house_house_PBR_Diffuse": "house_PBR_Diffuse.jpg",
+  "pic.beams_house_PBR_Diffuse": "beams_PBR_Diffuse.jpg",
+  "pic.ceiling_house_PBR_Diffuse": "ceiling_PBR_Diffuse.jpg",
+  "pic.first_floor_house_PBR_Diffuse": "first_floor_PBR_Diffuse.jpg",
+  "pic.pavement_house_PBR_Diffuse": "pavement_PBR_Diffuse.jpg",
+  "pic.planks_house_PBR_Diffuse": "planks_PBR_Diffuse.jpg",
+  "pic.roof_house_PBR_Diffuse": "roof_PBR_Diffuse.jpg",
+  "pic.stones_house_PBR_Diffuse": "stones_PBR_Diffuse.jpg",
+  "pic.wood_house_PBR_Diffuse": "wood_PBR_Diffuse.jpg"
  },
  "thumb": true
 }

@@ -1,0 +1,101 @@
+{
+ "name": "flakpanzer_t34_destroyed",
+ "size": [
+  3.23,
+  2.786,
+  6.1
+ ],
+ "tris": 90893,
+ "ratio": 0.35,
+ "mats": {
+  "m0": {
+   "file": "flakpanzer_t34_destroyed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "file2"
+  },
+  "m1": {
+   "file": "flakpanzer_t34_destroyed_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "flakpanzer_t34_destroyed_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "file3"
+  },
+  "m3": {
+   "file": "flakpanzer_t34_destroyed_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m4": {
+   "file": "flakpanzer_t34_destroyed_m4.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m5": {
+   "file": "flakpanzer_t34_destroyed_m5.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m6": {
+   "file": "flakpanzer_t34_destroyed_m6.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m7": {
+   "file": "flakpanzer_t34_destroyed_m7.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m8": {
+   "file": "flakpanzer_t34_destroyed_m8.png",
+   "px": 128,
+   "alpha": false,
+   "from": "file1"
+  },
+  "m9": {
+   "file": "flakpanzer_t34_destroyed_m9.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m10": {
+   "file": "flakpanzer_t34_destroyed_m10.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m11": {
+   "file": "flakpanzer_t34_destroyed_m11.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "vehicles",
+ "source": "flakpanzer-t34r.zip : source\\T34_ZSU.fbx",
+ "options": {
+  "cat": "vehicles",
+  "length": "6.1",
+  "tris": "12000",
+  "burnt": "1",
+  "char": "0.45",
+  "pieces": "1",
+  "droop": "30",
+  "gone": "0",
+  "loose": "0",
+  "turret_only": "1",
+  "bend": "28"
+ },
+ "thumb": true
+}

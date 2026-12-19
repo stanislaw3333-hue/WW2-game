@@ -34,7 +34,7 @@ const entry = LEVELS.find(l => l.data.id === want) || LEVELS[0];
 // its buildings' indoors and footstep areas go before the level's own
 const fromLayout = entry.layout ? layoutData(entry.layout) : null;
 const union = (a, b) => b ? { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), z0: Math.min(a.z0, b.z0), z1: Math.max(a.z1, b.z1) } : a;
-export const LEVEL = entry.over ? {
+const base = entry.over ? {
   ...entry.data,
   spawn: fromLayout.spawn || entry.data.spawn,
   bounds: union(entry.data.bounds, fromLayout.bounds),
@@ -47,6 +47,16 @@ export const LEVEL = entry.over ? {
   indoors: [...(fromLayout.indoors || []), ...entry.data.indoors],
   footsteps: [...(fromLayout.footsteps || []), ...(entry.data.footsteps || [])],
 } : entry.data;
+// the level logic (logic/logic.js, docs/logic.md): the layout's `logic` objectives after data.js's own, its rules, zones and markers
+const logic = (entry.layout && entry.layout.logic) || {};
+export const LEVEL = {
+  ...base,
+  objectives: [...(base.objectives || []), ...(logic.objectives || [])],
+  rules: logic.rules || [],
+  zones: (fromLayout && fromLayout.zones) || [], markers: (fromLayout && fromLayout.markers) || [], routes: (fromLayout && fromLayout.routes) || [],
+  events: (LAYOUT_LEVELS.find(l => l.id === base.id) || {}).events || {},   // custom events: name -> function(api) (levels/<id>/events.js, logic/logic.js runEvent)
+  gates: base.gates || [],   // hand-built gates the logic opens and closes by name (the level's data.js `gates`; built by its own code)
+};
 export const buildLevel = entry.build;
 export const LAYOUT = entry.layout || null;   // the layout the level was built from (the in-game edit mode changes it: debug/edit.js)
 

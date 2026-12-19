@@ -1,0 +1,44 @@
+{
+ "name": "c96_lp",
+ "size": [
+  0.31,
+  0.158,
+  0.031
+ ],
+ "tris": 4197,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "c96_lp_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m1": {
+   "file": "c96_lp_m1.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m2": {
+   "file": "c96_lp_m2.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  },
+  "m3": {
+   "file": "c96_lp_m3.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "low-poly-mauser-c96.zip : source\\mauserc96.blend",
+ "options": {
+  "cat": "weapons",
+  "length": "0.31"
+ },
+ "thumb": true
+}

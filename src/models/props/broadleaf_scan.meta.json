@@ -1,0 +1,29 @@
+{
+ "name": "broadleaf_scan",
+ "size": [
+  17.482,
+  14.0,
+  19.478
+ ],
+ "tris": 11586,
+ "ratio": 0.02,
+ "mats": {
+  "m0": {
+   "file": "broadleaf_scan_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Bake7.jpg"
+  }
+ },
+ "collide": "trunk",
+ "cat": "trees",
+ "source": "free-tree-fullsize-photogrammetry-scan-2-draft.zip : source\\2.zip_x\\Model4.obj",
+ "options": {
+  "ratio": "0.012",
+  "height": "14",
+  "pic": "Bake7.jpg",
+  "cat": "trees",
+  "collide": "trunk"
+ },
+ "thumb": true
+}

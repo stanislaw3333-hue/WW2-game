@@ -6,7 +6,7 @@
   0.523
  ],
  "tris": 744,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
    "file": "wood_chair_5_m0.png",
@@ -25,5 +25,8 @@
   "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_wood_chair_5.json",
   "at": "7.095,-0.001,2.016"
  },
- "thumb": true
+ "thumb": true,
+ "over": {
+  "m0": "tex1_128x128_3b7d32b214b847ba_14"
+ }
 }

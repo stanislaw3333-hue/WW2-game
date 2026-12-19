@@ -5,13 +5,13 @@
   "private": true,
   "main": "app/main.js",
   "scripts": {
-    "build": "node tools/levels.mjs && esbuild src/game.js --bundle --minify --loader:.png=dataurl --loader:.mp3=dataurl --loader:.wav=dataurl --outfile=app/game.js --log-level=warning",
-    "watch": "node tools/levels.mjs && esbuild src/game.js --bundle --loader:.png=dataurl --loader:.mp3=dataurl --loader:.wav=dataurl --outfile=app/game.js --sourcemap --watch",
-    "check": "node tools/levels.mjs && esbuild src/game.js --bundle --loader:.png=dataurl --loader:.mp3=dataurl --loader:.wav=dataurl --outfile=.check/game.js --log-level=warning && node -e \"console.log('check ok')\"",
+    "build": "node tools/build.mjs",
+    "watch": "node tools/build.mjs --watch",
+    "check": "node tools/build.mjs --check",
     "exe": "bash build-exe.sh outputs",
     "serve": "node tools/serve.js app 8080",
-    "lint": "eslint --no-config-lookup --parser-options=ecmaVersion:latest --parser-options=sourceType:module --rule \"{'no-undef':'error','no-unused-vars':'warn'}\" --global window,document,fetch,location,performance,requestAnimationFrame,addEventListener,innerWidth,innerHeight,speechSynthesis,SpeechSynthesisUtterance,atob,setInterval,console,navigator,Image,URLSearchParams,setTimeout src",
-    "test": "npm run check && npm run lint",
+    "lint": "eslint src tools tests app/main.js eslint.config.mjs",
+    "test": "npm run check && npm run lint && node --test tests/",
     "import-model": "node tools/import_model.mjs"
   },
   "keywords": [],
@@ -19,7 +19,8 @@
   "license": "UNLICENSED",
   "dependencies": {
     "esbuild": "^0.28.2",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "three-mesh-bvh": "^0.9.18"
   },
   "devDependencies": {
     "eslint": "^9.39.5"

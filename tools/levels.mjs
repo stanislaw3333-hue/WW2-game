@@ -1,6 +1,6 @@
 // Writes src/levels/layouts.js: every level folder with a layout.json (drawn in the level editor), so a new level is in the game
 // as soon as it is saved, with no code to write. A folder may add its own data.js (lighting, nav zones, radio...: overrides
-// levels/defaults.js) and build.js (hand-built set pieces; default: the layout alone). Folders without a layout.json are
+// levels/defaults.js) and build.js (hand-built set pieces; default: the layout alone) and events.js (the level logic's custom events, docs/logic.md). Folders without a layout.json are
 // hand-built levels registered in levels/index.js. Runs before every build (package.json); rewrites the file only when it changes.
 import fs from 'fs';
 import path from 'path';
@@ -18,9 +18,10 @@ for (const id of ids) {
   lines.push(`import L_${v(id)} from './${id}/layout.json';`);
   if (has(id, 'data.js')) lines.push(`import * as D_${v(id)} from './${id}/data.js';`);
   if (has(id, 'build.js')) lines.push(`import { build as B_${v(id)} } from './${id}/build.js';`);
+  if (has(id, 'events.js')) lines.push(`import E_${v(id)} from './${id}/events.js';`);
 }
 lines.push('', 'export const LAYOUT_LEVELS = [');
-for (const id of ids) lines.push(`  { id: '${id}', layout: L_${v(id)}, data: ${has(id, 'data.js') ? 'D_' + v(id) : 'null'}, build: ${has(id, 'build.js') ? 'B_' + v(id) : 'null'} },`);
+for (const id of ids) lines.push(`  { id: '${id}', layout: L_${v(id)}, data: ${has(id, 'data.js') ? 'D_' + v(id) : 'null'}, build: ${has(id, 'build.js') ? 'B_' + v(id) : 'null'}, events: ${has(id, 'events.js') ? 'E_' + v(id) : 'null'} },`);
 lines.push('];', '');
 const text = lines.join('\n');
 if (!fs.existsSync(out) || fs.readFileSync(out, 'utf8') !== text) { fs.writeFileSync(out, text); console.log(`levels: ${ids.join(', ') || 'none'} (src/levels/layouts.js)`); }
@@ -28,3 +29,7 @@ if (!fs.existsSync(out) || fs.readFileSync(out, 'utf8') !== text) { fs.writeFile
 // the imported-model list: only models some layout places are bundled (tools/import_model.mjs writeList)
 const { writeList } = await import('./import_model.mjs');
 writeList();
+
+// the texture library: slots, and texture IDs typed into layouts (their pictures copied in; tools/texlib.mjs)
+const { generate } = await import('./texlib.mjs');
+for (const w of generate().warn) console.warn('texlib warning: ' + w);

@@ -6,22 +6,22 @@
   6.443
  ],
  "tris": 60,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "ramelle_wood_01_m0.png",
+   "file": "tex/a6c8959cc2dc5623.png",
    "px": 512,
    "alpha": false,
    "from": "wood_beige.tga"
   },
   "m1": {
-   "file": "ramelle_wood_01_m1.png",
+   "file": "tex/2e15bea8d1a6c95c.png",
    "px": 512,
    "alpha": false,
    "from": "wood_red.tga"
   },
   "m2": {
-   "file": "ramelle_wood_01_m2.png",
+   "file": "tex/8624381ea6b50c60.png",
    "px": 512,
    "alpha": false,
    "from": "wood_dark.tga"

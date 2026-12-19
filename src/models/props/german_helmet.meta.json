@@ -1,0 +1,27 @@
+{
+ "name": "german_helmet",
+ "size": [
+  0.277,
+  0.192,
+  0.3
+ ],
+ "tris": 2416,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "german_helmet_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "helmet_mat_albedo.jpeg"
+  }
+ },
+ "collide": "circles",
+ "cat": "army",
+ "source": "ww2-german-helmet.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "army",
+  "length": "0.3",
+  "tris": "4000"
+ },
+ "thumb": true
+}

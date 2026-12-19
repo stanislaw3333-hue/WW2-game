@@ -1,0 +1,36 @@
+{
+ "name": "cod_nb39_smokegrenade_high0",
+ "size": [
+  0.064,
+  0.288,
+  0.066
+ ],
+ "tris": 358,
+ "ratio": 1,
+ "mats": {
+  "m0": {
+   "file": "tex/0bdaf1a32a2d1e16.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "stielhandgranate_c_4X.png"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "explosives-and-r-launchers-call-of-duty-2-hd.zip : source\\cod_weapons_explosives.fbx",
+ "options": {
+  "cat": "weapons",
+  "pic.pscolor.dds": "pscolor_c_4X.png",
+  "pic.panzerfaust.dds": "panzerfaust_c_4X.png",
+  "pic.sticky_bomb_color.dds": "sticky_bomb_c_4X.png",
+  "pic.mkfrag.dds": "mkfrag_upscayl_c_4X.png",
+  "pic.brit_smoke_grenade_color.dds": "brit_smoke_grenade_c_4X.png",
+  "pic.stielhandgranate_color.dds": "stielhandgranate_c_4X.png",
+  "pic.british_grenade.dds": "british_grenade_c_4X.png",
+  "collide": "circles",
+  "scale": "0.009500",
+  "keepfile": "C:\\Users\\Stani\\AppData\\Local\\Temp\\keep_cod_nb39_smokegrenade_high0.json",
+  "at": "0.854,-0.095,-0.000"
+ },
+ "thumb": true
+}

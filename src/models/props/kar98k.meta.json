@@ -1,0 +1,27 @@
+{
+ "name": "kar98k",
+ "size": [
+  1.1,
+  0.295,
+  0.064
+ ],
+ "tris": 7986,
+ "ratio": 0.458,
+ "mats": {
+  "m0": {
+   "file": "kar98k_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "Kar98k Materials_albedo.jpg"
+  }
+ },
+ "collide": "circles",
+ "cat": "weapons",
+ "source": "kar98k-mauser-karabiner-98k-bolt-action-rifle.zip : source\\model.zip_x\\model\\model_dae.obj",
+ "options": {
+  "cat": "weapons",
+  "length": "1.1",
+  "tris": "8000"
+ },
+ "thumb": true
+}

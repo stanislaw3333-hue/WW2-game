@@ -6,16 +6,16 @@
   7.802
  ],
  "tris": 1212,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "ramelle_rubble_m0.png",
+   "file": "tex/eb561947f59b9318.png",
    "px": 1024,
    "alpha": false,
    "from": "rubble_df.tga"
   },
   "m1": {
-   "file": "ramelle_rubble_m1.png",
+   "file": "tex/e878103c54e09351.png",
    "px": 16,
    "alpha": false,
    "from": "palette.tga"

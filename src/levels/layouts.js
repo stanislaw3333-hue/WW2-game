@@ -2,11 +2,13 @@
 import L_courtyard from './courtyard/layout.json';
 import * as D_courtyard from './courtyard/data.js';
 import { build as B_courtyard } from './courtyard/build.js';
+import E_courtyard from './courtyard/events.js';
 import L_testbed from './testbed/layout.json';
 import * as D_testbed from './testbed/data.js';
 import { build as B_testbed } from './testbed/build.js';
+import E_testbed from './testbed/events.js';
 
 export const LAYOUT_LEVELS = [
-  { id: 'courtyard', layout: L_courtyard, data: D_courtyard, build: B_courtyard },
-  { id: 'testbed', layout: L_testbed, data: D_testbed, build: B_testbed },
+  { id: 'courtyard', layout: L_courtyard, data: D_courtyard, build: B_courtyard, events: E_courtyard },
+  { id: 'testbed', layout: L_testbed, data: D_testbed, build: B_testbed, events: E_testbed },
 ];

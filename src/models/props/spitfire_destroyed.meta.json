@@ -1,0 +1,32 @@
+{
+ "name": "spitfire_destroyed",
+ "size": [
+  11.2,
+  2.499,
+  9.387
+ ],
+ "tris": 5355,
+ "ratio": 1.0,
+ "mats": {
+  "m0": {
+   "file": "spitfire_destroyed_m0.png",
+   "px": 1024,
+   "alpha": false,
+   "from": "flat colour"
+  }
+ },
+ "collide": "walls",
+ "cat": "vehicles",
+ "source": "supermarine-spitfire.zip : source\\spitfire.rar_x\\spitfire.FBX",
+ "options": {
+  "cat": "vehicles",
+  "length": "11.2",
+  "tris": "12000",
+  "collide": "walls",
+  "up": "-0.518,0.817,-0.253",
+  "front": "-0.499,-0.048,0.865",
+  "burnt": "1",
+  "turret": "2"
+ },
+ "thumb": true
+}

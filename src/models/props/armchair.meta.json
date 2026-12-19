@@ -5,8 +5,8 @@
   1.0,
   0.74
  ],
- "tris": 51907,
- "ratio": 0.35,
+ "tris": 10083,
+ "ratio": 0.068,
  "mats": {
   "m0": {
    "file": "armchair_m0.png",
@@ -24,13 +24,13 @@
    "file": "armchair_m2.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "Sotto01CompleteMap.jpg"
   },
   "m3": {
    "file": "armchair_m3.png",
    "px": 1024,
    "alpha": false,
-   "from": "flat colour"
+   "from": "LR1_wire_134110008_Diffuse.png"
   }
  },
  "collide": "circles",
@@ -38,7 +38,10 @@
  "source": "old-armchair-textures-comparison.zip : source\\Old Armchair_Textures.zip_x\\LR1.OBJ",
  "options": {
   "cat": "furniture_mansion",
-  "height": "1.0"
+  "height": "1.0",
+  "ratio": "0.068",
+  "pic.AI29_05_leather_diffuse3.jpg": "LR1_wire_134110008_Diffuse.png",
+  "pic.Chair-Low01DiffuseMap.jpg": "Sotto01CompleteMap.jpg"
  },
  "thumb": true
 }

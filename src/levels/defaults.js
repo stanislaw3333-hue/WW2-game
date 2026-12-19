@@ -21,3 +21,5 @@ export const RADIO = null;
 export const nav = { zones: [{ name: 'all' }], links: [] };   // one zone: soldiers go straight for the player
 export const sneakPoint = null;
 export const enemies = [];
+export const objectives = [];   // see objectives.js
+export const loadout = null;    // every weapon, full (weapons/guns.js applyLoadout); { weapon id: magazines } to start with only those

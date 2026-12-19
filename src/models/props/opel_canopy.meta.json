@@ -3,25 +3,25 @@
  "size": [
   1.956,
   2.469,
-  6.0
+  6
  ],
  "tris": 15621,
  "ratio": 0.35,
  "mats": {
   "m0": {
-   "file": "opel_canopy_m0.png",
+   "file": "tex/959db4b623de0a57.png",
    "px": 1024,
    "alpha": true,
    "from": "Untitled"
   },
   "m1": {
-   "file": "opel_canopy_m1.png",
+   "file": "tex/067890163b30236d.png",
    "px": 1024,
    "alpha": false,
    "from": "Metal025_1K_Color.jpg.001"
   },
   "m2": {
-   "file": "opel_canopy_m2.png",
+   "file": "tex/22750c8a2e3407af.png",
    "px": 1024,
    "alpha": true,
    "from": "tyrediffusedirty.png"
@@ -45,13 +45,13 @@
    "from": "flat colour"
   },
   "m6": {
-   "file": "opel_canopy_m6.png",
+   "file": "tex/76a6f8804a75adf2.png",
    "px": 1024,
    "alpha": true,
    "from": "opel_blitz_flak2.png"
   },
   "m7": {
-   "file": "opel_canopy_m7.png",
+   "file": "tex/d9b1265bbe66bc86.png",
    "px": 1024,
    "alpha": false,
    "from": "Fabric028_1K_Color1.jpg"
@@ -63,7 +63,7 @@
    "from": "flat colour"
   },
   "m9": {
-   "file": "opel_canopy_m9.png",
+   "file": "tex/c8c66946960ef9f0.png",
    "px": 1024,
    "alpha": false,
    "from": "Metal004_1K_Color.jpg.001"
@@ -87,7 +87,7 @@
    "from": "flat colour"
   },
   "m13": {
-   "file": "opel_canopy_m13.png",
+   "file": "tex/38c76d53ea1006cd.png",
    "px": 128,
    "alpha": true,
    "from": "window_dusty2.png"
@@ -105,19 +105,19 @@
    "from": "flat colour"
   },
   "m16": {
-   "file": "opel_canopy_m16.png",
+   "file": "tex/d6fda1c12bc5c23c.png",
    "px": 1024,
    "alpha": false,
    "from": "gauge_decals.png.001"
   },
   "m17": {
-   "file": "opel_canopy_m17.png",
+   "file": "tex/9045e80f305d1f0e.png",
    "px": 128,
    "alpha": true,
    "from": "dirty_glass.png"
   },
   "m18": {
-   "file": "opel_canopy_m18.png",
+   "file": "tex/9090b7ca6d19f599.png",
    "px": 256,
    "alpha": false,
    "from": "Madeira_carroceria.jpg"

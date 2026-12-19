@@ -1,6 +1,6 @@
 // AI rating: a soldier's skill (1-10) turned into the numbers and behaviours the AI reads from e.sk (ENEMY_SKILL in core/config.js).
 // Values between the ratings listed in ENEMY_SKILL.at are blended; behaviours switch on at the ratings in ENEMY_SKILL.from.
-import { ENEMY_SKILL as K } from '../core/config.js';
+import { ENEMY_SKILL as K, ENEMY_WARY as WARY } from '../core/config.js';
 import { SOLDIER_TYPES } from './uniforms.js';
 
 const KEYS = Object.keys(K.at).map(Number).sort((a, b) => a - b);
@@ -18,6 +18,7 @@ export function skillStats(s) {
   const A = K.at[a], B = K.at[b], o = { skill: s };
   for (const k in A) o[k] = mix(A[k], B[k], t);
   o.coneCos = Math.cos(o.cone * Math.PI / 360); o.halfCone = o.cone * Math.PI / 360;
+  o.wideCos = Math.cos(Math.min(360, o.cone * WARY.cone) * Math.PI / 360);   // on edge (ENEMY_WARY.cone): a wider view cone
   for (const k in K.from) o[k] = s >= K.from[k];
   return o;
 }

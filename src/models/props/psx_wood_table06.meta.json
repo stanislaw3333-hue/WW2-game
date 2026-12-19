@@ -6,10 +6,10 @@
   0.54
  ],
  "tris": 120,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "psx_wood_table06_m0.png",
+   "file": "tex/e76adb380f1e2a5d.png",
    "px": 128,
    "alpha": true,
    "from": "wood06_tex_128x128.png"

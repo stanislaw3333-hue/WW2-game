@@ -6,16 +6,16 @@
   1.233
  ],
  "tris": 868,
- "ratio": 1.0,
+ "ratio": 1,
  "mats": {
   "m0": {
-   "file": "ramelle_barbwire_m0.png",
+   "file": "tex/8624381ea6b50c60.png",
    "px": 512,
    "alpha": false,
    "from": "wood_dark.tga"
   },
   "m1": {
-   "file": "ramelle_barbwire_m1.png",
+   "file": "tex/e878103c54e09351.png",
    "px": 16,
    "alpha": false,
    "from": "palette.tga"
